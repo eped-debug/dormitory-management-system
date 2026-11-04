@@ -22,7 +22,7 @@ module.exports = () => {
             .createHash('sha256')
             .update(
                 JSON.stringify({
-                    renderer: 'jpeg-v1',
+                    renderer: 'jpeg-reference-v2',
                     bill: invoice.bill_id,
                     dorm: invoice.dorm_name,
                     address: invoice.dorm_address,
@@ -63,7 +63,7 @@ module.exports = () => {
         await audit(db, { dormId, system: true }, 'invoice.image', 'bills', billId, {
             image_url: image,
             fingerprint,
-            renderer: 'jpeg-v1',
+            renderer: 'jpeg-reference-v2',
         });
         return image;
     }

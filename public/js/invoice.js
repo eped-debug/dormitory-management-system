@@ -65,7 +65,7 @@ const InvoiceGenerator = {
         const day = d.getDate();
         const month = d.getMonth() + 1;
         const yearThai = d.getFullYear() + 543;
-        return `${day}/${month}/${yearThai}`;
+        return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${yearThai}`;
     },
 
     // Format Thai Month Name e.g. กันยายน 2569
@@ -103,246 +103,121 @@ const InvoiceGenerator = {
 
     // Render HTML String matching standard apartment invoice layout
     buildInvoiceHTML(inv) {
-        const escape = (value) =>
+        const esc = (value) =>
             String(value ?? '').replace(
                 /[&<>"']/g,
                 (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
             );
-        inv = { ...inv };
-        for (const key of [
-            'dorm_name',
-            'dorm_address',
-            'dorm_phone',
-            'room_number',
-            'room_type_name',
-            'tenant_name',
-        ])
-            if (inv[key]) inv[key] = escape(inv[key]);
-        inv.items = (inv.items || []).map((item) => ({ ...item, item_name: escape(item.item_name) }));
-        const dormName = inv.dorm_name || 'สหกิจอพาร์ทเมนท์';
-        const dormAddress = inv.dorm_address || '';
-        const dormPhone = inv.dorm_phone ? `โทร. ${inv.dorm_phone}` : '';
-        const roomNo = inv.room_number || '-';
-        const floor = inv.floor || '-';
-        const roomType = inv.room_type_name || 'ห้องมาตรฐาน';
-        const tenantName = inv.tenant_name || '-';
-        const invDate = this.formatThaiDate(inv.issued_at || new Date());
-        const dueDate = this.formatThaiDate(inv.due_date);
-        const monthThai = this.formatThaiMonthYear(inv.billing_month);
-
-        let items = inv.items || [];
-
-        // Extract room rent, electric, water, common, others
-        let roomRent = 0;
-        let elecItem = null;
-        let waterItem = null;
-        let otherItems = [];
-
-        items.forEach((item) => {
-            const name = item.item_name || '';
-            if (name.includes('เช่า') || name.includes('ห้อง')) {
-                roomRent = parseFloat(item.amount || item.unit_price || 0);
-            } else if (name.includes('ไฟ')) {
-                elecItem = item;
-            } else if (name.includes('น้ำ')) {
-                waterItem = item;
-            } else {
-                otherItems.push(item);
-            }
-        });
-
-        // Fallbacks if items array is empty
-        if (!elecItem && (inv.electric_amount || inv.electric_units)) {
-            elecItem = {
-                previous_value: inv.electric_prev_meter || 0,
-                current_value: inv.electric_curr_meter || 0,
-                consumption_units: inv.electric_units || 0,
-                unit_price: inv.electric_rate_per_unit || 8,
-                amount: inv.electric_amount || 0,
-            };
-        }
-        if (!waterItem && (inv.water_amount || inv.water_units)) {
-            waterItem = {
-                previous_value: inv.water_prev_meter || 0,
-                current_value: inv.water_curr_meter || 0,
-                consumption_units: inv.water_units || 0,
-                unit_price: inv.water_rate_per_unit || 20,
-                amount: inv.water_amount || 0,
-            };
-        }
-
-        const elecPrev = Math.round(parseFloat(elecItem ? elecItem.previous_value : 0));
-        const elecCurr = Math.round(parseFloat(elecItem ? elecItem.current_value : 0));
-        const elecUnits = parseFloat(elecItem ? elecItem.consumption_units || elecCurr - elecPrev : 0);
-        const elecRate = parseFloat(elecItem ? elecItem.unit_price : 8);
-        const elecAmount = parseFloat(elecItem ? elecItem.amount : elecUnits * elecRate);
-
-        const waterPrev = Math.round(parseFloat(waterItem ? waterItem.previous_value : 0));
-        const waterCurr = Math.round(parseFloat(waterItem ? waterItem.current_value : 0));
-        const waterUnits = parseFloat(waterItem ? waterItem.consumption_units || waterCurr - waterPrev : 0);
-        const waterRate = parseFloat(waterItem ? waterItem.unit_price : 20);
-        const waterAmount = parseFloat(waterItem ? waterItem.amount : waterUnits * waterRate);
-
-        const totalAmount = parseFloat(
-            inv.total_amount ?? inv.base_amount ?? roomRent + elecAmount + waterAmount,
-        );
-
-        // PromptPay payload & QR
-        const promptpayId = inv.promptpay_id || '';
-        const ppPayload = this.generatePromptPayPayload(promptpayId, totalAmount);
-
-        // Remarks
-        const escapeText = (value) =>
-            String(value).replace(
-                /[&<>"']/g,
-                (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-            );
-        const extra = String(inv.remarks || inv.invoice_remarks || '')
-            .split('\n')
-            .map((x) => x.trim().replace(/^\d+[.)]\s*/, ''))
-            .filter(Boolean);
-        const formattedRemarks = extra
-            .map((line, i) => '<div>' + (i + 1) + ') ' + escapeText(line) + '</div>')
-            .join('');
-
-        let rowsHtml = `
-            <tr>
-                <td class="invoice-center">1</td>
-                <td>อัตราค่าเช่าห้องพัก (${roomType})</td>
-                <td class="invoice-right">1</td>
-                <td class="invoice-right">${this.formatMoney(roomRent)}</td>
-                <td class="invoice-right">${this.formatMoney(roomRent)}</td>
-            </tr>
-            <tr>
-                <td class="invoice-center">2</td>
-                <td>ค่ากระแสไฟฟ้า (มิเตอร์: ${elecPrev} - ${elecCurr})</td>
-                <td class="invoice-right">${elecUnits}</td>
-                <td class="invoice-right">${this.formatMoney(elecRate)}</td>
-                <td class="invoice-right">${this.formatMoney(elecAmount)}</td>
-            </tr>
-            <tr>
-                <td class="invoice-center">3</td>
-                <td>ค่าน้ำประปา (มิเตอร์: ${waterPrev} - ${waterCurr})</td>
-                <td class="invoice-right">${waterUnits}</td>
-                <td class="invoice-right">${this.formatMoney(waterRate)}</td>
-                <td class="invoice-right">${this.formatMoney(waterAmount)}</td>
-            </tr>
-        `;
-
-        let itemIndex = 4;
-        if (Number(inv.late_fee_amount) > 0)
-            otherItems.push({
-                item_name: 'ค่าปรับล่าช้า',
+        const items = (inv.items || []).map((item) => ({ ...item }));
+        if (!items.length)
+            items.push({
+                item_name: 'ยอดใบแจ้งหนี้',
                 quantity: 1,
-                unit_price: Number(inv.late_fee_amount),
-                amount: Number(inv.late_fee_amount),
+                unit_price: inv.base_amount || 0,
+                amount: inv.base_amount || 0,
             });
-        otherItems.forEach((item) => {
-            rowsHtml += `
-                <tr>
-                    <td class="invoice-center">${itemIndex++}</td>
-                    <td>${item.item_name}</td>
-                    <td class="invoice-right">${item.quantity || 1}</td>
-                    <td class="invoice-right">${this.formatMoney(item.unit_price)}</td>
-                    <td class="invoice-right">${this.formatMoney(item.amount)}</td>
-                </tr>
-            `;
-        });
-
-        // Add padding rows for standard visual invoice sheet
-        const paddingCount = Math.max(0, 5 - itemIndex);
-        for (let i = 0; i < paddingCount; i++) {
-            rowsHtml += `
-                <tr style="height: 32px;">
-                    <td style="border-bottom: 1px solid #000;"></td>
-                    <td style="border-bottom: 1px solid #000;"></td>
-                    <td style="border-bottom: 1px solid #000;"></td>
-                    <td style="border-bottom: 1px solid #000;"></td>
-                    <td style="border-bottom: 1px solid #000;"></td>
-                </tr>
-            `;
-        }
-
-        return `
-            <div id="invoice-paper-target" class="invoice-paper" style="background: #ffffff; width: 750px; padding: 36px; border: 1px solid #cbd5e1; box-shadow: 0 4px 20px rgba(0,0,0,0.06); font-family: 'Sarabun', 'Prompt', sans-serif; color: #000000; position: relative;">
-                
-                <!-- HEADER -->
-                <div style="text-align: center; margin-bottom: 24px; border-bottom: 2px solid #000; padding-bottom: 16px;">
-                    <h2 style="font-size: 24px; font-weight: 700; margin: 0; color: #1e293b;">${dormName}</h2>
-                    <div style="font-size: 14px; margin-top: 4px;">${dormAddress} ${dormPhone}</div>
-                    <div style="font-size: 22px; font-weight: 800; letter-spacing: 2px; margin-top: 8px;">ใบแจ้งหนี้ / INVOICE</div>
-                </div>
-
-                <!-- INFO GRID -->
-                <div style="display: flex; justify-content: space-between; margin-bottom: 18px; font-size: 14px; line-height: 1.8;">
-                    <div>
-                        <div><b>ห้องพักเลขที่:</b> <span style="font-size: 18px; font-weight: 700; color: #2563eb;">${roomNo}</span> (ชั้น ${floor})</div>
-                        <div><b>ประเภทห้อง:</b> ${roomType}</div>
-                        <div><b>ชื่อผู้เช่า:</b> ${tenantName}</div>
-                    </div>
-                    <div style="text-align: right;">
-                        <div><b>ประจำรอบเดือน:</b> <span style="font-weight: 700;">${monthThai}</span></div>
-                        <div><b>วันที่ออกบิล:</b> ${invDate}</div>
-                        <div><b>กำหนดชำระภายใน:</b> <span style="font-weight: 700; color: #dc2626;">${dueDate}</span></div>
-                    </div>
-                </div>
-
-                <!-- ITEMS TABLE -->
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; border: 1px solid #000;">
-                    <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #000;">
-                            <th style="width: 45px; border: 1px solid #000; text-align: center; padding: 8px 4px;">ลำดับ</th>
-                            <th style="border: 1px solid #000; text-align: center; padding: 8px;">รายการ</th>
-                            <th style="width: 100px; border: 1px solid #000; text-align: center; padding: 8px 4px;">จำนวนหน่วย</th>
-                            <th style="width: 120px; border: 1px solid #000; text-align: center; padding: 8px 4px;">ราคา/หน่วย</th>
-                            <th style="width: 140px; border: 1px solid #000; text-align: center; padding: 8px 4px;">จำนวนเงิน (บาท)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${rowsHtml}
-                        <tr style="border-top: 2px solid #000; font-weight: 700; background: #fafafa;">
-                            <td colspan="3" style="text-align: center; padding: 12px; font-size: 16px; border: 1px solid #000;">
-                                รวมจำนวนเงินทั้งสิ้น (Total Amount)
-                            </td>
-                            <td colspan="2" style="text-align: right; padding: 12px; font-size: 20px; color: #1e3a8a; border: 1px solid #000;">
-                                ${this.formatMoney(totalAmount)} บาท
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <!-- FOOTER / PROMPTPAY & SIGNATURE -->
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 24px;">
-                    <!-- Remarks & Dynamic PromptPay QR -->
-                    <div style="display: flex; gap: 16px; flex: 1;">
-                        ${
-                            promptpayId
-                                ? `
-                        <div style="text-align: center; border: 1px solid #cbd5e1; padding: 8px; border-radius: 8px; background: #ffffff;">
-                            <div id="invoice-qr-canvas-holder" style="width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; margin: 0 auto;"></div>
-                            <div style="font-size: 11px; font-weight: 700; margin-top: 4px; color: #0284c7;">PromptPay สแกนจ่าย</div>
-                            <div style="font-size: 10px; color: #64748b;">${this.formatMoney(totalAmount)} ฿</div>
-                        </div>
-                        `
-                                : ''
-                        }
-
-                        <div style="font-size: 12px; color: #334155; line-height: 1.6; max-width: 380px;">
-                            <div style="font-weight: 700; margin-bottom: 4px; color: #0f172a;">หมายเหตุและช่องทางการชำระเงิน:</div>
-                            ${formattedRemarks}
-                        </div>
-                    </div>
-
-                    <!-- Signature Box -->
-                    <div style="text-align: center; width: 180px; margin-top: 36px;">
-                        <div style="border-bottom: 1px dotted #000; height: 30px; margin-bottom: 6px;"></div>
-                        <div style="font-size: 13px;">ผู้รับเงิน / ผู้มีอำนาจ</div>
-                        <div style="font-size: 12px; color: #64748b; margin-top: 2px;">วันที่ ...../...../..........</div>
-                    </div>
-                </div>
-
-            </div>
-        `;
+        if (Number(inv.late_fee_amount) > 0)
+            items.push({
+                item_name: 'ค่าปรับชำระล่าช้า',
+                quantity: 1,
+                unit_price: inv.late_fee_amount,
+                amount: inv.late_fee_amount,
+            });
+        const total = Number(
+            inv.total_amount ??
+                Number(inv.base_amount ?? items.reduce((sum, x) => sum + Number(x.amount || 0), 0)) +
+                    Number(inv.base_amount != null ? inv.late_fee_amount || 0 : 0),
+        );
+        const payload = inv.promptpay_payload || this.generatePromptPayPayload(inv.promptpay_id, total);
+        const cell = 'border:1px solid #333;padding:5px 8px;color:#111;line-height:19.33px';
+        const rows = items
+            .map(
+                (item, i) =>
+                    '<tr><td style="' +
+                    cell +
+                    ';text-align:center">' +
+                    (i + 1) +
+                    '</td><td style="' +
+                    cell +
+                    ';overflow-wrap:anywhere">' +
+                    esc(item.item_name) +
+                    (item.previous_value != null
+                        ? ' (มิเตอร์ ' + esc(item.previous_value) + ' - ' + esc(item.current_value) + ')'
+                        : '') +
+                    '</td><td style="' +
+                    cell +
+                    ';text-align:right">' +
+                    esc(Number(item.quantity ?? 1).toLocaleString('th-TH')) +
+                    '</td><td style="' +
+                    cell +
+                    ';text-align:right">' +
+                    this.formatMoney(item.unit_price) +
+                    '</td><td style="' +
+                    cell +
+                    ';text-align:right">' +
+                    this.formatMoney(item.amount) +
+                    '</td></tr>',
+            )
+            .join('');
+        const remarks = String(inv.remarks || inv.invoice_remarks || '')
+            .split(/\r?\n/)
+            .map((x) => x.trim().replace(/^\d+[.)]\s*/, ''))
+            .filter(Boolean)
+            .map((x, i) => '<div>' + esc(i + 1 + ') ' + x) + '</div>')
+            .join('');
+        return (
+            '<div id="invoice-paper-target" class="invoice-paper" style="width:800px;min-height:641.33px;padding:26.67px 33.33px;background:#fff;color:#111;box-sizing:border-box;font-family:Sarabun,sans-serif;box-shadow:none;color-scheme:light">' +
+            '<header style="text-align:center;background:#fff;color:#111;border:0"><div style="font-size:22.67px;line-height:30px;font-weight:700">' +
+            esc(String(inv.dorm_name || 'หอพัก').replace(/\u0e4c{2,}/gu, '\u0e4c')) +
+            '</div><div style="font-size:12.67px;line-height:18px;margin-top:6px;overflow-wrap:anywhere">' +
+            esc(
+                [inv.dorm_address, inv.dorm_phone ? 'โทร. ' + inv.dorm_phone : '']
+                    .filter(Boolean)
+                    .join(' · '),
+            ) +
+            '</div><div style="font-size:20px;font-weight:700;line-height:27px">ใบแจ้งหนี้ / INVOICE</div></header>' +
+            '<hr style="border:0;border-top:1px solid #333;margin:14px 0 12px">' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13.33px;line-height:21.33px;margin-bottom:30px"><div><div style="font-weight:700">ห้องพักเลขที่: ' +
+            esc(inv.room_number) +
+            ' (ชั้น ' +
+            esc(inv.floor) +
+            ')</div><div>ประเภทห้อง: ' +
+            esc(inv.room_type_name || '-') +
+            '</div><div>ชื่อผู้เช่า: ' +
+            esc(inv.tenant_name || '-') +
+            '</div></div><div style="text-align:right"><div style="font-weight:700">ประจำรอบเดือน: ' +
+            esc(this.formatThaiMonthYear(inv.billing_month)) +
+            '</div><div>วันที่ออกบิล: ' +
+            esc(this.formatThaiDate(inv.issued_at)) +
+            '</div><div style="font-weight:700;color:#bd2535">กำหนดชำระภายใน: ' +
+            esc(this.formatThaiDate(inv.due_date)) +
+            '</div></div></div>' +
+            '<table style="width:100%;border-collapse:collapse;font-size:13.33px;color:#111;table-layout:fixed"><colgroup><col style="width:5.91%"><col style="width:48.18%"><col style="width:13.64%"><col style="width:14.55%"><col style="width:17.72%"></colgroup><thead><tr style="background:#f1f4f8">' +
+            ['ลำดับ', 'รายการ', 'จำนวนหน่วย', 'ราคา/หน่วย', 'จำนวนเงิน (บาท)']
+                .map(
+                    (x) =>
+                        '<th style="' +
+                        cell +
+                        ';background:#f1f4f8;text-align:center;font-size:12.67px">' +
+                        x +
+                        '</th>',
+                )
+                .join('') +
+            '</tr></thead><tbody>' +
+            rows +
+            '</tbody><tfoot><tr style="background:#f3f5f9;border-bottom:1px solid #333"><td colspan="4" style="text-align:center;padding:10px;font-size:14.67px;font-weight:700;color:#111;background:#f3f5f9">รวมจำนวนเงินทั้งสิ้น (Total Amount)</td><td style="text-align:right;padding:8px 10px;font-size:16.67px;font-weight:700;color:#23488b;background:#f3f5f9;white-space:nowrap">' +
+            this.formatMoney(total) +
+            ' บาท</td></tr></tfoot></table>' +
+            '<footer style="position:relative;display:grid;grid-template-columns:173.33px 1fr;gap:0;margin-top:14px;min-height:190px;padding-bottom:46px;background:#fff;color:#111;border:0;text-align:left"><div style="text-align:center;width:144px">' +
+            (payload
+                ? '<div style="padding:12px 17px 6px"><div id="invoice-qr-canvas-holder" style="width:110px;height:110px"></div></div><div style="font-size:12px;font-weight:700;color:#246d9a">PromptPay พร้อมเพย์</div><div style="font-size:11.33px">' +
+                  this.formatMoney(total) +
+                  ' บาท</div>'
+                : '<div style="font-size:12px;color:#777">ยังไม่ได้ตั้งค่าพร้อมเพย์</div>') +
+            '</div><div style="font-size:13.33px;line-height:19px;overflow-wrap:anywhere"><div style="font-size:14px;font-weight:700;margin-bottom:8px">หมายเหตุและช่องทางชำระเงิน</div>' +
+            remarks +
+            '</div><div style="position:absolute;bottom:0;right:6px;width:146.67px;text-align:center;border-top:1px solid #333;padding-top:8px;font-size:12px">ผู้รับเงิน / ผู้จัดการ</div></footer></div>'
+        );
     },
 
     // Render and append QR Code to container

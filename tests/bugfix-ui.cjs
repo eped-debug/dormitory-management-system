@@ -594,6 +594,116 @@ async function main() {
         meterRequests === 1 && meterToasts.length === 1 && meterToasts[0].includes('Meter save denied test'),
         'one failed meter save shows one error rather than duplicate toasts',
     );
+    app.rooms = Array.from({ length: 31 }, (_, i) => ({
+        room_id: i + 1,
+        room_number: String(101 + i),
+        floor: i % 2 ? 2 : 1,
+        status: i % 3 ? 'vacant' : 'occupied',
+        equipment: [],
+    }));
+    d.getElementById('room-floor-filter').innerHTML =
+        '<option value="all">ทุกชั้น</option><option value="1">ชั้น 1</option>';
+    d.getElementById('room-floor-filter').value = 'all';
+    d.getElementById('room-status-filter').value = 'all';
+    d.getElementById('room-page-size').value = '10';
+    app.filterRooms();
+    ok(d.querySelectorAll('#rooms-tbody tr').length === 10, 'room page size defaults to ten');
+    app.roomPage = 4;
+    app.filterRooms(false);
+    ok(
+        d.querySelectorAll('#rooms-tbody tr').length === 1 && d.getElementById('room-page-next').disabled,
+        'last page clamps to remaining rows',
+    );
+    d.getElementById('room-page-size').value = '25';
+    app.filterRooms();
+    ok(
+        app.roomPage === 1 && d.querySelectorAll('#rooms-tbody tr').length === 25,
+        'page-size change resets page',
+    );
+    d.getElementById('room-floor-filter').value = '1';
+    app.filterRooms();
+    ok(
+        d.querySelectorAll('#rooms-tbody tr').length === 16 &&
+            d.getElementById('room-page-summary').textContent.includes('16'),
+        'floor filtering happens before pagination',
+    );
+    d.getElementById('room-page-size').value = '10';
+    d.getElementById('room-status-filter').value = 'occupied';
+    app.filterRooms();
+    ok(d.querySelectorAll('#rooms-tbody tr').length === 6, 'floor and status filters combine');
+    d.getElementById('room-floor-filter').value = 'all';
+    d.getElementById('room-status-filter').value = 'all';
+    d.getElementById('room-page-size').value = '100';
+    app.filterRooms();
+    ok(d.querySelectorAll('#rooms-tbody tr').length === 31, 'one hundred option shows all remaining rooms');
+    const invoiceData = {
+        dorm_name: 'ทดสอบ',
+        room_number: '202',
+        floor: 2,
+        room_type_name: 'ห้องแอร์',
+        tenant_name: 'ผู้เช่า',
+        billing_month: '2026-11-01',
+        issued_at: '2026-10-26',
+        due_date: '2026-12-10',
+        base_amount: 3600,
+        late_fee_amount: 28,
+        total_amount: 3628,
+        promptpay_id: '0812345678',
+        remarks: 'ระบุเลขห้อง',
+        items: [
+            { item_name: 'ค่าเช่าห้องพัก', quantity: 1, unit_price: 3500, amount: 3500 },
+            {
+                item_name: 'ค่าไฟฟ้า',
+                previous_value: 1000,
+                current_value: 1010,
+                quantity: 10,
+                unit_price: 8,
+                amount: 80,
+            },
+            {
+                item_name: 'ค่าน้ำประปา',
+                previous_value: 155,
+                current_value: 156,
+                quantity: 1,
+                unit_price: 20,
+                amount: 20,
+            },
+        ],
+    };
+    const preview = new JSDOM(owner.read('InvoiceGenerator').buildInvoiceHTML(invoiceData));
+    ok(
+        preview.window.document.querySelectorAll('tbody tr').length === 4,
+        'invoice renders actual items and late fee',
+    );
+    ok(
+        preview.window.document.body.textContent.includes('10/12/2569') &&
+            preview.window.document.body.textContent.includes('3,628.00'),
+        'invoice date and total follow supplied sample',
+    );
+    ok(
+        !!preview.window.document.getElementById('invoice-paper-target') &&
+            !!preview.window.document.getElementById('invoice-qr-canvas-holder'),
+        'download and QR targets preserved',
+    );
+    preview.window.close();
+    const extraPreview = new JSDOM(
+        owner
+            .read('InvoiceGenerator')
+            .buildInvoiceHTML({
+                ...invoiceData,
+                late_fee_amount: 0,
+                items: [
+                    ...invoiceData.items,
+                    { item_name: 'ค่าตู้เย็น', quantity: 1, unit_price: 100, amount: 100 },
+                ],
+            }),
+    );
+    ok(
+        extraPreview.window.document.querySelectorAll('tbody tr').length === 4 &&
+            extraPreview.window.document.body.textContent.includes('ค่าตู้เย็น'),
+        'invoice does not omit extra fee items',
+    );
+    extraPreview.window.close();
     app.rooms = [
         {
             room_id: 101,

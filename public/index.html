@@ -674,6 +674,21 @@
                                     <option value="occupied">มีผู้เช่า (Occupied)</option>
                                 </select>
 
+                                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px"
+                                    >แสดง
+                                    <select
+                                        id="room-page-size"
+                                        class="form-control"
+                                        style="width: 90px; padding: 6px 12px"
+                                        onchange="App.filterRooms()"
+                                    >
+                                        <option value="10">10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                    รายการ</label
+                                >
                                 <div style="margin-left: auto; font-size: 13px; color: var(--text-muted)">
                                     จำนวนห้องปัจจุบัน:
                                     <span
@@ -705,6 +720,42 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <nav
+                                id="room-pagination"
+                                aria-label="เปลี่ยนหน้ารายการห้องพัก"
+                                style="
+                                    display: flex;
+                                    gap: 12px;
+                                    align-items: center;
+                                    justify-content: flex-end;
+                                    flex-wrap: wrap;
+                                    margin-top: 16px;
+                                "
+                            >
+                                <span id="room-page-summary" aria-live="polite"></span
+                                ><button
+                                    type="button"
+                                    id="room-page-prev"
+                                    class="btn btn-outline"
+                                    onclick="
+                                        App.roomPage--;
+                                        App.filterRooms(false);
+                                    "
+                                >
+                                    ก่อนหน้า</button
+                                ><span id="room-page-number"></span
+                                ><button
+                                    type="button"
+                                    id="room-page-next"
+                                    class="btn btn-outline"
+                                    onclick="
+                                        App.roomPage++;
+                                        App.filterRooms(false);
+                                    "
+                                >
+                                    ถัดไป
+                                </button>
+                            </nav>
                         </div>
                     </section>
 
@@ -2617,8 +2668,8 @@
 
         <!-- Scripts -->
         <script src="js/calendar.js?v=20261103-v2"></script>
-        <script src="js/invoice.js?v=20261103-v2"></script>
-        <script src="js/app.js?v=20261103-v2"></script>
+        <script src="js/invoice.js?v=20261104-pages-invoice"></script>
+        <script src="js/app.js?v=20261104-pages-invoice"></script>
         <script src="js/v32-ui.js?v=20261103-v2"></script>
         <script src="js/owner-features.js?v=20261103-v2"></script>
         <script src="js/line-connection.js?v=20261103-v2"></script>

@@ -780,7 +780,7 @@ const App = {
         }
     },
 
-    filterRooms() {
+    filterRooms(resetPage = true) {
         const floorVal = document.getElementById('room-floor-filter').value;
         const statusVal = document.getElementById('room-status-filter').value;
 
@@ -791,13 +791,34 @@ const App = {
         const tbody = document.getElementById('rooms-tbody');
         if (!tbody) return;
 
+        const pageSize = Number(document.getElementById('room-page-size')?.value || 10);
+        const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        this.roomPage = Math.min(pages, Math.max(1, resetPage ? 1 : this.roomPage || 1));
+        const start = (this.roomPage - 1) * pageSize;
+        const summary = document.getElementById('room-page-summary');
+        if (summary)
+            summary.textContent = filtered.length
+                ? 'แสดง ' +
+                  (start + 1) +
+                  '–' +
+                  Math.min(start + pageSize, filtered.length) +
+                  ' จาก ' +
+                  filtered.length +
+                  ' รายการ'
+                : 'ไม่พบรายการ';
+        const pageNumber = document.getElementById('room-page-number');
+        if (pageNumber) pageNumber.textContent = 'หน้า ' + this.roomPage + ' / ' + pages;
+        const prev = document.getElementById('room-page-prev'),
+            next = document.getElementById('room-page-next');
+        if (prev) prev.disabled = this.roomPage === 1;
+        if (next) next.disabled = this.roomPage === pages;
         if (filtered.length === 0) {
             tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">ไม่พบข้อมูลห้องพักตามเงื่อนไข</td></tr>`;
             return;
         }
 
         let html = '';
-        filtered.forEach((r) => {
+        filtered.slice(start, start + pageSize).forEach((r) => {
             const isVacant = r.status === 'vacant';
             const statusBadge = isVacant
                 ? '<span class="badge badge-success">ห้องว่าง</span>'

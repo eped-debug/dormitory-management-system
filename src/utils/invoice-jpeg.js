@@ -17,7 +17,7 @@ const money = (n) =>
 function thaiDate(value) {
     if (!value) return '-';
     const [y, m, d] = date(value).split('-').map(Number);
-    return d + '/' + m + '/' + (y + 543);
+    return String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0') + '/' + (y + 543);
 }
 function thaiMonth(value) {
     const [y, m] = date(value).split('-').map(Number);
