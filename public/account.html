@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ตั้งค่าบัญชีเจ้าหน้าที่</title>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body>
+        <main
+            style="max-width: 480px; margin: 48px auto; padding: 24px; background: white; border-radius: 16px"
+        >
+            <h1>ตั้งค่าบัญชีเจ้าหน้าที่</h1>
+            <form id="account-form">
+                <div id="invite-fields">
+                    <label
+                        >ชื่อ-นามสกุล<input class="form-control" id="full-name" autocomplete="name" /></label
+                    ><label>เบอร์โทร<input class="form-control" id="phone" autocomplete="tel" /></label>
+                </div>
+                <label
+                    >รหัสผ่านใหม่<input
+                        class="form-control"
+                        type="password"
+                        id="password"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                /></label>
+                <label
+                    >ยืนยันรหัสผ่าน<input
+                        class="form-control"
+                        type="password"
+                        id="confirm"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                /></label>
+                <button class="btn btn-primary" type="submit">บันทึก</button>
+                <p role="status" id="result"></p>
+            </form>
+            <a href="/?login=1" class="btn btn-primary">เข้าสู่ระบบ</a>
+        </main>
+        <script>
+            const params = new URLSearchParams(location.search);
+            const action = params.get('action');
+            document.getElementById('invite-fields').hidden = action !== 'invite';
+            document.getElementById('account-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const result = document.getElementById('result');
+                try {
+                    const password = document.getElementById('password').value;
+                    if (password !== document.getElementById('confirm').value)
+                        throw new Error('รหัสผ่านไม่ตรงกัน');
+                    const response = await fetch(
+                        action === 'invite'
+                            ? '/api/auth/invitations/accept'
+                            : '/api/auth/password-reset/complete',
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                token: params.get('token'),
+                                password,
+                                full_name: document.getElementById('full-name').value,
+                                phone: document.getElementById('phone').value,
+                            }),
+                        },
+                    );
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error);
+                    document.getElementById('account-form').hidden = true;
+                    const message = document.createElement('p');
+                    message.setAttribute('role', 'status');
+                    message.textContent = 'กรอกข้อมูลสำเร็จแล้ว กรุณาเข้าสู่ระบบ';
+                    document.querySelector('main').insertBefore(message, document.querySelector('main > a'));
+                    history.replaceState(null, '', location.pathname);
+                } catch (err) {
+                    result.textContent = err.message;
+                }
+            };
+        </script>
+    </body>
+</html>

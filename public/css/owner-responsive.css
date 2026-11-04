@@ -1,0 +1,290 @@
+[hidden] {
+    display: none !important;
+}
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.appointment-fields {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.appointment-fields label {
+    flex: 1;
+    min-width: 140px;
+}
+.app-view,
+.panel-card,
+.main-content,
+.content-area {
+    min-width: 0;
+}
+.workflow-dialog {
+    width: min(620px, 94vw);
+    max-height: 90dvh;
+    overflow: auto;
+    border: 1px solid #d9dfe9;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 20px 80px #11182740;
+}
+.workflow-dialog::backdrop {
+    background: #0f172a80;
+}
+.workflow-dialog h3 {
+    margin-bottom: 24px;
+}
+.dialog-close {
+    float: right;
+}
+.permission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 20px 0;
+}
+.evidence-image {
+    display: block;
+    width: 100%;
+    max-height: 75dvh;
+    object-fit: contain;
+}
+.repair-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+.repair-layout[style*='display: none'] {
+    display: none !important;
+}
+.repair-calendar {
+    padding: 18px;
+    position: sticky;
+    top: 12px;
+}
+.appointment-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    margin: 16px 0;
+    text-align: center;
+}
+.appointment-calendar .btn {
+    padding: 6px 0;
+    min-width: 0;
+    border: 0;
+    position: relative;
+}
+.appointment-calendar .has-appointment:after {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #dc2626;
+}
+#repair-requests {
+    padding: 20px;
+    margin-top: 20px;
+}
+.selected-meter {
+    background: #eff6ff !important;
+}
+#meter-photo-context {
+    font-weight: 700;
+    color: #1d4ed8;
+}
+.invoice-schedule {
+    padding: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+}
+.invoice-schedule h3,
+.invoice-schedule p {
+    flex-basis: 100%;
+}
+#invoice-send-results {
+    padding: 18px;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+    .repair-layout {
+        grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+    }
+    .sidebar {
+        width: 210px;
+        min-width: 210px;
+    }
+    .panel-header,
+    .panel-actions {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+@media (max-width: 800px) {
+    #app-layout {
+        flex-direction: column;
+    }
+    .sidebar {
+        position: relative !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+    .sidebar-nav,
+    .nav-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    .sidebar .nav-item {
+        flex: 1 1 135px;
+        padding: 10px !important;
+    }
+    .sidebar-footer {
+        padding: 10px !important;
+    }
+    .main-content,
+    .main-wrapper,
+    .app-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+    .topbar {
+        height: auto !important;
+        min-height: 64px;
+        padding: 14px !important;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .content-area,
+    .page-content {
+        padding: 14px !important;
+    }
+    .repair-layout {
+        grid-template-columns: 1fr;
+    }
+    .repair-calendar {
+        position: static;
+        grid-row: 1;
+    }
+    .form-row,
+    .settings-grid,
+    .dashboard-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .panel-header {
+        padding: 16px !important;
+    }
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+    .custom-table {
+        min-width: 650px;
+    }
+    .modal-content {
+        max-width: 95vw !important;
+        max-height: 92dvh !important;
+        margin: 12px !important;
+    }
+    .meter-layout {
+        grid-template-columns: 1fr !important;
+    }
+}
+@media (max-width: 480px) {
+    .permission-grid {
+        grid-template-columns: 1fr;
+    }
+    .btn {
+        white-space: normal;
+    }
+    .form-control {
+        font-size: 16px;
+    }
+    .panel-actions {
+        width: 100%;
+        display: flex;
+    }
+    .panel-actions .btn {
+        flex: 1;
+    }
+    .landing-title {
+        font-size: 30px !important;
+    }
+}
+
+@media (max-width: 800px) {
+    .sidebar .menu-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 8px;
+    }
+    .sidebar .menu-label {
+        flex-basis: 100%;
+    }
+    .charts-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .meters-layout {
+        display: flex !important;
+        flex-direction: column;
+    }
+    .topbar-left {
+        min-width: 0;
+    }
+    .page-title {
+        font-size: 19px;
+    }
+    .topbar-dorm-info {
+        overflow-wrap: anywhere;
+    }
+}
+
+.payment-month-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    max-width: 360px;
+}
+.repair-layout .repair-main {
+    min-width: 0;
+}
+.repair-calendar {
+    overflow: hidden;
+}
+@media (max-width: 800px) {
+    .meter-split-container {
+        flex-direction: column !important;
+        display: flex !important;
+    }
+    .meter-left-pane,
+    .meter-right-pane {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .settings-form-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .invoice-schedule {
+        align-items: stretch;
+    }
+    .invoice-schedule > label {
+        flex-basis: 100%;
+    }
+    .invoice-schedule input {
+        max-width: 100%;
+    }
+}

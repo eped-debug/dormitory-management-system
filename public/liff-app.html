@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="th">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <title>บริการผู้เช่าหอพัก - LINE Official Account</title>
+
+        <!-- Google Fonts & Material Symbols -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Prompt:wght@300;400;500;600;700&amp;family=Sarabun:wght@300;400;500;600;700&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+        />
+
+        <!-- Libraries: LIFF SDK, Chart.js, QRCode.js -->
+        <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+        <style>
+            :root {
+                --primary: #06c755;
+                --primary-dark: #059669;
+                --primary-light: #ecfdf5;
+                --bg-color: #f1f5f9;
+                --card-bg: #ffffff;
+                --text-main: #0f172a;
+                --text-muted: #64748b;
+                --border-color: #e2e8f0;
+                --danger: #ef4444;
+                --warning: #f59e0b;
+                --info: #0284c7;
+                --radius-lg: 20px;
+                --radius-md: 12px;
+                --radius-sm: 8px;
+                --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: 'Prompt', sans-serif;
+                background: var(--bg-color);
+                color: var(--text-main);
+                min-height: 100vh;
+                padding-bottom: 80px;
+            }
+
+            /* Material Symbols helper */
+            .material-symbols-outlined {
+                vertical-align: middle;
+                font-size: 22px;
+            }
+
+            /* Top Mobile Header */
+            .liff-header {
+                background: linear-gradient(135deg, #06c755, #047857);
+                color: #ffffff;
+                padding: 24px 20px 30px;
+                border-bottom-left-radius: 28px;
+                border-bottom-right-radius: 28px;
+                box-shadow: 0 4px 20px rgba(6, 199, 85, 0.25);
+                position: relative;
+            }
+            .header-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 12px;
+            }
+            .user-pill {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: rgba(255, 255, 255, 0.2);
+                padding: 4px 12px 4px 6px;
+                border-radius: 30px;
+                font-size: 13px;
+            }
+            .user-pic {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                object-fit: cover;
+                background: #ffffff;
+            }
+            .dorm-name-title {
+                font-size: 22px;
+                font-weight: 700;
+            }
+            .dorm-sub-text {
+                font-size: 13px;
+                opacity: 0.9;
+                margin-top: 2px;
+            }
+
+            /* Main Container */
+            .liff-container {
+                max-width: 480px;
+                margin: -16px auto 0;
+                padding: 0 16px;
+            }
+
+            /* Card container */
+            .liff-card {
+                background: var(--card-bg);
+                border-radius: var(--radius-lg);
+                padding: 20px;
+                box-shadow: var(--shadow);
+                border: 1px solid var(--border-color);
+                margin-bottom: 16px;
+            }
+
+            .card-title {
+                font-size: 16px;
+                font-weight: 700;
+                color: var(--text-main);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 14px;
+                padding-bottom: 8px;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            /* Form elements */
+            .form-group {
+                margin-bottom: 14px;
+            }
+            .form-label {
+                display: block;
+                font-size: 13px;
+                font-weight: 600;
+                margin-bottom: 6px;
+                color: #334155;
+            }
+            .form-control {
+                width: 100%;
+                padding: 10px 14px;
+                font-size: 14px;
+                font-family: inherit;
+                border: 1.5px solid var(--border-color);
+                border-radius: var(--radius-md);
+                background: #ffffff;
+                transition: border-color 0.2s;
+            }
+            .form-control:focus {
+                outline: none;
+                border-color: var(--primary);
+            }
+
+            /* Buttons */
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 12px 20px;
+                font-size: 15px;
+                font-weight: 600;
+                font-family: inherit;
+                border-radius: var(--radius-md);
+                border: none;
+                cursor: pointer;
+                width: 100%;
+                transition: all 0.2s;
+            }
+            .btn-primary {
+                background: var(--primary);
+                color: #ffffff;
+            }
+            .btn-primary:active {
+                background: var(--primary-dark);
+            }
+            .btn-outline {
+                background: transparent;
+                border: 1.5px solid var(--primary);
+                color: var(--primary);
+            }
+
+            /* Badges */
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 4px 10px;
+                font-size: 12px;
+                font-weight: 600;
+                border-radius: 20px;
+            }
+            .badge-success {
+                background: #d1fae5;
+                color: #065f46;
+            }
+            .badge-warning {
+                background: #fef3c7;
+                color: #92400e;
+            }
+            .badge-danger {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+            .badge-info {
+                background: #e0f2fe;
+                color: #075985;
+            }
+
+            /* Rich Menu Bottom Navigation Bar */
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 68px;
+                background: #ffffff;
+                border-top: 1px solid var(--border-color);
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+                z-index: 999;
+                max-width: 480px;
+                margin: 0 auto;
+            }
+            .nav-tab-btn {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background: none;
+                border: none;
+                font-family: inherit;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--text-muted);
+                cursor: pointer;
+                flex: 1;
+                padding: 6px 0;
+                transition: color 0.2s;
+            }
+            .nav-tab-btn.active {
+                color: var(--primary);
+            }
+            .nav-tab-btn .material-symbols-outlined {
+                font-size: 24px;
+                margin-bottom: 2px;
+            }
+
+            /* Views */
+            .liff-view {
+                display: none;
+            }
+            .liff-view.active {
+                display: block;
+            }
+
+            /* Document Upload Box */
+            .doc-upload-item {
+                border: 1.5px dashed var(--border-color);
+                border-radius: var(--radius-sm);
+                padding: 12px;
+                margin-bottom: 10px;
+                background: #f8fafc;
+                text-align: center;
+            }
+            .doc-preview-img {
+                max-width: 100%;
+                max-height: 140px;
+                border-radius: 6px;
+                margin-top: 8px;
+                object-fit: contain;
+                display: none;
+            }
+        </style>
+        <link rel="stylesheet" href="css/liff-gold.css" />
+        <link rel="stylesheet" href="css/refinements.css?v=20261026-jpeg" />
+    </head>
+    <body>
+        <!-- Header -->
+        <header class="liff-header">
+            <div class="header-top">
+                <div class="user-pill">
+                    <img
+                        id="user-profile-pic"
+                        class="user-pic"
+                        src="https://via.placeholder.com/40"
+                        alt="Profile"
+                    />
+                    <span id="user-profile-name">ผู้เช่า</span>
+                </div>
+                <div
+                    id="room-tag-badge"
+                    class="badge"
+                    style="background: rgba(255, 255, 255, 0.25); color: #ffffff; display: none"
+                >
+                    ห้อง -
+                </div>
+            </div>
+            <h1 class="dorm-name-title" id="header-dorm-name">ยินดีต้อนรับ</h1>
+            <div class="dorm-sub-text" id="header-dorm-sub">บริการผู้เช่า</div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="liff-container">
+            <!-- ====================================================
+             STATE A: NOT REGISTERED YET (หน้าลงทะเบียน)
+             ==================================================== -->
+            <div id="section-unregistered" style="display: none">
+                <!-- Landing Card: แนะนำระบบก่อนลงทะเบียน (ไม่มัดมือชก) -->
+                <div id="card-liff-landing" class="liff-card">
+                    <div style="text-align: center; padding: 10px 0">
+                        <span class="material-symbols-outlined" style="font-size: 56px; color: var(--primary)"
+                            >apartment</span
+                        >
+                        <h2 style="font-size: 20px; font-weight: 700; margin: 12px 0 6px">
+                            ยินดีต้อนรับสู่ระบบหอพัก
+                        </h2>
+                        <p
+                            style="
+                                font-size: 13px;
+                                color: var(--text-muted);
+                                line-height: 1.6;
+                                margin-bottom: 20px;
+                            "
+                        >
+                            ท่านสามารถลงทะเบียนเพื่อผูกบัญชี LINE กับห้องพักของท่าน
+                            เพื่อรับใบแจ้งหนี้ประจำเดือน แจ้งโอนเงินผ่านสลิป สแกนจ่ายด้วย Dynamic PromptPay QR
+                            และแจ้งซ่อมได้อย่างสะดวก
+                        </p>
+                        <button class="btn btn-primary" onclick="LiffApp.showRegistrationForm()">
+                            <span class="material-symbols-outlined">how_to_reg</span>
+                            เริ่มต้นลงทะเบียนเข้าพัก
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Registration Form Card -->
+                <div id="card-liff-form" class="liff-card" style="display: none">
+                    <div class="card-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                            >edit_document</span
+                        >
+                        ลงทะเบียนข้อมูลผู้เช่าห้องพัก
+                    </div>
+
+                    <form id="form-tenant-register" onsubmit="LiffApp.submitRegistration(event)">
+                        <div class="form-group">
+                            <label class="form-label">เลือกชั้น: <span style="color: red">*</span></label>
+                            <select
+                                id="reg-floor-select"
+                                class="form-control"
+                                required=""
+                                onchange="LiffApp.handleFloorChange()"
+                            >
+                                <option value="">-- กรุณาเลือกชั้น --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label"
+                                >หมายเลขห้องพัก: <span style="color: red">*</span></label
+                            >
+                            <input
+                                type="text"
+                                id="reg-room-number"
+                                class="form-control"
+                                placeholder="เช่น 201, 305"
+                                required=""
+                                onblur="LiffApp.validateRoomNumber()"
+                            />
+                            <div
+                                id="room-validate-alert"
+                                style="font-size: 12px; margin-top: 4px; display: none"
+                            ></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label"
+                                >ชื่อ - นามสกุล: <span style="color: red">*</span></label
+                            >
+                            <input
+                                type="text"
+                                id="reg-full-name"
+                                class="form-control"
+                                placeholder="เช่น นายสมชาย ใจดี"
+                                required=""
+                            />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label"
+                                >เบอร์โทรศัพท์ติดต่อ: <span style="color: red">*</span></label
+                            >
+                            <input
+                                type="tel"
+                                id="reg-phone"
+                                class="form-control"
+                                placeholder="เช่น 0812345678"
+                                required=""
+                            />
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                            <div class="form-group">
+                                <label class="form-label">จำนวนรถยนต์:</label>
+                                <input
+                                    type="number"
+                                    id="reg-car-count"
+                                    class="form-control"
+                                    value="0"
+                                    min="0"
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">จำนวนมอเตอร์ไซค์:</label>
+                                <input
+                                    type="number"
+                                    id="reg-motorcycle-count"
+                                    class="form-control"
+                                    value="0"
+                                    min="0"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- เอกสารที่เจ้าของหอพักต้องการ -->
+                        <div style="margin: 16px 0">
+                            <label class="form-label" style="font-weight: 700; color: var(--primary)">
+                                <span class="material-symbols-outlined" style="font-size: 18px"
+                                    >upload_file</span
+                                >
+                                แนบเอกสารตามที่หอพักกำหนด:
+                            </label>
+                            <div id="reg-doc-requirements-box">
+                                <!-- Dynamic Document Requirements Uploaders -->
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="btn-submit-reg">
+                            <span class="material-symbols-outlined">send</span>
+                            ส่งคำขอลงทะเบียน
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-outline"
+                            style="margin-top: 8px"
+                            onclick="LiffApp.hideRegistrationForm()"
+                        >
+                            ยกเลิก
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pending Review Card -->
+                <div id="card-liff-pending" class="liff-card" style="display: none">
+                    <div style="text-align: center; padding: 20px 0">
+                        <span class="material-symbols-outlined" style="font-size: 56px; color: var(--warning)"
+                            >hourglass_top</span
+                        >
+                        <h2 style="font-size: 18px; font-weight: 700; margin: 12px 0 6px">
+                            ส่งคำขอลงทะเบียนเรียบร้อยแล้ว
+                        </h2>
+                        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6">
+                            คำขอเข้าพักห้อง
+                            <b id="pending-room-no">-</b> กำลังรอเจ้าของหอพักตรวจสอบเอกสาร<br />
+                            เมื่อได้รับการอนุมัติ ท่านจะได้รับการแจ้งเตือนผ่าน LINE ทันที
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====================================================
+             STATE B: REGISTERED TENANT (RICH MENU 6 TABS)
+             ==================================================== -->
+            <div id="section-registered" style="display: none">
+                <!-- Correction Alert (กรณีเอกสารถูกตีกลับ) -->
+                <div
+                    id="doc-correction-alert"
+                    class="liff-card"
+                    style="display: none; background: #fef2f2; border: 1px solid #fecaca"
+                >
+                    <div style="color: #991b1b; font-weight: 700; font-size: 14px; margin-bottom: 4px">
+                        <span class="material-symbols-outlined">error</span> เอกสารบางรายการถูกตีกลับ
+                    </div>
+                    <div id="doc-correction-reason" style="font-size: 13px; color: #b91c1c">-</div>
+                </div>
+
+                <!-- TAB 1: ข้อมูลส่วนตัว (Profile & Uploaded Docs) -->
+                <div id="tab-content-profile" class="liff-view active">
+                    <div class="liff-card">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--primary)"
+                                >person</span
+                            >
+                            ข้อมูลผู้เช่าและห้องพัก
+                        </div>
+                        <div style="font-size: 14px; line-height: 1.8">
+                            <div><b>ชื่อ-นามสกุล:</b> <span id="prof-name">-</span></div>
+                            <div><b>เบอร์โทรศัพท์:</b> <span id="prof-phone">-</span></div>
+                            <div>
+                                <b>ห้องพัก:</b> ห้อง
+                                <span id="prof-room" style="font-weight: 700; color: var(--primary)">-</span>
+                                (ชั้น <span id="prof-floor">-</span>)
+                            </div>
+                            <div><b>วันที่เริ่มเข้าพัก:</b> <span id="prof-started-at">-</span></div>
+                        </div>
+                    </div>
+
+                    <div class="liff-card">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--info)">folder</span>
+                            เอกสารประจำตัวที่อัปโหลดไว้
+                        </div>
+                        <div id="prof-docs-container">
+                            <!-- Dynamic Document Links -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: แจ้งชำระเงิน (Current Bill & Dynamic PromptPay QR) -->
+                <div id="tab-content-payment" class="liff-view">
+                    <div class="liff-card">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--primary)"
+                                >receipt_long</span
+                            >
+                            ยอดค้างชำระประจำเดือน
+                        </div>
+
+                        <div id="current-bill-container">
+                            <!-- Dynamic Bill Info -->
+                        </div>
+                    </div>
+
+                    <!-- Form Upload Payment Slip -->
+                    <div class="liff-card" id="card-slip-upload" style="display: none">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--primary)"
+                                >upload</span
+                            >
+                            แนบหลักฐานสลิปการโอนเงิน
+                        </div>
+                        <form onsubmit="LiffApp.submitPaymentSlip(event)">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >วันเวลาที่โอนเงิน: <span style="color: red">*</span></label
+                                >
+                                <input
+                                    type="datetime-local"
+                                    id="slip-paid-at"
+                                    class="form-control"
+                                    required=""
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >รูปภาพสลิปโอนเงิน: <span style="color: red">*</span></label
+                                >
+                                <input
+                                    type="file"
+                                    id="slip-file-input"
+                                    accept="image/*"
+                                    class="form-control"
+                                    required=""
+                                    onchange="LiffApp.previewSlip(event)"
+                                />
+                                <img
+                                    id="slip-preview-img"
+                                    style="
+                                        max-width: 100%;
+                                        max-height: 240px;
+                                        border-radius: 8px;
+                                        margin-top: 10px;
+                                        display: none;
+                                        object-fit: contain;
+                                    "
+                                />
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <span class="material-symbols-outlined">send</span>
+                                ยืนยันการแจ้งชำระเงิน
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 3: แจ้งซ่อม (Repairs) -->
+                <div id="tab-content-repairs" class="liff-view">
+                    <div class="liff-card">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--warning)">build</span>
+                            แจ้งซ่อมแซมห้องพัก
+                        </div>
+                        <form onsubmit="LiffApp.submitRepairIssue(event)">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >หมวดหมู่อุปกรณ์: <span style="color: red">*</span></label
+                                >
+                                <select id="repair-category" class="form-control" required="">
+                                    <option value="">เลือกหมวดอุปกรณ์</option>
+                                </select>
+                            </div>
+                            <label class="form-label">อุปกรณ์ที่ต้องการแจ้งซ่อม (หนึ่งรายการ):</label
+                            ><select id="repair-equipment" class="form-control" required=""></select>
+                            <div class="form-group">
+                                <label class="form-label">ระดับความเร่งด่วน:</label>
+                                <select id="repair-priority" class="form-control">
+                                    <option value="normal">ปกติ</option>
+                                    <option value="urgent">ด่วนมาก (ฉุกเฉิน)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >รายละเอียดปัญหา: <span style="color: red">*</span></label
+                                >
+                                <textarea
+                                    id="repair-desc"
+                                    class="form-control"
+                                    rows="3"
+                                    placeholder="ระบุอาการชำรุดเสียหาย..."
+                                    required=""
+                                ></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">รูปก่อนซ่อม (จำเป็น):</label>
+                                <input
+                                    type="file"
+                                    id="repair-photo"
+                                    accept="image/jpeg,image/png"
+                                    class="form-control"
+                                    onchange="LiffApp.previewRepairPhoto(event)"
+                                    required=""
+                                    capture="environment"
+                                />
+                                <img
+                                    id="repair-preview-img"
+                                    style="
+                                        max-width: 100%;
+                                        max-height: 160px;
+                                        border-radius: 8px;
+                                        margin-top: 8px;
+                                        display: none;
+                                        object-fit: contain;
+                                    "
+                                />
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <span class="material-symbols-outlined">send</span>
+                                ส่งเรื่องแจ้งซ่อม
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="liff-card">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--info)">history</span>
+                            ประวัติการแจ้งซ่อมของห้อง
+                        </div>
+                        <div id="repairs-history-container">
+                            <!-- Dynamic Issues List -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: แจ้งมิเตอร์น้ำ (Water Meter Submit) -->
+                <div id="tab-content-meter" class="liff-view">
+                    <div class="liff-card">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--info)"
+                                >water_drop</span
+                            >
+                            ส่งตัวเลขมิเตอร์น้ำและไฟฟ้า
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px">
+                            กรณีหอพักเปิดสิทธิ์ให้ผู้เช่าบันทึกมิเตอร์ กรุณาเลือกประเภท ถ่ายภาพ
+                            และกรอกตัวเลขที่ปรากฏ
+                        </div>
+
+                        <form onsubmit="LiffApp.submitWaterMeter(event)">
+                            <div class="form-group">
+                                <label class="form-label" for="tenant-meter-utility">ประเภทมิเตอร์</label>
+                                <select id="tenant-meter-utility" class="form-control">
+                                    <option value="water">น้ำประปา</option>
+                                    <option value="electric">ไฟฟ้า</option>
+                                </select>
+                                <label class="form-label"
+                                    >ตัวเลขมิเตอร์ปัจจุบัน: <span style="color: red">*</span></label
+                                >
+                                <input
+                                    type="number"
+                                    step="1"
+                                    id="tenant-water-reading"
+                                    class="form-control"
+                                    placeholder="เช่น 245"
+                                    required=""
+                                />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"
+                                    >ถ่ายรูปมิเตอร์: <span style="color: red">*</span></label
+                                >
+                                <button
+                                    type="button"
+                                    class="btn btn-outline"
+                                    id="tenant-meter-camera"
+                                    onclick="LiffApp.openMeterCamera()"
+                                >
+                                    <span class="material-symbols-outlined">photo_camera</span> ถ่ายภาพมิเตอร์
+                                </button>
+                                <p id="camera-result" role="status"></p>
+                                <img
+                                    id="water-preview-img"
+                                    style="
+                                        max-width: 100%;
+                                        max-height: 180px;
+                                        border-radius: 8px;
+                                        margin-top: 8px;
+                                        display: none;
+                                        object-fit: contain;
+                                    "
+                                />
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <span class="material-symbols-outlined">send</span>
+                                ส่งข้อมูลมิเตอร์
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 5: ประวัติการชำระเงิน (Payment History) -->
+                <div id="tab-content-history" class="liff-view">
+                    <div class="liff-card">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--primary)"
+                                >history</span
+                            >
+                            ประวัติใบแจ้งหนี้ &amp; การชำระเงิน
+                        </div>
+                        <div id="payment-history-container">
+                            <!-- Dynamic History Rows -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 6: แดชบอร์ดห้องตนเอง (Room Utility Graph) -->
+                <div id="tab-content-dashboard" class="liff-view">
+                    <div class="liff-card">
+                        <div class="card-title">
+                            <span class="material-symbols-outlined" style="color: var(--primary)"
+                                >analytics</span
+                            >
+                            สถิติการใช้ไฟฟ้า &amp; น้ำประปา
+                        </div>
+                        <div style="height: 260px; position: relative">
+                            <canvas id="tenant-utility-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Rich Menu Navigation (Visible when Registered) -->
+        <nav class="bottom-nav" id="liff-bottom-nav" style="display: none">
+            <button class="nav-tab-btn active" onclick="LiffApp.switchTab('profile')">
+                <span class="material-symbols-outlined">person</span>
+                <span>ข้อมูล</span>
+            </button>
+            <button class="nav-tab-btn" onclick="LiffApp.switchTab('payment')">
+                <span class="material-symbols-outlined">payments</span>
+                <span>ชำระเงิน</span>
+            </button>
+            <button class="nav-tab-btn" onclick="LiffApp.switchTab('repairs')">
+                <span class="material-symbols-outlined">build</span>
+                <span>แจ้งซ่อม</span>
+            </button>
+            <button class="nav-tab-btn" onclick="LiffApp.switchTab('meter')">
+                <span class="material-symbols-outlined">water_drop</span>
+                <span>มิเตอร์</span>
+            </button>
+            <button class="nav-tab-btn" onclick="LiffApp.switchTab('dashboard')">
+                <span class="material-symbols-outlined">analytics</span>
+                <span>สถิติ</span>
+            </button>
+        </nav>
+
+        <!-- Client-side LIFF Logic -->
+        <script src="js/calendar.js?v=20261026-jpeg"></script>
+        <script src="js/invoice.js"></script>
+        <script>
+            const LiffApp = {
+                dormId: null,
+                liffUserId: null,
+                dormData: null,
+                tenantData: null,
+                uploadedDocsBase64: {},
+
+                async init() {
+                    const params = new URLSearchParams(location.search);
+                    // LIFF initial redirects carry deep-link parameters in liff.state.
+                    const state = new URLSearchParams((params.get('liff.state') || '').replace(/^.*?\?/, ''));
+                    this.dormId =
+                        params.get('dorm_id') ||
+                        state.get('dorm_id') ||
+                        sessionStorage.getItem('liff_dorm_id');
+                    this.connectionTest =
+                        params.get('connection_test') ||
+                        state.get('connection_test') ||
+                        sessionStorage.getItem('line_setup_test_' + this.dormId);
+                    if (this.connectionTest)
+                        sessionStorage.setItem('line_setup_test_' + this.dormId, this.connectionTest);
+                    try {
+                        if (!this.dormId) throw new Error('เปิดลิงก์ LIFF ที่มี dorm_id ของหอพัก');
+                        sessionStorage.setItem('liff_dorm_id', this.dormId);
+                        const info = await fetch('/api/liff/dorm-info/' + encodeURIComponent(this.dormId), {
+                            headers: { 'ngrok-skip-browser-warning': '1' },
+                        }).then((r) => r.json());
+                        if (info.error) throw new Error(info.error);
+                        this.dormData = info;
+                        if (!info.liff_id) throw new Error('เจ้าของหอพักยังไม่ได้เชื่อมต่อ LINE ผ่านตัวช่วย');
+                        await liff.init({ liffId: info.liff_id });
+                        if (!liff.isLoggedIn()) {
+                            const redirect = new URL(location.pathname, location.origin);
+                            redirect.searchParams.set('dorm_id', this.dormId);
+                            liff.login({ redirectUri: redirect.href });
+                            return;
+                        }
+                        this.accessToken = liff.getAccessToken();
+                        if (!this.accessToken) throw new Error('ไม่พบ LINE access token กรุณาเปิด LIFF ใหม่');
+                        const profile = await liff.getProfile();
+                        this.liffUserId = profile.userId;
+                        document.getElementById('user-profile-name').textContent = profile.displayName;
+                        if (profile.pictureUrl)
+                            document.getElementById('user-profile-pic').src = profile.pictureUrl;
+                        if (this.connectionTest) {
+                            await this.runConnectionTest(this.connectionTest);
+                            return;
+                        }
+                        await this.checkStatus();
+                    } catch (e) {
+                        const box = document.createElement('p');
+                        box.style.cssText = 'padding:24px;color:#b91c1c;background:#fff1f2';
+                        box.textContent = e.message;
+                        document.body.prepend(box);
+                    }
+                },
+
+                async request(url, options = {}) {
+                    return fetch(url, {
+                        ...options,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: 'Bearer ' + this.accessToken,
+                            'X-Dorm-Id': String(this.dormId),
+                            'ngrok-skip-browser-warning': '1',
+                            ...options.headers,
+                        },
+                    });
+                },
+
+                displayDormName(value) {
+                    return String(value ?? '')
+                        .normalize('NFC')
+                        .replace(/์{2,}/gu, '์');
+                },
+                escape(value) {
+                    return String(value ?? '').replace(
+                        /[&<>"']/g,
+                        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+                    );
+                },
+
+                async checkStatus() {
+                    const requestId = (this.portalRequest = (this.portalRequest || 0) + 1);
+                    try {
+                        const res = await this.request(
+                            `/api/liff/check-registered?dorm_id=${this.dormId}&billing_month=${this.selectedMonth || DormDates.month()}-01`,
+                        );
+                        const data = await res.json();
+                        if (requestId !== this.portalRequest) return;
+                        if (!res.ok) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
+
+                        if (data.is_registered && data.status === 'active') {
+                            // Registered active tenant
+                            this.tenantData = data;
+                            this.showRegisteredState(data);
+                        } else if (
+                            data.is_registered &&
+                            ['pending', 'rejected', 'expired', 'cancelled'].includes(data.status)
+                        ) {
+                            // Pending registration
+                            document.getElementById('section-unregistered').style.display = 'block';
+                            document.getElementById('card-liff-landing').style.display = 'none';
+                            document.getElementById('card-liff-form').style.display = 'none';
+                            document.getElementById('card-liff-pending').style.display = 'block';
+                            document.getElementById('pending-room-no').innerText =
+                                data.registration.room_number;
+                            this.registrationData = data;
+                            this.renderRegistrationFeedback(data);
+                        } else {
+                            // Not registered
+                            document.getElementById('section-unregistered').style.display = 'block';
+                            document.getElementById('card-liff-landing').style.display = 'block';
+                            await this.loadDormPublicInfo();
+                        }
+                    } catch (err) {
+                        DormUI.notice(err.message);
+                    }
+                },
+
+                async loadDormPublicInfo() {
+                    const res = await this.request(`/api/liff/dorm-info/${this.dormId}`);
+                    this.dormData = await res.json();
+
+                    if (this.dormData && this.dormData.dorm) {
+                        document.getElementById('header-dorm-name').textContent = this.displayDormName(
+                            this.dormData.dorm.name,
+                        );
+                        document.getElementById('header-dorm-sub').innerText = this.dormData.dorm.address;
+                    }
+
+                    // Populate floors dropdown
+                    const floorSel = document.getElementById('reg-floor-select');
+                    floorSel.innerHTML = '<option value="">-- กรุณาเลือกชั้น --</option>';
+                    (this.dormData.floors || []).forEach((f) => {
+                        floorSel.innerHTML += `<option value="${f}">ชั้น ${f}</option>`;
+                    });
+
+                    // Populate Document Requirements
+                    const docBox = document.getElementById('reg-doc-requirements-box');
+                    docBox.innerHTML = '';
+                    (this.dormData.document_requirements || []).forEach((req) => {
+                        docBox.innerHTML += `
+                        <div class="doc-upload-item">
+                            <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">📄 ${req.document_name}</div>
+                            <input type="file" accept="image/*" class="form-control" onchange="LiffApp.handleDocFile(event, ${req.requirement_id})" required>
+                            <img id="doc-preview-${req.requirement_id}" class="doc-preview-img">
+                        </div>
+                    `;
+                    });
+                },
+
+                showRegistrationForm() {
+                    document.getElementById('card-liff-landing').style.display = 'none';
+                    document.getElementById('card-liff-form').style.display = 'block';
+                },
+
+                hideRegistrationForm() {
+                    document.getElementById('card-liff-form').style.display = 'none';
+                    document.getElementById('card-liff-landing').style.display = 'block';
+                },
+
+                handleFloorChange() {
+                    this.validateRoomNumber();
+                },
+
+                validateRoomNumber() {
+                    const floor = document.getElementById('reg-floor-select').value;
+                    const roomNo = document.getElementById('reg-room-number').value.trim();
+                    const alertEl = document.getElementById('room-validate-alert');
+
+                    if (!floor || !roomNo) {
+                        alertEl.style.display = 'none';
+                        return;
+                    }
+
+                    const matchingRoom = (this.dormData.rooms || []).find(
+                        (r) => r.floor === parseInt(floor) && r.room_number === roomNo,
+                    );
+                    if (!matchingRoom) {
+                        alertEl.style.display = 'block';
+                        alertEl.style.color = 'var(--danger)';
+                        alertEl.innerText = `❌ ไม่มีห้อง ${roomNo} บนชั้น ${floor} ในระบบ`;
+                    } else if (!matchingRoom.is_vacant) {
+                        alertEl.style.display = 'block';
+                        alertEl.style.color = 'var(--danger)';
+                        alertEl.innerText = `❌ ห้อง ${roomNo} มีผู้เช่าอยู่แล้ว ไม่สามารถลงทะเบียนได้`;
+                    } else {
+                        alertEl.style.display = 'block';
+                        alertEl.style.color = 'var(--primary)';
+                        alertEl.innerText = `✅ ห้อง ${roomNo} ว่าง พร้อมให้ลงทะเบียนเข้าพัก`;
+                    }
+                },
+
+                handleDocFile(event, reqId) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.uploadedDocsBase64[reqId] = {
+                            requirement_id: reqId,
+                            base64_content: e.target.result,
+                            filename: file.name,
+                        };
+                        const img = document.getElementById(`doc-preview-${reqId}`);
+                        if (img) {
+                            img.src = e.target.result;
+                            img.style.display = 'block';
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                async submitRegistration(e) {
+                    e.preventDefault();
+                    const floor = document.getElementById('reg-floor-select').value;
+                    const room_number = document.getElementById('reg-room-number').value.trim();
+                    const full_name = document.getElementById('reg-full-name').value.trim();
+                    const phone = document.getElementById('reg-phone').value.trim();
+                    const car_count = document.getElementById('reg-car-count').value;
+                    const motorcycle_count = document.getElementById('reg-motorcycle-count').value;
+
+                    const documents = Object.values(this.uploadedDocsBase64);
+
+                    try {
+                        const res = await this.request('/api/liff/register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                dorm_id: this.dormId,
+                                liff_user_id: this.liffUserId,
+                                floor,
+                                room_number,
+                                full_name,
+                                phone,
+                                car_count,
+                                motorcycle_count,
+                                documents,
+                            }),
+                        }).then((r) => r.json());
+
+                        if (res.error) throw new Error(res.error);
+
+                        DormUI.notice(res.message);
+                        await this.checkStatus();
+                    } catch (err) {
+                        DormUI.notice('ข้อผิดพลาด: ' + err.message);
+                    }
+                },
+
+                showRegisteredState(data) {
+                    document.getElementById('section-unregistered').style.display = 'none';
+                    document.getElementById('section-registered').style.display = 'block';
+                    document.getElementById('liff-bottom-nav').style.display = 'flex';
+
+                    const t = data.tenant;
+                    document.getElementById('header-dorm-name').textContent =
+                        this.displayDormName(t.dorm_name) + ' · ยินดีต้อนรับ';
+                    document.getElementById('header-dorm-sub').textContent = t.full_name;
+                    document.getElementById('room-tag-badge').style.display = 'inline-flex';
+                    document.getElementById('room-tag-badge').innerText = `ห้อง ${t.room_number}`;
+
+                    document.getElementById('prof-name').innerText = t.full_name;
+                    document.getElementById('prof-phone').innerText = t.phone;
+                    document.getElementById('prof-room').innerText = t.room_number;
+                    document.getElementById('prof-floor').innerText = t.floor;
+                    document.getElementById('prof-started-at').innerText = new Date(
+                        t.started_at,
+                    ).toLocaleDateString('th-TH');
+
+                    this.portalData = data;
+                    this.renderDocuments(data.documents || []);
+                    this.renderAnnouncements(data.announcements || []);
+                    this.configureMeterPermissions(data.tenant);
+                    this.renderUsageChart(data.meter_history || []);
+                    if (!this.portalRefreshTimer)
+                        this.portalRefreshTimer = setInterval(() => {
+                            if (
+                                document.visibilityState === 'visible' &&
+                                !document.querySelector('dialog[open]') &&
+                                !this.currentWaterPhotoBase64 &&
+                                !this.currentSlipBase64 &&
+                                !this.paymentSubmitting &&
+                                !document.querySelector('form:focus-within')
+                            )
+                                this.checkStatus();
+                        }, 15000);
+
+                    // Render current bill
+                    const billCont = document.getElementById('current-bill-container');
+                    billCont.closest('.liff-card').hidden = !data.current_bill;
+                    this.renderSlipUpload(data);
+                    if (data.current_bill) {
+                        const cb = data.current_bill;
+                        const isUnpaid = cb.payment_status === 'unpaid';
+
+                        billCont.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-size: 13px; color: var(--text-muted);">รอบบิลประจำเดือน</div>
+                                <div style="font-size: 18px; font-weight: 700;">${cb.billing_month.substring(0, 7)}</div>
+                            </div>
+                            <span class="badge ${cb.payment_status === 'paid' ? 'badge-success' : cb.payment_status === 'pending_verify' ? 'badge-warning' : 'badge-danger'}">
+                                ${cb.payment_status === 'paid' ? 'ชำระแล้ว' : cb.payment_status === 'pending_verify' ? 'รอเจ้าหน้าที่ตรวจสลิป' : 'รอชำระเงิน'}
+                            </span>
+                        </div>
+                        <div style="font-size: 26px; font-weight: 800; color: #1e3a8a; margin-bottom: 14px;">
+                            ${Number(cb.total_amount ?? cb.base_amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿
+                        </div>
+
+                        ${
+                            isUnpaid && cb.promptpay_payload
+                                ? `
+                        <div style="text-align: center; background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px;">
+                            <div id="liff-qr-holder" style="width: 160px; height: 160px; margin: 0 auto; display: flex; align-items: center; justify-content: center;"></div>
+                            <div style="font-size: 13px; font-weight: 700; color: var(--info); margin-top: 8px;">PromptPay Dynamic QR Code</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">สแกนเพื่อจ่ายยอด ${Number(cb.total_amount ?? cb.base_amount).toLocaleString()} บาท พอดีเป๊ะ</div>
+                        </div>
+                        `
+                                : ''
+                        }
+                    `;
+
+                        if (isUnpaid && cb.promptpay_payload) {
+                            setTimeout(() => {
+                                new QRCode(document.getElementById('liff-qr-holder'), {
+                                    text: cb.promptpay_payload,
+                                    width: 160,
+                                    height: 160,
+                                    colorDark: '#000000',
+                                    colorLight: '#ffffff',
+                                });
+                            }, 100);
+                        }
+                    } else {
+                        billCont.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">ไม่มีบิลค้างชำระในขณะนี้</div>`;
+                    }
+
+                    const histCont = document.getElementById('payment-history-container');
+                    this.renderPaymentHistory(data.payment_history || []);
+                    this.renderRepairHistory(data.issues || []);
+                },
+
+                renderRegistrationFeedback(data) {
+                    let box = document.getElementById('registration-feedback');
+                    if (!box) {
+                        box = document.createElement('div');
+                        box.id = 'registration-feedback';
+                        document.getElementById('card-liff-pending').appendChild(box);
+                    }
+                    box.replaceChildren();
+                    const info = document.createElement('p');
+                    info.textContent =
+                        'สถานะ: ' +
+                        this.statusLabel(data.status) +
+                        ' • ' +
+                        (data.registration.review_note || '') +
+                        (data.registration.hold_expires_at
+                            ? ' • จองถึง ' +
+                              new Date(data.registration.hold_expires_at).toLocaleString('th-TH')
+                            : '');
+                    box.appendChild(info);
+                    const latest = new Map();
+                    for (const d of data.documents || [])
+                        if (!latest.has(d.requirement_id)) latest.set(d.requirement_id, d);
+                    for (const d of latest.values()) {
+                        const row = document.createElement('div');
+                        row.style.margin = '16px 0';
+                        const note = document.createElement('p');
+                        note.textContent =
+                            d.document_name +
+                            ': ' +
+                            this.statusLabel(d.review_status) +
+                            ' — ' +
+                            (d.review_note || '');
+                        row.appendChild(note);
+                        if (d.review_status === 'needs_correction' && data.status === 'pending') {
+                            const input = document.createElement('input');
+                            input.type = 'file';
+                            input.accept = 'image/jpeg,image/png,application/pdf';
+                            input.onchange = async () => {
+                                if (!input.files[0]) return;
+                                input.disabled = true;
+                                try {
+                                    const file = input.files[0];
+                                    if (file.size > 8 * 1024 * 1024) throw new Error('ไฟล์ต้องไม่เกิน 8 MB');
+                                    const base64 = await new Promise((resolve, reject) => {
+                                        const reader = new FileReader();
+                                        reader.onload = () => resolve(reader.result);
+                                        reader.onerror = reject;
+                                        reader.readAsDataURL(file);
+                                    });
+                                    const result = await this.request('/api/liff/documents/resubmit', {
+                                        method: 'POST',
+                                        body: JSON.stringify({
+                                            registration_id: data.registration.registration_id,
+                                            requirement_id: d.requirement_id,
+                                            base64_content: base64,
+                                            filename: file.name,
+                                        }),
+                                    }).then((r) => r.json());
+                                    if (result.error) throw new Error(result.error);
+                                    await this.checkStatus();
+                                } catch (e) {
+                                    DormUI.notice(e.message);
+                                    input.disabled = false;
+                                }
+                            };
+                            row.appendChild(input);
+                        }
+                        box.appendChild(row);
+                    }
+                    const button = document.createElement('button');
+                    button.className = 'btn btn-primary';
+                    if (data.status === 'pending') {
+                        button.textContent = 'ยกเลิกคำขอ';
+                        button.onclick = async () => {
+                            const reason = await DormUI.prompt('เหตุผลยกเลิก');
+                            if (reason === null) return;
+                            const result = await this.request('/api/liff/registrations/cancel', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    registration_id: data.registration.registration_id,
+                                    reason,
+                                }),
+                            }).then((r) => r.json());
+                            if (result.error) DormUI.notice(result.error);
+                            else await this.checkStatus();
+                        };
+                    } else {
+                        button.textContent = 'ลงทะเบียนใหม่';
+                        button.onclick = async () => {
+                            document.getElementById('card-liff-pending').style.display = 'none';
+                            document.getElementById('card-liff-landing').style.display = 'block';
+                            await this.loadDormPublicInfo();
+                        };
+                    }
+                    box.appendChild(button);
+                    const refresh = document.createElement('button');
+                    refresh.className = 'btn';
+                    refresh.textContent = 'ตรวจสอบผลล่าสุด';
+                    refresh.onclick = () => this.checkStatus();
+                    box.appendChild(refresh);
+                },
+
+                async respondAppointment(issue, action) {
+                    if (action === 'reschedule') {
+                        this.openRepairReason(issue, 'reschedule');
+                        return;
+                    }
+                    const result = await this.request(
+                        '/api/liff/issues/' + issue.issue_id + '/appointment-response',
+                        {
+                            method: 'POST',
+                            body: JSON.stringify({ appointment_id: issue.appointment_id, action }),
+                        },
+                    ).then((r) => r.json());
+                    if (result.error) DormUI.notice(result.error);
+                    else await this.checkStatus();
+                },
+
+                switchTab(tabName) {
+                    document.querySelectorAll('.liff-view').forEach((v) => v.classList.remove('active'));
+                    document.querySelectorAll('.nav-tab-btn').forEach((b) => b.classList.remove('active'));
+
+                    const target = document.getElementById(`tab-content-${tabName}`);
+                    if (target) target.classList.add('active');
+
+                    const btnIdx = ['profile', 'payment', 'repairs', 'meter', 'dashboard'].indexOf(tabName);
+                    if (btnIdx !== -1) {
+                        document.querySelectorAll('.nav-tab-btn')[btnIdx].classList.add('active');
+                    }
+                },
+
+                previewSlip(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.currentSlipBase64 = e.target.result;
+                        const img = document.getElementById('slip-preview-img');
+                        img.src = e.target.result;
+                        img.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                async submitPaymentSlip(e) {
+                    e.preventDefault();
+                    if (!this.currentSlipBase64) {
+                        DormUI.notice('กรุณาเลือกรูปภาพสลิปการโอนเงิน');
+                        return;
+                    }
+
+                    const bill = this.paymentBill;
+                    if (!bill || bill.payment_status !== 'unpaid') {
+                        DormUI.notice('กรุณาเลือกใบแจ้งหนี้ที่ยังไม่ชำระก่อนส่งหลักฐาน');
+                        return;
+                    }
+                    if (this.paymentSubmitting) return;
+                    this.paymentSubmitting = true;
+                    const submit = e.target.querySelector('button[type=submit]');
+                    submit.disabled = true;
+                    const paid_at = document.getElementById('slip-paid-at').value;
+
+                    try {
+                        const res = await this.request('/api/liff/payments/submit', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                bill_id: bill.bill_id,
+                                liff_user_id: this.liffUserId,
+                                amount: bill.total_amount ?? bill.base_amount,
+                                paid_at,
+                                slip_base64: this.currentSlipBase64,
+                            }),
+                        }).then((r) => r.json());
+
+                        if (res.error) throw new Error(res.error);
+                        this.resetSlipDraft();
+                        DormUI.notice(res.message);
+                        await this.checkStatus();
+                    } catch (err) {
+                        DormUI.notice('ข้อผิดพลาด: ' + err.message);
+                    } finally {
+                        this.paymentSubmitting = false;
+                        submit.disabled = !this.paymentBill;
+                    }
+                },
+
+                previewRepairPhoto(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.currentRepairPhotoBase64 = e.target.result;
+                        const img = document.getElementById('repair-preview-img');
+                        img.src = e.target.result;
+                        img.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                async submitRepairIssue(e) {
+                    e.preventDefault();
+                    const category = document.getElementById('repair-category').value;
+                    const priority = document.getElementById('repair-priority').value;
+                    const description = document.getElementById('repair-desc').value.trim();
+
+                    try {
+                        const res = await this.request('/api/liff/issues/submit', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                liff_user_id: this.liffUserId,
+                                dorm_id: this.dormId,
+                                room_equipment_id: Number(document.getElementById('repair-equipment').value),
+                                priority,
+                                description,
+                                image_base64: this.currentRepairPhotoBase64 || null,
+                            }),
+                        }).then((r) => r.json());
+
+                        if (res.error) throw new Error(res.error);
+                        DormUI.notice(res.message);
+                        await this.checkStatus();
+                    } catch (err) {
+                        DormUI.notice('ข้อผิดพลาด: ' + err.message);
+                    }
+                },
+
+                previewWaterPhoto(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.currentWaterPhotoBase64 = e.target.result;
+                        const img = document.getElementById('water-preview-img');
+                        img.src = e.target.result;
+                        img.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                async submitWaterMeter(e) {
+                    e.preventDefault();
+                    const current_value = document.getElementById('tenant-water-reading').value;
+                    if (!this.currentWaterPhotoBase64) {
+                        DormUI.notice('กรุณาถ่ายภาพมิเตอร์ก่อนส่ง');
+                        return;
+                    }
+
+                    try {
+                        const res = await this.request('/api/liff/meters/submit', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                liff_user_id: this.liffUserId,
+                                billing_month: (this.selectedMonth || DormDates.month()) + '-01',
+                                utility_type: document.getElementById('tenant-meter-utility').value,
+                                current_value,
+                                photo_base64: this.currentWaterPhotoBase64,
+                            }),
+                        }).then((r) => r.json());
+
+                        if (res.error) throw new Error(res.error);
+                        DormUI.notice(res.message);
+                        await this.checkStatus();
+                    } catch (err) {
+                        DormUI.notice('ข้อผิดพลาด: ' + err.message);
+                    }
+                },
+            };
+
+            window.addEventListener('DOMContentLoaded', () => {
+                LiffApp.init();
+            });
+        </script>
+        <script src="js/liff-features.js?v=20261103-v2"></script>
+
+        <script src="js/equipment-liff.js?v=20261103-v2"></script>
+    </body>
+</html>

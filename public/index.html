@@ -1,0 +1,2629 @@
+<!doctype html>
+<html lang="th">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>DormDesk - ระบบบริหารจัดการหอพักแบบ Standalone</title>
+
+        <!-- Google Fonts & Material Symbols -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Prompt:wght@300;400;500;600;700&amp;family=Sarabun:wght@300;400;500;600;700&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+        />
+
+        <!-- Chart.js & HTML2Canvas for Invoice JPEG Rendering -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+        <script src="js/rmuti-theme.js?v=20261103-v2"></script>
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/owner-responsive.css" />
+        <link rel="stylesheet" href="css/line-connection.css" />
+        <link rel="stylesheet" href="css/refinements.css?v=20261026-jpeg" />
+        <link rel="stylesheet" href="css/rmuti-theme.css?v=20261103" />
+        <link rel="stylesheet" href="css/rmuti-adapter.css?v=20261103" />
+        <link rel="stylesheet" href="css/rmuti-landing.css?v=20261103" />
+    </head>
+    <body>
+        <!-- ========================================================
+         LANDING PAGE (สำหรับผู้ที่สนใจศึกษาฟังก์ชัน ไม่มัดมือชกลงทะเบียน)
+         ======================================================== -->
+        <div id="landing-page">
+            <!-- ==========================================
+     HEADER
+========================================== -->
+            <header>
+                <nav class="navbar">
+                    <a href="#home" class="logo">
+                        <div class="logo-icon">
+                            <span class="material-symbols-outlined" aria-hidden="true">apartment</span>
+                        </div>
+                        DormDesk
+                    </a>
+
+                    <div class="nav-right">
+                        <button
+                            id="themeToggle"
+                            class="theme-toggle"
+                            type="button"
+                            aria-label="เปลี่ยนธีม"
+                            onclick="DormTheme.toggle()"
+                        >
+                            <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
+                            <span id="themeText">โหมดสว่าง</span>
+                        </button>
+
+                        <button
+                            class="menu-toggle"
+                            id="menuToggle"
+                            type="button"
+                            aria-label="เปิดเมนู"
+                            aria-controls="navLinks"
+                            aria-expanded="false"
+                        >
+                            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+                        </button>
+                    </div>
+
+                    <div class="nav-links" id="navLinks">
+                        <a href="#home">หน้าแรก</a>
+                        <a href="#about">เกี่ยวกับระบบ</a>
+                        <a href="#features">ฟังก์ชัน</a>
+
+                        <a
+                            href="#login"
+                            class="nav-login"
+                            onclick="
+                                event.preventDefault();
+                                App.showAuthModal('login');
+                            "
+                        >
+                            เข้าสู่ระบบ
+                        </a>
+
+                        <a
+                            href="#register"
+                            class="nav-register"
+                            onclick="
+                                event.preventDefault();
+                                App.showAuthModal('register');
+                            "
+                        >
+                            ลงทะเบียน
+                        </a>
+                    </div>
+                </nav>
+            </header>
+
+            <main>
+                <!-- ==========================================
+     HERO SECTION
+========================================== -->
+                <section class="hero" id="home">
+                    <div class="hero-tag">DORMITORY MANAGEMENT SYSTEM</div>
+
+                    <h1>
+                        SMART <span>DORMITORY</span>
+                        <br />
+                        MANAGEMENT
+                    </h1>
+
+                    <p>
+                        ระบบบริหารจัดการหอพักที่ช่วยให้การจัดการ ห้องพัก ผู้เช่า ค่าใช้จ่าย และการแจ้งซ่อม
+                        เป็นเรื่องง่าย สะดวก และมีประสิทธิภาพมากยิ่งขึ้น
+                    </p>
+
+                    <div class="hero-actions">
+                        <a
+                            href="#login"
+                            class="btn"
+                            onclick="
+                                event.preventDefault();
+                                App.showAuthModal('login');
+                            "
+                        >
+                            เข้าสู่ระบบ
+                            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                        </a>
+
+                        <a
+                            href="#register"
+                            class="btn btn-register"
+                            onclick="
+                                event.preventDefault();
+                                App.showAuthModal('register');
+                            "
+                        >
+                            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                            ลงทะเบียน
+                        </a>
+
+                        <a href="#about" class="btn btn-outline">
+                            เรียนรู้เพิ่มเติม
+                            <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+     ABOUT SECTION
+========================================== -->
+                <section class="content" id="about">
+                    <h2 class="section-title">ABOUT <span>THE SYSTEM</span></h2>
+
+                    <p class="section-desc">
+                        DormDesk เป็นระบบบริหารจัดการหอพัก ในรูปแบบเว็บแอปพลิเคชัน (Web Application)
+                        ที่พัฒนาขึ้นเพื่ออำนวยความสะดวกให้แก่ เจ้าของหอพัก เจ้าหน้าที่หอพัก และผู้เช่า
+                        โดยรองรับการจัดการห้องพักสูงสุด 80 ห้อง พร้อมระบบจัดการค่าใช้จ่าย การบันทึกมิเตอร์น้ำ
+                        และไฟฟ้า การสร้างใบแจ้งหนี้ การชำระเงิน และการแจ้งซ่อมผ่าน LINE Official Account
+                    </p>
+                </section>
+
+                <!-- ==========================================
+     FEATURES SECTION
+========================================== -->
+                <section class="content" id="features">
+                    <h2 class="section-title">SYSTEM <span>FEATURES</span></h2>
+
+                    <p class="section-desc">
+                        ฟังก์ชันหลักของระบบบริหารจัดการหอพัก ที่ช่วยให้การบริหารจัดการเป็นระบบและสะดวกยิ่งขึ้น
+                    </p>
+
+                    <div class="features">
+                        <!-- ROOM MANAGEMENT -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <span class="material-symbols-outlined" aria-hidden="true">apartment</span>
+                            </div>
+
+                            <h3>จัดการห้องพัก</h3>
+
+                            <p>เพิ่ม แก้ไข และจัดการข้อมูลห้องพัก ประเภทห้องพัก และสถานะการเข้าพัก</p>
+                        </div>
+
+                        <!-- TENANT MANAGEMENT -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                            </div>
+
+                            <h3>จัดการผู้เช่า</h3>
+
+                            <p>จัดเก็บข้อมูลผู้เช่า ประวัติการเข้าพัก และข้อมูลการย้ายห้อง</p>
+                        </div>
+
+                        <!-- METER MANAGEMENT -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+                            </div>
+
+                            <h3>มิเตอร์น้ำและไฟฟ้า</h3>
+
+                            <p>
+                                บันทึกเลขมิเตอร์น้ำและไฟฟ้า พร้อมคำนวณปริมาณการใช้งาน และค่าใช้จ่ายประจำเดือน
+                            </p>
+                        </div>
+
+                        <!-- PAYMENT MANAGEMENT -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+                            </div>
+
+                            <h3>ชำระเงิน</h3>
+
+                            <p>จัดการใบแจ้งหนี้ และรองรับการชำระเงินผ่าน Dynamic PromptPay QR Code</p>
+                        </div>
+
+                        <!-- MAINTENANCE MANAGEMENT -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <span class="material-symbols-outlined" aria-hidden="true">build</span>
+                            </div>
+
+                            <h3>แจ้งซ่อม</h3>
+
+                            <p>รับรายการแจ้งซ่อมจากผู้เช่า และติดตามสถานะ การดำเนินงานซ่อม</p>
+                        </div>
+
+                        <!-- DASHBOARD -->
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                            </div>
+
+                            <h3>Dashboard</h3>
+
+                            <p>แสดงข้อมูลสรุปห้องพัก ค่าใช้จ่าย การชำระเงิน และรายการแจ้งซ่อม</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+     LOGIN & REGISTER
+========================================== -->
+                <section class="login-section" id="login">
+                    <h2>เริ่มต้นจัดการหอพักของคุณ</h2>
+
+                    <p>เข้าสู่ระบบหรือลงทะเบียน สำหรับเจ้าของหอพักและเจ้าหน้าที่หอพัก</p>
+
+                    <div class="login-actions">
+                        <a
+                            href="#login"
+                            class="btn"
+                            onclick="
+                                event.preventDefault();
+                                App.showAuthModal('login');
+                            "
+                        >
+                            เข้าสู่ระบบ
+                            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                        </a>
+
+                        <a
+                            href="#register"
+                            class="btn btn-register"
+                            onclick="
+                                event.preventDefault();
+                                App.showAuthModal('register');
+                            "
+                        >
+                            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                            ลงทะเบียน
+                        </a>
+                    </div>
+                </section>
+            </main>
+
+            <!-- ==========================================
+     FOOTER
+========================================== -->
+            <footer>© 2026 DormDesk | Dormitory Management System</footer>
+
+            <!-- ==========================================
+     JAVASCRIPT
+========================================== -->
+        </div>
+
+        <!-- ========================================================
+         DORMITORY SELECTION SCREEN (เลือกหอพักแบบการ์ด)
+         ======================================================== -->
+        <div id="dorm-select-screen" style="display: none">
+            <div class="dorm-select-container">
+                <div class="dorm-select-header">
+                    <div>
+                        <h1 class="dorm-select-title">เลือกหอพักที่ต้องการจัดการ</h1>
+                        <p class="dorm-select-sub">
+                            เลือกหอพักเพื่อเข้าสู่แดชบอร์ดและเมนูจัดการ หรือสร้างหอพักใหม่
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 12px; align-items: center">
+                        <button class="btn btn-primary" onclick="App.openWizard()">
+                            <span class="material-symbols-outlined">add_business</span>
+                            สร้างหอพักใหม่ (2 ขั้นตอน)
+                        </button>
+                        <button class="btn btn-outline" onclick="App.logout()">
+                            <span class="material-symbols-outlined">logout</span>
+                            ออกจากระบบ
+                        </button>
+                    </div>
+                </div>
+                <div class="dorm-cards-grid" id="dorm-cards-container">
+                    <!-- Dynamic Dorm Cards -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================
+         APP WORKSPACE (ระบบบริหารจัดการหอพัก)
+         ======================================================== -->
+        <div id="app-layout" style="display: none">
+            <!-- SIDEBAR -->
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <span class="material-symbols-outlined" style="font-size: 26px">apartment</span>
+                    </div>
+                    <div>
+                        <div class="brand-title">DormDesk</div>
+                        <div class="brand-sub">ระบบบริหารจัดการหอพัก</div>
+                    </div>
+                </div>
+
+                <div class="menu-section">
+                    <div class="menu-label">เมนูจัดการหอพัก</div>
+                    <button class="nav-item active" data-view="dashboard">
+                        <span class="material-symbols-outlined">dashboard</span>
+                        <span>หน้าหลัก (Dashboard)</span>
+                    </button>
+                    <button class="nav-item" data-view="rooms">
+                        <span class="material-symbols-outlined">meeting_room</span>
+                        <span>ข้อมูลห้องพัก</span>
+                    </button>
+                    <button class="nav-item" data-view="tenants">
+                        <span class="material-symbols-outlined">group</span>
+                        <span>ข้อมูลผู้เช่า &amp; ตรวจเอกสาร</span>
+                        <span
+                            class="badge badge-warning"
+                            id="pending-reg-badge"
+                            style="display: none; margin-left: auto"
+                            >0</span
+                        >
+                    </button>
+                    <button class="nav-item" data-view="meters">
+                        <span class="material-symbols-outlined">electric_meter</span>
+                        <span>บันทึกมิเตอร์</span>
+                    </button>
+                    <button class="nav-item" data-view="invoices">
+                        <span class="material-symbols-outlined">receipt_long</span>
+                        <span>สร้างบิล &amp; ใบแจ้งหนี้</span>
+                    </button>
+                    <button class="nav-item" data-view="repairs">
+                        <span class="material-symbols-outlined">construction</span>
+                        <span>การแจ้งซ่อม</span>
+                    </button>
+                    <button class="nav-item" data-view="staff">
+                        <span class="material-symbols-outlined">badge</span>
+                        <span>สิทธิ์เจ้าหน้าที่</span>
+                    </button>
+                    <button class="nav-item" data-view="payments">
+                        <span class="material-symbols-outlined">verified</span>
+                        <span>ตรวจสอบการชำระ</span>
+                    </button>
+                    <button class="nav-item" data-view="settings">
+                        <span class="material-symbols-outlined">settings</span>
+                        <span>ตั้งค่าหอพัก</span>
+                    </button>
+                </div>
+
+                <div class="menu-section">
+                    <div class="menu-label">สลับหอพัก</div>
+                    <button class="nav-item" id="btn-switch-dorm">
+                        <span class="material-symbols-outlined">swap_horiz</span>
+                        <span>เลือกหอพักแบบการ์ด</span>
+                    </button>
+                </div>
+
+                <div class="sidebar-footer">
+                    <div class="current-dorm-card" id="sidebar-dorm-box">
+                        <div class="current-dorm-label">
+                            <span class="material-symbols-outlined" style="font-size: 14px">domain</span>
+                            หอพักปัจจุบัน
+                        </div>
+                        <div class="current-dorm-name" id="sidebar-current-dorm-name">-</div>
+                    </div>
+
+                    <button class="nav-item" id="btn-logout" style="color: var(--danger)">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT AREA -->
+            <div class="main-wrapper">
+                <!-- Topbar (Header แสดงชื่อหอพัก ที่อยู่ และเบอร์โทร) -->
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <div style="display: flex; align-items: center; gap: 8px">
+                            <span
+                                class="material-symbols-outlined"
+                                style="color: var(--primary); font-size: 28px"
+                                >apartment</span
+                            >
+                            <div>
+                                <h1 class="page-title" id="page-heading">แดชบอร์ดภาพรวม</h1>
+                                <div class="topbar-dorm-info" id="topbar-dorm-info">-</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="topbar-right">
+                        <div class="user-chip">
+                            <div class="user-avatar" id="user-avatar">AD</div>
+                            <div class="user-info">
+                                <span class="user-name" id="user-display-name">เจ้าของหอพัก</span>
+                                <span class="user-role" id="user-display-email">owner</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- MAIN CONTENT VIEWS -->
+                <main class="content-area">
+                    <!-- VIEW 1: DASHBOARD -->
+                    <section id="view-dashboard" class="app-view">
+                        <!-- Stat Cards -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div
+                                    class="stat-icon-wrapper"
+                                    style="background: var(--primary-light); color: var(--primary)"
+                                >
+                                    <span class="material-symbols-outlined">meeting_room</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-label">ห้องพักทั้งหมด</div>
+                                    <div class="stat-value" id="dash-total-rooms">0</div>
+                                    <div class="stat-sub">ความจุสูงสุด 80 ห้อง</div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div
+                                    class="stat-icon-wrapper"
+                                    style="background: var(--success-light); color: var(--success)"
+                                >
+                                    <span class="material-symbols-outlined">check_circle</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-label">อัตราการเข้าพัก</div>
+                                    <div class="stat-value" id="dash-occupancy-rate">0%</div>
+                                    <div class="stat-sub">
+                                        <span id="dash-occupied-rooms">0</span> ห้องมีผู้เช่า /
+                                        <span id="dash-vacant-rooms">0</span> ห้องว่าง
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div
+                                    class="stat-icon-wrapper"
+                                    style="background: var(--info-light); color: var(--info)"
+                                >
+                                    <span class="material-symbols-outlined">payments</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-label">รายได้รอบเดือนนี้</div>
+                                    <div class="stat-value" id="dash-revenue">0 ฿</div>
+                                    <div class="stat-sub">ยอดเงินที่ได้รับชำระแล้ว</div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div
+                                    class="stat-icon-wrapper"
+                                    style="background: var(--warning-light); color: var(--warning)"
+                                >
+                                    <span class="material-symbols-outlined">pending_actions</span>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-label">การแจ้งซ่อมที่ค้างอยู่</div>
+                                    <div class="stat-value" id="dash-pending-repairs">0</div>
+                                    <div class="stat-sub">รอดำเนินการ / นัดหมายช่าง</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row: Payment Wheel & Repair Breakdown -->
+                        <div
+                            class="charts-grid"
+                            style="
+                                display: grid;
+                                grid-template-columns: 1fr 1fr;
+                                gap: 24px;
+                                margin-bottom: 24px;
+                            "
+                        >
+                            <div class="panel-card">
+                                <div class="panel-header">
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                                            >donut_large</span
+                                        >
+                                        วงล้อสถานะการชำระเงินประจำเดือน
+                                    </div>
+                                    <div
+                                        style="font-size: 13px; color: var(--text-muted)"
+                                        id="payment-chart-month"
+                                    >
+                                        -
+                                    </div>
+                                </div>
+                                <div
+                                    style="
+                                        height: 280px;
+                                        position: relative;
+                                        display: flex;
+                                        justify-content: center;
+                                    "
+                                >
+                                    <canvas id="chart-payment-wheel"></canvas>
+                                </div>
+                                <div
+                                    class="chart-legend-box"
+                                    id="payment-wheel-legend"
+                                    style="
+                                        display: flex;
+                                        justify-content: space-around;
+                                        margin-top: 12px;
+                                        font-size: 13px;
+                                    "
+                                >
+                                    <!-- Dynamic Legend -->
+                                </div>
+                            </div>
+
+                            <div class="panel-card">
+                                <div class="panel-header">
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--warning)"
+                                            >build</span
+                                        >
+                                        สถิติสถานะการแจ้งซ่อมแซม
+                                    </div>
+                                </div>
+                                <div
+                                    style="
+                                        height: 280px;
+                                        position: relative;
+                                        display: flex;
+                                        justify-content: center;
+                                    "
+                                >
+                                    <canvas id="chart-repairs"></canvas>
+                                </div>
+                                <div
+                                    class="chart-legend-box"
+                                    id="repairs-legend"
+                                    style="
+                                        display: flex;
+                                        justify-content: space-around;
+                                        margin-top: 12px;
+                                        font-size: 13px;
+                                    "
+                                >
+                                    <!-- Dynamic Legend -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar Chart: Monthly Utility Usage (หน่วยไฟฟ้า และ น้ำประปา รวมแต่ละเดือน) -->
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--info)"
+                                            >bar_chart</span
+                                        >
+                                        สถิติรวมหน่วยการใช้ไฟฟ้าและน้ำประปาแต่ละเดือน
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        เปรียบเทียบปริมาณการใช้ทรัพยากรรวมทั้งหอพักย้อนหลัง
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="height: 320px; position: relative">
+                                <canvas id="chart-utilities"></canvas>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VIEW 2: ROOMS & COMMON RATES -->
+                    <section id="view-rooms" class="app-view" style="display: none">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                                            >meeting_room</span
+                                        >
+                                        ข้อมูลห้องพัก &amp; ข้อมูลส่วนกลาง
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        จัดการห้องพัก (สร้างชุด/สร้างเดี่ยว)
+                                        และอัตราค่าบริการส่วนกลางประจำหอพักนี้
+                                    </div>
+                                </div>
+                                <div class="panel-actions">
+                                    <button class="btn btn-outline" onclick="App.openRoomTypesModal()">
+                                        <span class="material-symbols-outlined">category</span>
+                                        ประเภทห้อง &amp; ประวัติราคา
+                                    </button>
+                                    <button class="btn btn-outline" onclick="App.openCommonRatesModal()">
+                                        <span class="material-symbols-outlined">tune</span>
+                                        แก้ไขอัตราส่วนกลาง
+                                    </button>
+                                    <button class="btn btn-outline" onclick="App.openSingleRoomModal()">
+                                        <span class="material-symbols-outlined">add</span>
+                                        สร้างห้องเดี่ยว
+                                    </button>
+                                    <button class="btn btn-primary" onclick="App.openBatchRoomModal()">
+                                        <span class="material-symbols-outlined">library_add</span>
+                                        สร้างห้องเป็นชุด
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Common Rates Banner -->
+                            <div class="rates-banner" id="dorm-rates-banner">
+                                <!-- Dynamic Rates Chips -->
+                            </div>
+
+                            <!-- Filter Bar -->
+                            <div class="filter-bar">
+                                <label style="font-size: 13px; font-weight: 600">เลือกชั้น:</label>
+                                <select
+                                    id="room-floor-filter"
+                                    class="form-control"
+                                    style="width: 140px; padding: 6px 12px"
+                                    onchange="App.filterRooms()"
+                                >
+                                    <option value="all">ทุกชั้น</option>
+                                </select>
+
+                                <label style="font-size: 13px; font-weight: 600; margin-left: 12px"
+                                    >สถานะห้อง:</label
+                                >
+                                <select
+                                    id="room-status-filter"
+                                    class="form-control"
+                                    style="width: 150px; padding: 6px 12px"
+                                    onchange="App.filterRooms()"
+                                >
+                                    <option value="all">ทั้งหมด</option>
+                                    <option value="vacant">ห้องว่าง (Vacant)</option>
+                                    <option value="occupied">มีผู้เช่า (Occupied)</option>
+                                </select>
+
+                                <div style="margin-left: auto; font-size: 13px; color: var(--text-muted)">
+                                    จำนวนห้องปัจจุบัน:
+                                    <span
+                                        id="rooms-count-badge"
+                                        style="font-weight: 700; color: var(--text-main)"
+                                        >0</span
+                                    >
+                                    / 80 ห้อง
+                                </div>
+                            </div>
+
+                            <!-- Rooms Table -->
+                            <div class="table-responsive">
+                                <table class="custom-table" id="rooms-table">
+                                    <thead>
+                                        <tr>
+                                            <th>เลขห้อง</th>
+                                            <th>ชั้น</th>
+                                            <th>ประเภทห้อง</th>
+                                            <th>ค่าห้อง/เดือน</th>
+                                            <th>สิ่งอำนวยความสะดวก</th>
+                                            <th>สถานะ</th>
+                                            <th>ผู้เช่าปัจจุบัน</th>
+                                            <th style="text-align: right">จัดการ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rooms-tbody">
+                                        <!-- Dynamic Room Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VIEW 3: TENANTS & REGISTRATION APPROVAL -->
+                    <section id="view-tenants" class="app-view" style="display: none">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                                            >group</span
+                                        >
+                                        ข้อมูลผู้เช่า &amp; ตรวจสอบการลงทะเบียน
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        ตรวจสอบเอกสารผู้เช่าใหม่ อนุมัติเข้าห้องพัก และจัดการผู้เช่าปัจจุบัน
+                                    </div>
+                                </div>
+                                <div class="panel-actions">
+                                    <button class="btn btn-outline" onclick="App.copyLiffLink()">
+                                        <span class="material-symbols-outlined">link</span>
+                                        คัดลอกลิงก์ลงทะเบียน LIFF
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tabs: ผู้เช่าปัจจุบัน vs คำขอลงทะเบียน -->
+                            <div class="sub-tabs">
+                                <button
+                                    class="sub-tab-btn active"
+                                    id="tab-active-tenants"
+                                    onclick="App.switchTenantTab('active')"
+                                >
+                                    <span class="material-symbols-outlined">person</span>
+                                    ผู้เช่าปัจจุบัน (<span id="count-active-tenants">0</span>)
+                                </button>
+                                <button
+                                    class="sub-tab-btn"
+                                    id="tab-pending-tenants"
+                                    onclick="App.switchTenantTab('pending')"
+                                >
+                                    <span class="material-symbols-outlined">assignment_ind</span>
+                                    คำขอลงทะเบียนรอตรวจเอกสาร (<span id="count-pending-tenants">0</span>)
+                                </button>
+                            </div>
+
+                            <!-- Active Tenants Tab Content -->
+                            <div id="content-active-tenants">
+                                <div class="table-responsive">
+                                    <table class="custom-table" id="tenants-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ห้อง</th>
+                                                <th>ชั้น</th>
+                                                <th>ชื่อ-นามสกุล</th>
+                                                <th>เบอร์โทรศัพท์</th>
+                                                <th>วันที่เริ่มเข้าพัก</th>
+                                                <th>ค่าเช่าต่อเดือน</th>
+                                                <th>ยานพาหนะ</th>
+                                                <th>เอกสาร</th>
+                                                <th style="text-align: right">การจัดการ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tenants-tbody">
+                                            <!-- Dynamic Active Tenant Rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Pending Registrations Tab Content -->
+                            <div id="content-pending-tenants" style="display: none">
+                                <div class="table-responsive">
+                                    <table class="custom-table" id="registrations-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ห้องที่ขอ</th>
+                                                <th>ชั้น</th>
+                                                <th>ชื่อ-นามสกุล</th>
+                                                <th>เบอร์โทรศัพท์</th>
+                                                <th>ยานพาหนะ</th>
+                                                <th>เอกสารที่แนบมา</th>
+                                                <th>วันที่ยื่นเรื่อง</th>
+                                                <th style="text-align: right">การพิจารณา</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="registrations-tbody">
+                                            <!-- Dynamic Pending Registrations Rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VIEW 4: METER RECORDING (SPLIT VIEW) -->
+                    <section id="view-meters" class="app-view" style="display: none">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                                            >electric_meter</span
+                                        >
+                                        บันทึกมิเตอร์น้ำและไฟฟ้า
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        จดมิเตอร์จอแยก: ฝั่งซ้ายดึงรูปถ่ายมิเตอร์ตามชั้น
+                                        ฝั่งขวากรอกข้อมูลรองรับการกด Tab รวดเร็ว
+                                    </div>
+                                </div>
+                                <div class="panel-actions">
+                                    <button class="btn btn-primary" onclick="App.saveAllMeters()">
+                                        <span class="material-symbols-outlined">save</span>
+                                        บันทึกตัวเลขมิเตอร์ทั้งหมด
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Controls Bar -->
+                            <div class="filter-bar">
+                                <label style="font-size: 13px; font-weight: 600">รอบเดือน:</label>
+                                <input
+                                    type="month"
+                                    id="meter-cycle-input"
+                                    class="form-control"
+                                    style="width: 170px; padding: 6px 12px"
+                                    onchange="App.loadMeters()"
+                                />
+
+                                <label style="font-size: 13px; font-weight: 600; margin-left: 12px"
+                                    >ประเภทมิเตอร์:</label
+                                >
+                                <div class="btn-group" style="display: inline-flex">
+                                    <button
+                                        class="btn btn-sm btn-primary"
+                                        id="btn-meter-electric"
+                                        onclick="App.switchMeterType('electric')"
+                                    >
+                                        <span class="material-symbols-outlined">bolt</span> ค่าไฟฟ้า
+                                    </button>
+                                    <button
+                                        class="btn btn-sm btn-outline"
+                                        id="btn-meter-water"
+                                        onclick="App.switchMeterType('water')"
+                                        style="margin-left: 6px"
+                                    >
+                                        <span class="material-symbols-outlined">water_drop</span>
+                                        ค่าน้ำประปา
+                                    </button>
+                                </div>
+
+                                <label style="font-size: 13px; font-weight: 600; margin-left: 12px"
+                                    >เลือกชั้น:</label
+                                >
+                                <select
+                                    id="meter-floor-select"
+                                    class="form-control"
+                                    style="width: 130px; padding: 6px 12px"
+                                    onchange="App.loadMeters()"
+                                >
+                                    <option value="all">ทุกชั้น</option>
+                                </select>
+
+                                <div style="margin-left: auto; font-size: 13px; color: var(--text-muted)">
+                                    💡 กดปุ่ม
+                                    <b>Tab</b> เพื่อเลื่อนไปยังช่องกรอกถัดไปได้อย่างรวดเร็ว
+                                </div>
+                            </div>
+
+                            <!-- Split Screen Container: Left (Photos) / Right (Tabular Input) -->
+                            <div class="meter-split-container">
+                                <!-- Left Pane: Meter Photos -->
+                                <div class="meter-left-pane">
+                                    <div class="meter-pane-title">
+                                        <span class="material-symbols-outlined">photo_library</span>
+                                        รูปถ่ายมิเตอร์ประจำชั้น / ห้อง
+                                    </div>
+                                    <div class="meter-upload-box" id="meter-photo-dropzone">
+                                        <input
+                                            type="file"
+                                            id="meter-photo-file-input"
+                                            accept="image/*"
+                                            style="display: none"
+                                            onchange="App.handleMeterPhotoUpload(event)"
+                                        />
+                                        <div id="meter-photo-preview-wrap">
+                                            <span
+                                                class="material-symbols-outlined"
+                                                style="font-size: 48px; color: var(--text-muted)"
+                                                >add_a_photo</span
+                                            >
+                                            <div
+                                                style="
+                                                    font-size: 13px;
+                                                    color: var(--text-muted);
+                                                    margin-top: 8px;
+                                                "
+                                            >
+                                                คลิกเพื่ออัปโหลดรูปถ่ายมิเตอร์ประจำชั้นนี้
+                                            </div>
+                                        </div>
+                                        <img
+                                            id="meter-photo-preview-img"
+                                            src=""
+                                            alt="มิเตอร์"
+                                            style="
+                                                display: none;
+                                                max-width: 100%;
+                                                max-height: 380px;
+                                                border-radius: 12px;
+                                                object-fit: contain;
+                                            "
+                                        />
+                                    </div>
+                                    <button
+                                        class="btn btn-outline btn-block"
+                                        style="margin-top: 12px"
+                                        onclick="document.getElementById('meter-photo-file-input').click()"
+                                    >
+                                        <span class="material-symbols-outlined">upload</span>
+                                        อัปโหลดภาพมิเตอร์ใหม่
+                                    </button>
+                                </div>
+
+                                <!-- Right Pane: Tabular Input Table -->
+                                <div class="meter-right-pane">
+                                    <div class="meter-pane-title">
+                                        <span class="material-symbols-outlined">edit_note</span>
+                                        ช่องกรอกตัวเลขมิเตอร์ปัจจุบัน
+                                    </div>
+                                    <div class="table-responsive" style="max-height: 480px; overflow-y: auto">
+                                        <table class="custom-table" id="meters-input-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 70px">ห้อง</th>
+                                                    <th style="width: 70px">ชั้น</th>
+                                                    <th>ผู้เช่า</th>
+                                                    <th style="width: 110px">เลขเดือนก่อน</th>
+                                                    <th style="width: 140px">เลขเดือนนี้</th>
+                                                    <th style="width: 100px">หน่วยที่ใช้</th>
+                                                    <th style="width: 90px">สถานะ</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="meters-tbody">
+                                                <!-- Dynamic Meter Rows with Tab Navigation -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VIEW 5: INVOICES & BILLING -->
+                    <section id="view-invoices" class="app-view" style="display: none">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                                            >receipt_long</span
+                                        >
+                                        สร้างบิล &amp; ใบแจ้งหนี้
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        คำนวณค่าใช้จ่าย ออกใบแจ้งหนี้ JPEG พร้อม Dynamic PromptPay QR
+                                        และส่งผ่าน LINE
+                                    </div>
+                                </div>
+                                <div class="panel-actions">
+                                    <button class="btn btn-outline" onclick="App.sendAllInvoicesLineModal()">
+                                        <span class="material-symbols-outlined">send</span>
+                                        ส่งใบแจ้งหนี้ทุกห้องเข้า LINE
+                                    </button>
+                                    <button class="btn btn-primary" onclick="App.generateMonthlyInvoices()">
+                                        <span class="material-symbols-outlined">calculate</span>
+                                        คำนวณและออกบิลประจำเดือน
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Filter & Remarks Bar -->
+                            <div class="filter-bar" style="flex-wrap: wrap; gap: 12px">
+                                <div style="display: flex; align-items: center; gap: 8px">
+                                    <label style="font-size: 13px; font-weight: 600">รอบเดือน:</label>
+                                    <input
+                                        type="month"
+                                        id="invoice-cycle-input"
+                                        class="form-control"
+                                        style="width: 170px; padding: 6px 12px"
+                                        onchange="App.loadInvoices()"
+                                    />
+                                </div>
+
+                                <div
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 8px;
+                                        flex: 1;
+                                        min-width: 280px;
+                                    "
+                                >
+                                    <label style="font-size: 13px; font-weight: 600">หมายเหตุท้ายบิล:</label>
+                                    <input
+                                        type="text"
+                                        id="invoice-remarks-input"
+                                        class="form-control"
+                                        placeholder="เช่น กรุณาชำระเงินภายในวันที่ 1-10 ของเดือน"
+                                        style="padding: 6px 12px"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- Invoices Table -->
+                            <div class="table-responsive">
+                                <table class="custom-table" id="invoices-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ห้อง</th>
+                                            <th>ผู้เช่า</th>
+                                            <th>รอบเดือน</th>
+                                            <th>ยอดสุทธิ</th>
+                                            <th>สถานะการชำระ</th>
+                                            <th>วันครบกำหนด</th>
+                                            <th style="text-align: right">การจัดการ &amp; ส่ง LINE</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="invoices-tbody">
+                                        <!-- Dynamic Invoices Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VIEW 6: REPAIRS (การแจ้งซ่อม) -->
+                    <section id="view-repairs" class="app-view" style="display: none">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--warning)"
+                                            >construction</span
+                                        >
+                                        ระบบรับเรื่องแจ้งซ่อมและนัดหมายช่าง
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        รายการแจ้งซ่อมจากผู้เช่าผ่าน LINE นัดหมายวันเวลาเข้าซ่อม และติดตามผล
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="custom-table" id="repairs-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ห้อง</th>
+                                            <th>ผู้แจ้ง</th>
+                                            <th>หมวดหมู่</th>
+                                            <th>ความเร่งด่วน</th>
+                                            <th>รายละเอียดปัญหา</th>
+                                            <th>รูปภาพ</th>
+                                            <th>วันที่แจ้ง</th>
+                                            <th>สถานะการซ่อม</th>
+                                            <th style="text-align: right">นัดหมาย &amp; ปรับสถานะ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="repairs-tbody">
+                                        <!-- Dynamic Repairs Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VIEW 7: STAFF MANAGEMENT (สิทธิ์เจ้าหน้าที่ 13+ รายการ) -->
+                    <section id="view-staff" class="app-view" style="display: none">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                                            >badge</span
+                                        >
+                                        จัดการเจ้าหน้าที่และกำหนดสิทธิ์การเข้าถึง
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        เพิ่มเจ้าหน้าที่เข้ามาช่วยจดมิเตอร์ ตรวจสอบการชำระเงิน
+                                        หรือจัดการแจ้งซ่อม
+                                    </div>
+                                </div>
+                                <div class="panel-actions">
+                                    <button class="btn btn-primary" onclick="App.inviteStaff()">
+                                        <span class="material-symbols-outlined">person_add</span>
+                                        เชิญเจ้าหน้าที่
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="custom-table" id="staff-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ชื่อ-นามสกุล</th>
+                                            <th>อีเมลเข้าสู่ระบบ</th>
+                                            <th>เบอร์โทร</th>
+                                            <th>สิทธิ์ที่ได้รับ</th>
+                                            <th>สถานะ</th>
+                                            <th style="text-align: right">การจัดการ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="staff-tbody">
+                                        <!-- Dynamic Staff Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VIEW 8: PAYMENT VERIFICATION -->
+                    <section id="view-payments" class="app-view" style="display: none">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--success)"
+                                            >verified</span
+                                        >
+                                        ตรวจสอบหลักฐานการชำระเงิน (Slip Verification)
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        ตรวจสลิปโอนเงินที่ผู้เช่าแนบผ่าน LINE LIFF ป้องกันสลิปซ้ำ
+                                        และยืนยันยอดเงิน
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="custom-table" id="payments-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ห้อง</th>
+                                            <th>ผู้เช่า</th>
+                                            <th>รอบเดือน</th>
+                                            <th>ยอดเงิน</th>
+                                            <th>วันเวลาที่โอน</th>
+                                            <th>สลิปโอนเงิน</th>
+                                            <th>สถานะ</th>
+                                            <th style="text-align: right">การตรวจสอบ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="payments-tbody">
+                                        <!-- Dynamic Payment Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VIEW 9: SETTINGS -->
+                    <section id="view-settings" class="app-view" style="display: none">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">
+                                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                                            >settings</span
+                                        >
+                                        ตั้งค่าหอพัก &amp; บัญชีการรับเงิน
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px">
+                                        ข้อมูลหอพัก, บัญชีพร้อมเพย์รับเงิน 1 หมายเลข,
+                                        เอกสารที่ต้องการจากผู้เช่า และ LINE OA
+                                    </div>
+                                </div>
+                                <div class="panel-actions">
+                                    <button class="btn btn-primary" onclick="App.saveDormSettings()">
+                                        <span class="material-symbols-outlined">save</span>
+                                        บันทึกการตั้งค่า
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="settings-form-grid" style="padding: 16px 0">
+                                <!-- Column 1: ข้อมูลหอพัก & พร้อมเพย์ -->
+                                <div>
+                                    <h3
+                                        style="
+                                            font-size: 16px;
+                                            font-weight: 700;
+                                            margin-bottom: 16px;
+                                            color: var(--primary);
+                                        "
+                                    >
+                                        <span class="material-symbols-outlined">domain</span>
+                                        ข้อมูลหอพัก &amp; ช่องทางรับชำระ
+                                    </h3>
+                                    <div class="form-group">
+                                        <label class="form-label"
+                                            >ชื่อหอพัก (แสดงบน Header/Footer บิล):</label
+                                        >
+                                        <input
+                                            type="text"
+                                            id="set-dorm-name"
+                                            class="form-control"
+                                            required=""
+                                        />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">ที่อยู่หอพัก:</label>
+                                        <textarea
+                                            id="set-dorm-address"
+                                            class="form-control"
+                                            rows="3"
+                                        ></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">เบอร์โทรศัพท์ติดต่อ:</label>
+                                        <input type="text" id="set-dorm-phone" class="form-control" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label"
+                                            >หมายเลขพร้อมเพย์รับเงิน (1 หมายเลข - เบอร์มือถือ หรือ บัตร
+                                            ปชช.):</label
+                                        >
+                                        <input
+                                            type="text"
+                                            id="set-dorm-promptpay"
+                                            class="form-control"
+                                            placeholder="เช่น 0812345678 หรือ 1234567890123"
+                                        />
+                                        <div
+                                            style="font-size: 12px; color: var(--text-muted); margin-top: 4px"
+                                        >
+                                            นำไปสร้าง Dynamic PromptPay QR Code
+                                            ผูกยอดเงินสุทธิอัตโนมัติบนใบแจ้งหนี้
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Column 2: LINE OA & เอกสารที่ต้องการ -->
+                                <div>
+                                    <h3
+                                        style="
+                                            font-size: 16px;
+                                            font-weight: 700;
+                                            margin-bottom: 16px;
+                                            color: var(--success);
+                                        "
+                                    >
+                                        <span class="material-symbols-outlined">chat</span>
+                                        การเชื่อมต่อ LINE OA
+                                    </h3>
+                                    <div class="form-group">
+                                        <label class="form-label">Channel ID:</label>
+                                        <input type="text" id="set-line-channel-id" class="form-control" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Channel Secret ID:</label>
+                                        <input
+                                            type="password"
+                                            id="set-line-channel-secret"
+                                            class="form-control"
+                                        />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Channel Access Token:</label>
+                                        <textarea
+                                            id="set-line-channel-token"
+                                            class="form-control"
+                                            rows="2"
+                                        ></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">LIFF ID (สำหรับผู้เช่า):</label>
+                                        <input type="text" id="set-line-liff-id" class="form-control" />
+                                    </div>
+
+                                    <h3
+                                        style="
+                                            font-size: 16px;
+                                            font-weight: 700;
+                                            margin: 24px 0 16px;
+                                            color: var(--info);
+                                        "
+                                    >
+                                        <span class="material-symbols-outlined">folder_shared</span>
+                                        เอกสารที่ต้องการจากผู้เช่า
+                                    </h3>
+                                    <div id="set-doc-requirements-list" style="margin-bottom: 12px">
+                                        <!-- Dynamic Doc Requirements -->
+                                    </div>
+                                    <div style="display: flex; gap: 8px">
+                                        <input
+                                            type="text"
+                                            id="new-doc-req-input"
+                                            class="form-control"
+                                            placeholder="เช่น สำเนาบัตรประชาชน, สำเนาทะเบียนบ้าน"
+                                        />
+                                        <button
+                                            class="btn btn-outline"
+                                            type="button"
+                                            onclick="App.addDocumentRequirement()"
+                                        >
+                                            <span class="material-symbols-outlined">add</span> เพิ่ม
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                <!-- FOOTER แสดงชื่อ ที่อยู่ และเบอร์โทรหอพัก -->
+                <footer class="app-footer">
+                    <div class="footer-container">
+                        <div id="footer-dorm-name" style="font-weight: 700">-</div>
+                        <div id="footer-dorm-address" style="color: var(--text-muted); font-size: 13px">
+                            -
+                        </div>
+                        <div id="footer-dorm-phone" style="color: var(--text-muted); font-size: 13px">-</div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+
+        <!-- ========================================================
+         MODALS COLLECTION
+         ======================================================== -->
+
+        <!-- MODAL 1: 2-STEP DORMITORY CREATION WIZARD -->
+        <div class="modal-overlay" id="wizard-modal">
+            <div class="modal-container" style="max-width: 840px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                            >add_business</span
+                        >
+                        สร้างหอพักใหม่ (2 ขั้นตอน)
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('wizard-modal')">×</button>
+                </div>
+
+                <!-- Wizard Step Indicators -->
+                <div class="wizard-steps">
+                    <div class="step-indicator active" id="step-ind-1">
+                        <div class="step-num">1</div>
+                        <div class="step-desc">ข้อมูลหอพัก &amp; ส่วนกลาง</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step-indicator" id="step-ind-2">
+                        <div class="step-num">2</div>
+                        <div class="step-desc">เชื่อมต่อ LINE OA</div>
+                    </div>
+                </div>
+
+                <div class="modal-body">
+                    <!-- STEP 1: ข้อมูลหอพัก, ที่อยู่, เบอร์โทร, พร้อมเพย์, อัตราส่วนกลาง, ประเภทห้อง, สิ่งอำนวยความสะดวก -->
+                    <div id="wizard-step-1" class="wizard-step-content">
+                        <h3 class="step-title">ข้อมูลหอพัก &amp; อัตราค่าบริการส่วนกลาง</h3>
+                        <p class="step-subtitle">
+                            ข้อมูลนี้จะนำไปแสดงบน Header และ Footer ของระบบและใบแจ้งหนี้
+                        </p>
+
+                        <div class="form-row">
+                            <div class="form-group flex-2">
+                                <label class="form-label"
+                                    >ชื่อหอพัก / อพาร์ทเมนท์: <span style="color: red">*</span></label
+                                >
+                                <input
+                                    type="text"
+                                    id="wiz-dorm-name"
+                                    class="form-control"
+                                    placeholder="เช่น สหกิจอพาร์ทเมนท์"
+                                    required=""
+                                />
+                            </div>
+                            <div class="form-group flex-1">
+                                <label class="form-label"
+                                    >เบอร์โทรศัพท์ติดต่อ: <span style="color: red">*</span></label
+                                >
+                                <input
+                                    type="text"
+                                    id="wiz-dorm-phone"
+                                    class="form-control"
+                                    placeholder="เช่น 044-123456"
+                                    required=""
+                                />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label"
+                                >ที่อยู่หอพัก (แสดงบนหัวบิล): <span style="color: red">*</span></label
+                            >
+                            <textarea
+                                id="wiz-dorm-address"
+                                class="form-control"
+                                rows="2"
+                                placeholder="เลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"
+                                required=""
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">หมายเลขพร้อมเพย์รับเงิน (1 หอพักมี 1 หมายเลข):</label>
+                            <input
+                                type="text"
+                                id="wiz-dorm-promptpay"
+                                class="form-control"
+                                placeholder="เบอร์โทรศัพท์ 10 หลัก หรือ เลขประจำตัวประชาชน 13 หลัก"
+                            />
+                        </div>
+
+                        <div
+                            class="rates-box"
+                            style="
+                                background: var(--bg-main);
+                                padding: 18px;
+                                border-radius: var(--radius-md);
+                                margin: 20px 0;
+                            "
+                        >
+                            <h4
+                                style="
+                                    font-size: 15px;
+                                    font-weight: 700;
+                                    margin-bottom: 12px;
+                                    color: var(--primary);
+                                "
+                            >
+                                <span class="material-symbols-outlined">tune</span>
+                                อัตราค่าบริการส่วนกลาง (กำหนดครั้งเดียว)
+                            </h4>
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label">ค่าไฟฟ้า (บาท/หน่วย):</label>
+                                    <input
+                                        type="number"
+                                        id="wiz-rate-electric"
+                                        class="form-control"
+                                        value="8"
+                                        step="0.5"
+                                    />
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">ค่าน้ำประปา (บาท/หน่วย):</label>
+                                    <input
+                                        type="number"
+                                        id="wiz-rate-water"
+                                        class="form-control"
+                                        value="20"
+                                        step="1"
+                                    />
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">คิดค่าน้ำแบบ:</label>
+                                    <select id="wiz-water-type" class="form-control">
+                                        <option value="metered">ตามหน่วยใช้งานจริง</option>
+                                        <option value="flat">เหมาจ่ายรายเดือน</option>
+                                    </select>
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">ค่าส่วนกลาง/ขยะ (บาท/ด.):</label>
+                                    <input
+                                        type="number"
+                                        id="wiz-rate-common"
+                                        class="form-control"
+                                        value="0"
+                                        step="10"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ประเภทห้องพักตั้งต้น -->
+                        <div style="margin: 20px 0">
+                            <div
+                                style="
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                                    margin-bottom: 10px;
+                                "
+                            >
+                                <label class="form-label" style="font-weight: 700; margin: 0"
+                                    >ประเภทห้องพักเริ่มต้น:</label
+                                >
+                                <button
+                                    class="btn btn-sm btn-outline"
+                                    type="button"
+                                    onclick="App.addWizardRoomTypeRow()"
+                                >
+                                    <span class="material-symbols-outlined">add</span>
+                                    เพิ่มประเภทห้อง
+                                </button>
+                            </div>
+                            <div id="wiz-room-types-list">
+                                <div class="form-row wiz-room-type-item" style="margin-bottom: 8px">
+                                    <div class="form-group flex-2">
+                                        <input
+                                            type="text"
+                                            class="form-control wiz-rt-name"
+                                            placeholder="ชื่อประเภทห้อง เช่น ห้องแอร์, ห้องพัดลม"
+                                            value="ห้องมาตรฐานแอร์"
+                                        />
+                                    </div>
+                                    <div class="form-group flex-1">
+                                        <input
+                                            type="number"
+                                            class="form-control wiz-rt-price"
+                                            placeholder="ค่าห้อง (บาท)"
+                                            value="3500"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- สิ่งอำนวยความสะดวกในห้อง (เช็คลิสต์ตั้งต้น) -->
+                        <div class="form-group">
+                            <label class="form-label" style="font-weight: 700"
+                                >สิ่งอำนวยความสะดวกที่จะนำไปเป็นเช็คลิสต์ตอนสร้างห้อง:</label
+                            >
+                            <div class="amenities-tags" id="wiz-amenities-tags">
+                                <span class="tag-chip">เครื่องปรับอากาศ</span>
+                                <span class="tag-chip">พัดลม</span>
+                                <span class="tag-chip">เครื่องทำน้ำอุ่น</span>
+                                <span class="tag-chip">เตียงและที่นอน</span>
+                                <span class="tag-chip">ตู้เสื้อผ้า</span>
+                                <span class="tag-chip">โต๊ะเครื่องแป้ง</span>
+                                <span class="tag-chip">Wi-Fi ฟรี</span>
+                                <span class="tag-chip">ระเบียงซักล้าง</span>
+                            </div>
+                            <div style="display: flex; gap: 8px; margin-top: 8px">
+                                <input
+                                    type="text"
+                                    id="wiz-new-amenity-input"
+                                    class="form-control"
+                                    placeholder="พิมพ์สิ่งอำนวยความสะดวกเพิ่ม..."
+                                />
+                                <button
+                                    class="btn btn-outline"
+                                    type="button"
+                                    onclick="App.addWizardAmenity()"
+                                >
+                                    เพิ่ม
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: การผูกบัญชี LINE OA ของหอพัก -->
+                    <div id="wizard-step-2" class="wizard-step-content" style="display: none">
+                        <h3 class="step-title">การผูกบัญชี LINE Official Account (LINE OA)</h3>
+                        <p class="step-subtitle">
+                            เชื่อมต่อ LINE Messaging API เพื่อส่งใบแจ้งหนี้ JPEG และแจ้งเตือนผู้เช่าอัตโนมัติ
+                        </p>
+
+                        <div
+                            class="info-callout"
+                            style="
+                                background: #f0fdf4;
+                                border-left: 4px solid var(--success);
+                                padding: 14px;
+                                border-radius: var(--radius-sm);
+                                margin-bottom: 20px;
+                            "
+                        >
+                            <div style="font-weight: 700; color: #166534; font-size: 14px">
+                                💡 1 หอพัก เชื่อมต่อได้ 1 LINE OA
+                            </div>
+                            <div style="font-size: 13px; color: #15803d; margin-top: 4px">
+                                นำ Channel ID, Secret, และ Access Token จาก LINE Developers Console
+                                มากรอกด้านล่าง (สามารถแก้ไขในเมนูตั้งค่าภายหลังได้)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Channel ID:</label>
+                            <input
+                                type="text"
+                                id="wiz-line-channel-id"
+                                class="form-control"
+                                placeholder="เช่น 2001234567"
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Channel Secret ID:</label>
+                            <input
+                                type="password"
+                                id="wiz-line-channel-secret"
+                                class="form-control"
+                                placeholder="เช่น a1b2c3d4e5f6..."
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Channel Access Token (Long-lived):</label>
+                            <textarea
+                                id="wiz-line-channel-token"
+                                class="form-control"
+                                rows="3"
+                                placeholder="วาง Channel Access Token ที่ได้จาก LINE Developers..."
+                            ></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">LIFF ID (สำหรับสร้างลิงก์ลงทะเบียนผู้เช่า):</label>
+                            <input
+                                type="text"
+                                id="wiz-line-liff-id"
+                                class="form-control"
+                                placeholder="เช่น 2001234567-AbCdEfGh"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        class="btn btn-outline"
+                        id="wiz-btn-prev"
+                        style="display: none"
+                        onclick="App.prevWizardStep()"
+                    >
+                        ย้อนกลับ
+                    </button>
+                    <div style="margin-left: auto; display: flex; gap: 10px">
+                        <button class="btn btn-outline" onclick="App.closeModal('wizard-modal')">
+                            ยกเลิก
+                        </button>
+                        <button class="btn btn-primary" id="wiz-btn-next" onclick="App.nextWizardStep()">
+                            ถัดไป (ผูก LINE OA)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 2: BATCH ROOMS CREATE (สร้างห้องเป็นชุด - ระบุชั้นเอง) -->
+        <div class="modal-overlay" id="modal-batch-rooms">
+            <div class="modal-container" style="max-width: 620px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                            >library_add</span
+                        >
+                        สร้างห้องพักเป็นชุด (Bulk Create)
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-batch-rooms')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label class="form-label"
+                                >ระบุชั้น (พิมพ์ได้อิสระ): <span style="color: red">*</span></label
+                            >
+                            <input
+                                type="number"
+                                id="batch-floor"
+                                class="form-control"
+                                value="1"
+                                min="1"
+                                required=""
+                            />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label class="form-label"
+                                >จำนวนห้องที่ต้องการสร้าง: <span style="color: red">*</span></label
+                            >
+                            <input
+                                type="number"
+                                id="batch-count"
+                                class="form-control"
+                                value="10"
+                                min="1"
+                                max="80"
+                                required=""
+                            />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label class="form-label">เลขห้องเริ่มต้น:</label>
+                            <input
+                                type="number"
+                                id="batch-start-num"
+                                class="form-control"
+                                placeholder="เช่น 101, 201"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ประเภทห้องพัก: <span style="color: red">*</span></label>
+                        <select id="batch-room-type" class="form-control" required="">
+                            <!-- Dynamic Room Types Options -->
+                        </select>
+                    </div>
+
+                    <div class="form-row"></div>
+
+                    <!-- เช็คลิสต์สิ่งอำนวยความสะดวก ดึงจากข้อมูลส่วนกลาง -->
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 700"
+                            >เช็คลิสต์สิ่งอำนวยความสะดวกภายในห้อง:</label
+                        >
+                        <div class="checkbox-grid" id="batch-amenities-checkboxes">
+                            <!-- Dynamic Amenity Checkboxes -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-batch-rooms')">
+                        ยกเลิก
+                    </button>
+                    <button class="btn btn-primary" onclick="App.submitBatchRooms()">
+                        สร้างห้องพักเป็นชุด
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 3: SINGLE ROOM CREATE (สร้างห้องเดี่ยว) -->
+        <div class="modal-overlay" id="modal-single-room">
+            <div class="modal-container" style="max-width: 520px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)">add</span>
+                        สร้างห้องพักเดี่ยว
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-single-room')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label class="form-label">หมายเลขห้อง: <span style="color: red">*</span></label>
+                            <input
+                                type="text"
+                                id="single-room-number"
+                                class="form-control"
+                                placeholder="เช่น 201, 305"
+                                required=""
+                            />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label class="form-label">ชั้น: <span style="color: red">*</span></label>
+                            <input
+                                type="number"
+                                id="single-room-floor"
+                                class="form-control"
+                                value="1"
+                                min="1"
+                                required=""
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ประเภทห้องพัก: <span style="color: red">*</span></label>
+                        <select id="single-room-type" class="form-control" required="">
+                            <!-- Dynamic Room Types -->
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label class="form-label">มิเตอร์ไฟฟ้าเริ่มต้น:</label>
+                            <input type="number" id="single-room-electric" class="form-control" value="0" />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label class="form-label">มิเตอร์น้ำเริ่มต้น:</label>
+                            <input type="number" id="single-room-water" class="form-control" value="0" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 700"
+                            >เช็คลิสต์สิ่งอำนวยความสะดวก:</label
+                        >
+                        <div class="checkbox-grid" id="single-amenities-checkboxes">
+                            <!-- Dynamic Amenity Checkboxes -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-single-room')">
+                        ยกเลิก
+                    </button>
+                    <button class="btn btn-primary" onclick="App.submitSingleRoom()">บันทึกสร้างห้อง</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 4: EDIT ROOM MODAL -->
+        <div class="modal-overlay" id="modal-edit-room">
+            <div class="modal-container" style="max-width: 520px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)">edit</span>
+                        แก้ไขข้อมูลห้องพัก
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-edit-room')">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="edit-room-id" />
+                    <div class="form-row">
+                        <label class="form-group"
+                            >มิเตอร์น้ำเริ่มต้น<input
+                                id="edit-initial-water"
+                                type="number"
+                                min="0"
+                                step="any"
+                                class="form-control" /></label
+                        ><label class="form-group"
+                            >มิเตอร์ไฟเริ่มต้น<input
+                                id="edit-initial-electric"
+                                type="number"
+                                min="0"
+                                step="any"
+                                class="form-control"
+                        /></label>
+                    </div>
+                    <p class="text-muted">แก้ค่าเริ่มต้นได้ก่อนมีประวัติการจดมิเตอร์ของห้องนี้</p>
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label class="form-label">หมายเลขห้อง:</label>
+                            <input type="text" id="edit-room-number" class="form-control" required="" />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label class="form-label">ชั้น:</label>
+                            <input type="number" id="edit-room-floor" class="form-control" required="" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ประเภทห้องพัก:</label>
+                        <select id="edit-room-type" class="form-control">
+                            <!-- Options -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">สถานะห้อง:</label>
+                        <select id="edit-room-status" class="form-control">
+                            <option value="vacant">ห้องว่าง (Vacant)</option>
+                            <option value="occupied">มีผู้เช่า (Occupied)</option>
+                            <option value="maintenance">ปิดปรับปรุง (Maintenance)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 700">สิ่งอำนวยความสะดวกในห้อง:</label>
+                        <div class="checkbox-grid" id="edit-amenities-checkboxes">
+                            <!-- Checkboxes -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-edit-room')">
+                        ยกเลิก
+                    </button>
+                    <button class="btn btn-primary" onclick="App.submitEditRoom()">บันทึกการแก้ไข</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 5: ROOM TYPES & PRICE HISTORY MANAGEMENT -->
+        <div class="modal-overlay" id="modal-room-types">
+            <div class="modal-container" style="max-width: 760px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)">category</span>
+                        จัดการประเภทห้องพัก &amp; ตารางประวัติราคา
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-room-types')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div
+                        class="info-callout"
+                        style="
+                            background: #eff6ff;
+                            border-left: 4px solid var(--primary);
+                            padding: 12px;
+                            border-radius: var(--radius-sm);
+                            margin-bottom: 16px;
+                            font-size: 13px;
+                        "
+                    >
+                        📌 <b>สัญญาการปรับราคา:</b> การปรับราคาจะไม่แก้ไขทับตารางเดิม
+                        แต่จะบันทึกเป็นเรคคอร์ดประวัติราคาใหม่ตามรอบเดือน และไม่กระทบราคาของผู้เช่าเก่า
+                    </div>
+
+                    <div
+                        style="
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-bottom: 12px;
+                        "
+                    >
+                        <h4 style="font-size: 15px; font-weight: 700">รายการประเภทห้องพักปัจจุบัน</h4>
+                        <button class="btn btn-sm btn-primary" onclick="App.showAddRoomTypeRow()">
+                            <span class="material-symbols-outlined">add</span>
+                            เพิ่มประเภทห้องใหม่
+                        </button>
+                    </div>
+
+                    <!-- Add Room Type Inline Form (Hidden by default) -->
+                    <div
+                        id="add-room-type-box"
+                        style="
+                            display: none;
+                            background: var(--bg-main);
+                            padding: 14px;
+                            border-radius: var(--radius-sm);
+                            margin-bottom: 14px;
+                        "
+                    >
+                        <div class="form-row">
+                            <div class="form-group flex-2">
+                                <label class="form-label">ชื่อประเภทห้อง:</label>
+                                <input
+                                    type="text"
+                                    id="new-rt-name"
+                                    class="form-control"
+                                    placeholder="เช่น VIP Suite"
+                                />
+                            </div>
+                            <div class="form-group flex-1">
+                                <label class="form-label">ราคาค่าห้อง (บาท):</label>
+                                <input
+                                    type="number"
+                                    id="new-rt-price"
+                                    class="form-control"
+                                    placeholder="3500"
+                                />
+                            </div>
+                            <div style="display: flex; align-items: flex-end; gap: 8px">
+                                <button class="btn btn-primary" onclick="App.submitNewRoomType()">
+                                    บันทึก
+                                </button>
+                                <button
+                                    class="btn btn-outline"
+                                    onclick="
+                                        document.getElementById('add-room-type-box').style.display = 'none'
+                                    "
+                                >
+                                    ยกเลิก
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="custom-table" id="room-types-table">
+                            <thead>
+                                <tr>
+                                    <th>ประเภทห้อง</th>
+                                    <th>ราคาปัจจุบัน</th>
+                                    <th>มีผลตั้งแต่รอบเดือน</th>
+                                    <th style="text-align: right">การจัดการราคา</th>
+                                </tr>
+                            </thead>
+                            <tbody id="room-types-tbody">
+                                <!-- Dynamic Room Types Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-room-types')">ปิด</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 6: PRICE CHANGE MODAL (ปรับราคาใหม่พร้อมเก็บประวัติ) -->
+        <div class="modal-overlay" id="modal-change-price">
+            <div class="modal-container" style="max-width: 480px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                            >price_change</span
+                        >
+                        ปรับราคาห้องพักใหม่ (บันทึกประวัติ)
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-change-price')">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="change-price-rt-id" />
+                    <div
+                        style="font-size: 14px; font-weight: 700; margin-bottom: 12px"
+                        id="change-price-rt-name"
+                    >
+                        ห้องมาตรฐาน
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label"
+                            >ราคาใหม่ (บาท/เดือน): <span style="color: red">*</span></label
+                        >
+                        <input
+                            type="number"
+                            id="change-price-new-val"
+                            class="form-control"
+                            placeholder="เช่น 4000"
+                            required=""
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">วันที่เริ่มมีผล:</label>
+                        <input
+                            type="date"
+                            id="change-price-effective-month"
+                            class="form-control"
+                            required=""
+                            aria-label="วันที่เริ่มมีผล"
+                        />
+                        <p class="note">
+                            ราคาใหม่ใช้กับการเข้าพักที่เริ่มตั้งแต่วันที่มีผล
+                            ผู้เช่าเดิมคงราคาตามวันเริ่มเข้าพัก
+                        </p>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 14px"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-change-price')">
+                        ยกเลิก
+                    </button>
+                    <button class="btn btn-primary" onclick="App.submitChangePrice()">บันทึกราคาใหม่</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 7: VIEW PRICE HISTORY LOGS -->
+        <div class="modal-overlay" id="modal-price-history-logs">
+            <div class="modal-container" style="max-width: 600px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)">history</span>
+                        ประวัติการเปลี่ยนแปลงราคาย้อนหลัง
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-price-history-logs')">
+                        ×
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="custom-table" id="price-history-table">
+                            <thead>
+                                <tr>
+                                    <th>ราคา (บาท)</th>
+                                    <th>มีผลตั้งแต่รอบเดือน</th>
+                                    <th>ผู้บันทึก</th>
+                                    <th>วันที่บันทึก</th>
+                                </tr>
+                            </thead>
+                            <tbody id="price-history-tbody">
+                                <!-- Dynamic History Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-price-history-logs')">
+                        ปิด
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 8: COMMON RATES EDIT -->
+        <div class="modal-overlay" id="modal-common-rates">
+            <div class="modal-container" style="max-width: 500px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)">tune</span>
+                        แก้ไขอัตราค่าบริการส่วนกลาง
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-common-rates')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">ค่าไฟฟ้า (บาท/หน่วย):</label>
+                        <input type="number" id="edit-rate-electric" class="form-control" step="0.5" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ค่าน้ำประปา (บาท/หน่วย):</label>
+                        <input type="number" id="edit-rate-water" class="form-control" step="1" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ค่าบริการส่วนกลาง (บาท/เดือน):</label>
+                        <input type="number" id="edit-rate-common" class="form-control" step="10" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">วันที่เริ่มมีผล:</label>
+                        <input
+                            type="date"
+                            id="edit-rate-effective-month"
+                            class="form-control"
+                            required=""
+                            aria-label="วันที่เริ่มมีผล"
+                        />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-common-rates')">
+                        ยกเลิก
+                    </button>
+                    <button class="btn btn-primary" onclick="App.submitCommonRates()">
+                        บันทึกอัตราส่วนกลาง
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 9: DOCUMENT REVIEW & REJECT REASON MODAL -->
+        <div class="modal-overlay" id="modal-review-doc">
+            <div class="modal-container" style="max-width: 650px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                            >assignment_turned_in</span
+                        >
+                        ตรวจสอบเอกสารผู้เช่า
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-review-doc')">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="review-reg-id" />
+                    <div id="review-doc-preview-area" style="text-align: center; margin-bottom: 16px">
+                        <!-- Document Images -->
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 700; color: var(--danger)">
+                            ระบุเหตุผลการตีกลับเอกสาร (กรณีข้อมูลไม่ผ่าน/ไม่ชัดเจน):
+                        </label>
+                        <textarea
+                            id="review-reject-reason"
+                            class="form-control"
+                            rows="3"
+                            placeholder="เช่น รูปถ่ายบัตรประชาชนไม่ชัดเจน หรือไม่ตรงกับชื่อผู้เช่า"
+                        ></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer" style="justify-content: space-between">
+                    <button class="btn btn-danger" onclick="App.submitRejectRegistration()">
+                        <span class="material-symbols-outlined">undo</span>
+                        ตีกลับเอกสารพร้อมระบุเหตุผล
+                    </button>
+                    <div style="display: flex; gap: 8px">
+                        <button class="btn btn-outline" onclick="App.closeModal('modal-review-doc')">
+                            ปิด
+                        </button>
+                        <button class="btn btn-success" onclick="App.submitApproveRegistration()">
+                            <span class="material-symbols-outlined">check_circle</span>
+                            อนุมัติการลงทะเบียน
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 10: INVOICE FULL VIEW & LINE SENDING -->
+        <div class="modal-overlay" id="modal-invoice-view">
+            <div class="modal-container" style="max-width: 900px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)">receipt</span>
+                        ใบแจ้งหนี้ฉบับเต็ม &amp; ส่ง LINE
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-invoice-view')">×</button>
+                </div>
+                <div class="modal-body" style="background: #f8fafc; padding: 20px">
+                    <!-- Target Area for HTML-to-Image Canvas -->
+                    <div id="invoice-render-box" style="display: flex; justify-content: center">
+                        <!-- Invoice Paper Rendered by invoice.js -->
+                    </div>
+
+                    <!-- Send LINE Options -->
+                    <div
+                        class="line-send-options-card"
+                        style="
+                            background: white;
+                            border: 1px solid var(--border-color);
+                            border-radius: var(--radius-md);
+                            padding: 16px;
+                            margin-top: 20px;
+                        "
+                    >
+                        <h4
+                            style="
+                                font-size: 15px;
+                                font-weight: 700;
+                                color: var(--success);
+                                margin-bottom: 10px;
+                            "
+                        >
+                            <span class="material-symbols-outlined">chat</span>
+                            กำหนดการส่งใบแจ้งหนี้เข้า LINE ของผู้เช่า
+                        </h4>
+                        <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 12px">
+                            <label
+                                style="
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 6px;
+                                    font-size: 14px;
+                                    cursor: pointer;
+                                "
+                            >
+                                <input
+                                    type="radio"
+                                    name="invoice-send-mode"
+                                    value="now"
+                                    checked=""
+                                    onchange="App.toggleSendSchedule(false)"
+                                />
+                                <span><b>ส่งใบแจ้งหนี้ตอนนี้</b></span>
+                            </label>
+                            <label
+                                style="
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 6px;
+                                    font-size: 14px;
+                                    cursor: pointer;
+                                "
+                            >
+                                <input
+                                    type="radio"
+                                    name="invoice-send-mode"
+                                    value="schedule"
+                                    onchange="App.toggleSendSchedule(true)"
+                                />
+                                <span><b>กำหนดวันส่ง</b> (มีปฏิทินและเวลา)</span>
+                            </label>
+                        </div>
+
+                        <div
+                            id="invoice-schedule-picker"
+                            style="
+                                display: none;
+                                background: var(--bg-main);
+                                padding: 12px;
+                                border-radius: var(--radius-sm);
+                                margin-bottom: 12px;
+                            "
+                        >
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label">เลือกวันที่ส่ง:</label>
+                                    <input type="date" id="inv-sched-date" class="form-control" />
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">กำหนดเวลาส่ง:</label>
+                                    <input
+                                        type="text"
+                                        placeholder="HH:mm เช่น 14:30"
+                                        pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+                                        id="inv-sched-time"
+                                        class="form-control"
+                                        value="08:00"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="justify-content: space-between">
+                    <div>
+                        <button class="btn btn-outline" onclick="App.downloadInvoiceJPEG()">
+                            <span class="material-symbols-outlined">download</span>
+                            ดาวน์โหลดภาพ JPEG
+                        </button>
+                        <button class="btn btn-outline" onclick="window.print()" style="margin-left: 6px">
+                            <span class="material-symbols-outlined">print</span>
+                            พิมพ์บิล
+                        </button>
+                    </div>
+                    <div style="display: flex; gap: 8px">
+                        <button class="btn btn-outline" onclick="App.closeModal('modal-invoice-view')">
+                            ปิด
+                        </button>
+                        <button class="btn btn-success" onclick="App.sendCurrentInvoiceLine()">
+                            <span class="material-symbols-outlined">send</span>
+                            ดำเนินการส่งเข้า LINE
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 11: REPAIR ISSUE DETAILS & APPOINTMENT -->
+        <div class="modal-overlay" id="modal-repair-details">
+            <div class="modal-container" style="max-width: 580px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--warning)">build</span>
+                        จัดการเรื่องแจ้งซ่อม &amp; นัดหมายช่าง
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-repair-details')">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="repair-edit-id" />
+                    <div id="repair-photo-box" style="text-align: center; margin-bottom: 16px"></div>
+                    <div class="form-group">
+                        <label class="form-label">สถานะการซ่อม:</label>
+                        <select id="repair-status-select" class="form-control">
+                            <option value="pending">รอดำเนินการ (Pending)</option>
+                            <option value="in_progress">กำลังดำเนินการซ่อม (In Progress)</option>
+                            <option value="done">ซ่อมเสร็จสิ้น (Done)</option>
+                            <option value="cancelled">ยกเลิก (Cancelled)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">นัดหมายวันเวลาเข้าซ่อมกับผู้เช่า:</label>
+                        <input type="datetime-local" id="repair-appointment-input" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-repair-details')">
+                        ยกเลิก
+                    </button>
+                    <button class="btn btn-primary" onclick="App.submitUpdateRepair()">
+                        บันทึกสถานะ &amp; นัดหมาย
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 12: SLIP PAYMENT VERIFICATION -->
+        <div class="modal-overlay" id="modal-verify-slip">
+            <div class="modal-container" style="max-width: 600px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--success)"
+                            >receipt_long</span
+                        >
+                        ตรวจสอบสลิปการโอนเงิน
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-verify-slip')">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="verify-payment-id" />
+                    <div id="slip-preview-container" style="text-align: center; margin-bottom: 16px">
+                        <!-- Slip Image -->
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="color: var(--danger)"
+                            >เหตุผลการปฏิเสธ (กรณีสลิปไม่ถูกต้อง/ยอดเงินไม่ตรง):</label
+                        >
+                        <input
+                            type="text"
+                            id="slip-reject-note"
+                            class="form-control"
+                            placeholder="เช่น ยอดเงินโอนไม่ตรงกับใบแจ้งหนี้"
+                        />
+                    </div>
+                </div>
+                <div class="modal-footer" style="justify-content: space-between">
+                    <button class="btn btn-danger" onclick="App.submitVerifyPayment('rejected')">
+                        <span class="material-symbols-outlined">cancel</span>
+                        ปฏิเสธสลิปนี้
+                    </button>
+                    <div style="display: flex; gap: 8px">
+                        <button class="btn btn-outline" onclick="App.closeModal('modal-verify-slip')">
+                            ปิด
+                        </button>
+                        <button class="btn btn-success" onclick="App.submitVerifyPayment('verified')">
+                            <span class="material-symbols-outlined">check_circle</span>
+                            ยืนยันการชำระเงิน
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 13: ADD STAFF & GRANULAR PERMISSIONS -->
+        <div class="modal-overlay" id="modal-add-staff">
+            <div class="modal-container" style="max-width: 680px">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="material-symbols-outlined" style="color: var(--primary)"
+                            >person_add</span
+                        >
+                        เพิ่มเจ้าหน้าที่ &amp; กำหนดสิทธิ์การทำงาน
+                    </div>
+                    <button class="modal-close" onclick="App.closeModal('modal-add-staff')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label class="form-label">ชื่อ-นามสกุล: <span style="color: red">*</span></label>
+                            <input type="text" id="staff-name" class="form-control" required="" />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label class="form-label"
+                                >อีเมลเข้าสู่ระบบ: <span style="color: red">*</span></label
+                            >
+                            <input type="email" id="staff-email" class="form-control" required="" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label class="form-label">เบอร์โทรศัพท์:</label>
+                            <input type="text" id="staff-phone" class="form-control" />
+                        </div>
+                        <div class="form-group flex-1">
+                            <label class="form-label">รหัสผ่าน: <span style="color: red">*</span></label>
+                            <input type="password" id="staff-password" class="form-control" required="" />
+                        </div>
+                    </div>
+
+                    <h4 style="font-size: 14px; font-weight: 700; margin: 16px 0 10px; color: var(--primary)">
+                        กำหนดสิทธิ์การเข้าถึงและการจัดการ (Granular Permissions):
+                    </h4>
+                    <div
+                        class="permissions-grid"
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"
+                    >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-rooms" /> จัดการห้องพัก (can_manage_rooms)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-reg" /> ตรวจสอบการลงทะเบียน
+                            (can_review_registrations)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-tenancies" /> จัดการการเช่า
+                            (can_manage_tenancies)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-cap-water" checked="" /> ถ่ายรูปมิเตอร์น้ำ
+                            (can_capture_water)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-cap-elec" checked="" /> ถ่ายรูปมิเตอร์ไฟ
+                            (can_capture_electric)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-rec-water" checked="" /> บันทึกมิเตอร์น้ำ
+                            (can_record_water)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-rec-elec" checked="" /> บันทึกมิเตอร์ไฟ
+                            (can_record_electric)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-rev-water" /> ตรวจและบันทึกมิเตอร์น้ำ
+                            (can_review_water)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-rev-elec" /> ตรวจและบันทึกมิเตอร์ไฟ
+                            (can_review_electric)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-bills" /> จัดการบิล/แจ้งหนี้
+                            (can_manage_bills)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-verify" /> ตรวจสอบการชำระ
+                            (can_verify_payments)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-repairs" checked="" /> จัดการการแจ้งซ่อม
+                            (can_manage_repairs)</label
+                        >
+                        <label class="perm-label"
+                            ><input type="checkbox" id="perm-notif" /> ส่งแจ้งเตือน LINE
+                            (can_send_notifications)</label
+                        >
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="App.closeModal('modal-add-staff')">
+                        ยกเลิก
+                    </button>
+                    <button class="btn btn-primary" onclick="App.submitAddStaff()">บันทึกเจ้าหน้าที่</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 14: AUTH MODAL (LOGIN & REGISTER WITH PASSWORD CONFIRMATION) -->
+        <div class="modal-overlay" id="auth-modal">
+            <div class="modal-container" style="max-width: 440px">
+                <div class="modal-header">
+                    <div class="modal-title" id="auth-modal-title">เข้าสู่ระบบเจ้าของหอพัก</div>
+                    <button class="modal-close" onclick="App.closeModal('auth-modal')">×</button>
+                </div>
+
+                <div
+                    class="auth-tabs"
+                    style="display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 20px"
+                >
+                    <button
+                        id="auth-tab-login"
+                        class="nav-item active"
+                        style="flex: 1; justify-content: center"
+                        onclick="App.switchAuthTab('login')"
+                    >
+                        เข้าสู่ระบบ
+                    </button>
+                    <button
+                        id="auth-tab-register"
+                        class="nav-item"
+                        style="flex: 1; justify-content: center"
+                        onclick="App.switchAuthTab('register')"
+                    >
+                        ลงทะเบียนเจ้าของหอ
+                    </button>
+                </div>
+
+                <div class="modal-body" style="padding: 0 4px">
+                    <!-- LOGIN FORM -->
+                    <form id="form-login" onsubmit="App.handleLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label">อีเมล:</label>
+                            <input
+                                type="email"
+                                id="login-email"
+                                class="form-control"
+                                placeholder="owner@example.com"
+                                required=""
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">รหัสผ่าน:</label>
+                            <input
+                                type="password"
+                                id="login-password"
+                                class="form-control"
+                                placeholder="••••••••"
+                                required=""
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-block btn-lg"
+                            style="margin-top: 16px"
+                        >
+                            เข้าสู่ระบบ
+                        </button>
+                    </form>
+
+                    <!-- REGISTER FORM (WITH CONFIRM PASSWORD) -->
+                    <form id="form-register" style="display: none" onsubmit="App.handleRegister(event)">
+                        <div class="form-group">
+                            <label class="form-label">ชื่อ-นามสกุล:</label>
+                            <input
+                                type="text"
+                                id="reg-name"
+                                class="form-control"
+                                placeholder="เช่น นายสมชาย ใจดี"
+                                required=""
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">อีเมล:</label>
+                            <input
+                                type="email"
+                                id="reg-email"
+                                class="form-control"
+                                placeholder="somchai@example.com"
+                                required=""
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">เบอร์โทรศัพท์:</label>
+                            <input
+                                type="tel"
+                                id="reg-phone"
+                                class="form-control"
+                                placeholder="0812345678"
+                                required=""
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร):</label>
+                            <input
+                                type="password"
+                                id="reg-password"
+                                class="form-control"
+                                placeholder="••••••••"
+                                required=""
+                            />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ยืนยันรหัสผ่าน (Confirm Password):</label>
+                            <input
+                                type="password"
+                                id="reg-confirm-password"
+                                class="form-control"
+                                placeholder="••••••••"
+                                required=""
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-block btn-lg"
+                            style="margin-top: 16px"
+                        >
+                            ลงทะเบียนบัญชีใหม่
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Scripts -->
+        <script src="js/calendar.js?v=20261103-v2"></script>
+        <script src="js/invoice.js?v=20261103-v2"></script>
+        <script src="js/app.js?v=20261103-v2"></script>
+        <script src="js/v32-ui.js?v=20261103-v2"></script>
+        <script src="js/owner-features.js?v=20261103-v2"></script>
+        <script src="js/line-connection.js?v=20261103-v2"></script>
+        <script src="js/owner-refinements.js?v=20261103-v2"></script>
+
+        <script src="js/schema-v2-ui.js?v=20261103-v2"></script>
+    </body>
+</html>

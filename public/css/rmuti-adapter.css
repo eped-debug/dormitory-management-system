@@ -1,0 +1,588 @@
+/* Palette bridge: colors only; original layout and responsive rules remain in their source files. */
+
+/* style.css */
+html[data-theme] #landing-view {
+    background: linear-gradient(180deg, var(--theme-card) 0%, var(--theme-card2) 100%);
+}
+html[data-theme] .hero-title span {
+    background: linear-gradient(135deg, var(--theme-gold), var(--theme-gold));
+}
+html[data-theme] .feature-box {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .brand-icon {
+    background: linear-gradient(135deg, var(--theme-gold), var(--theme-gold));
+    color: var(--theme-text);
+}
+html[data-theme] .nav-item:hover {
+    background-color: var(--theme-card);
+}
+html[data-theme] .nav-item.active {
+    color: var(--theme-text);
+}
+html[data-theme] .nav-item.active .material-symbols-outlined {
+    color: var(--theme-text);
+}
+html[data-theme] .current-dorm-card {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .dorm-badge-select {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .user-profile {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .avatar {
+    background: linear-gradient(135deg, var(--theme-gold), var(--theme-blue));
+    color: var(--theme-text);
+}
+html[data-theme] .metric-card.highlight {
+    background: linear-gradient(135deg, var(--theme-gold), var(--theme-gold));
+    color: var(--theme-text);
+}
+html[data-theme] .metric-card.highlight .metric-value {
+    color: var(--theme-text);
+}
+html[data-theme] .metric-card.highlight .metric-icon-box {
+    color: var(--theme-text);
+}
+html[data-theme] .badge-success {
+    color: var(--theme-green);
+}
+html[data-theme] .badge-warning {
+    color: var(--theme-gold);
+}
+html[data-theme] .badge-danger {
+    color: var(--theme-red);
+}
+html[data-theme] .filter-bar {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .form-control {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .btn-primary {
+    color: var(--theme-text);
+}
+html[data-theme] .btn-secondary {
+    background-color: var(--theme-card2);
+    background: var(--theme-card2);
+}
+html[data-theme] .btn-secondary:hover {
+    background-color: var(--theme-card2);
+    background: var(--theme-card2);
+}
+html[data-theme] .btn-success {
+    background-color: var(--theme-green);
+    background: var(--theme-green);
+    color: var(--theme-text);
+}
+html[data-theme] .btn-success:hover {
+    background-color: var(--theme-green);
+    background: var(--theme-green);
+}
+html[data-theme] .btn-line {
+    background-color: var(--theme-green);
+    background: var(--theme-green);
+    color: var(--theme-text);
+}
+html[data-theme] .btn-line:hover {
+    background-color: var(--theme-green);
+    background: var(--theme-green);
+}
+html[data-theme] .btn-danger {
+    color: var(--theme-text);
+}
+html[data-theme] .btn-danger:hover {
+    background-color: var(--theme-red);
+    background: var(--theme-red);
+}
+html[data-theme] .custom-table th {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .custom-table tr:hover td {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .status-vacant {
+    color: var(--theme-green);
+}
+html[data-theme] .status-occupied {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .status-paid {
+    color: var(--theme-green);
+}
+html[data-theme] .status-unpaid {
+    color: var(--theme-gold);
+}
+html[data-theme] .status-overdue {
+    color: var(--theme-red);
+}
+html[data-theme] .room-card {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .step-num {
+    background-color: var(--theme-card2);
+    background: var(--theme-card2);
+}
+html[data-theme] .step-indicator.active .step-num {
+    color: var(--theme-text);
+}
+html[data-theme] .step-indicator.completed .step-num {
+    color: var(--theme-text);
+}
+html[data-theme] .modal-container {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .empty-state-box {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .app-footer {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .meter-left-pane,
+html[data-theme] .meter-right-pane {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .rates-banner {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .rate-chip {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .perm-label {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .dorm-card {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .toast-message {
+    background-color: var(--theme-card2);
+    background: var(--theme-card2);
+    color: var(--theme-text);
+}
+html[data-theme] .toast-message.toast-success {
+    background-color: var(--theme-green);
+    background: var(--theme-green);
+}
+html[data-theme] .toast-message.toast-error {
+    background-color: var(--theme-red);
+    background: var(--theme-red);
+}
+html[data-theme] .toast-message.toast-warning {
+    background-color: var(--theme-gold);
+    background: var(--theme-gold);
+}
+html[data-theme] #landing-page {
+    background: linear-gradient(180deg, var(--theme-card) 0%, var(--theme-card2) 100%);
+}
+html[data-theme] .hero-badge {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+    color: var(--theme-gold);
+    border: 1px solid var(--theme-gold-border);
+    border-color: var(--theme-gold-border);
+    border-top: 1px solid var(--theme-gold-border);
+    border-top-color: var(--theme-gold-border);
+    border-right: 1px solid var(--theme-gold-border);
+    border-right-color: var(--theme-gold-border);
+    border-bottom: 1px solid var(--theme-gold-border);
+    border-bottom-color: var(--theme-gold-border);
+    border-left: 1px solid var(--theme-gold-border);
+    border-left-color: var(--theme-gold-border);
+}
+html[data-theme] .gradient-text {
+    background: linear-gradient(135deg, var(--theme-gold) 0%, var(--theme-gold) 100%);
+}
+html[data-theme] .landing-section {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .feature-card {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .feature-card:hover {
+    border-color: var(--theme-border);
+    border-top-color: var(--theme-border);
+    border-right-color: var(--theme-border);
+    border-bottom-color: var(--theme-border);
+    border-left-color: var(--theme-border);
+}
+html[data-theme] .btn-outline {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .btn-outline:hover {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+    border-color: var(--theme-border);
+    border-top-color: var(--theme-border);
+    border-right-color: var(--theme-border);
+    border-bottom-color: var(--theme-border);
+    border-left-color: var(--theme-border);
+}
+html[data-theme] .user-chip {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .user-avatar {
+    color: var(--theme-text);
+}
+html[data-theme] .wiz-room-type-item {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .rates-box {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .info-callout {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+    border: 1px solid var(--theme-gold-border);
+    border-color: var(--theme-gold-border);
+    border-top: 1px solid var(--theme-gold-border);
+    border-top-color: var(--theme-gold-border);
+    border-right: 1px solid var(--theme-gold-border);
+    border-right-color: var(--theme-gold-border);
+    border-bottom: 1px solid var(--theme-gold-border);
+    border-bottom-color: var(--theme-gold-border);
+    border-left: 1px solid var(--theme-gold-border);
+    border-left-color: var(--theme-gold-border);
+    color: var(--theme-gold);
+}
+html[data-theme] .line-send-options-card {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .badge-success {
+    background-color: var(--theme-green-surface);
+    background: var(--theme-green-surface);
+    color: var(--theme-green);
+}
+html[data-theme] .badge-warning {
+    background-color: var(--theme-gold-surface);
+    background: var(--theme-gold-surface);
+    color: var(--theme-gold);
+}
+html[data-theme] .badge-danger {
+    background-color: var(--theme-card2);
+    background: var(--theme-card2);
+    color: var(--theme-red);
+}
+html[data-theme] .badge-info {
+    background-color: var(--theme-card2);
+    background: var(--theme-card2);
+    color: var(--theme-blue);
+}
+
+/* owner-responsive.css */
+html[data-theme] .workflow-dialog {
+    border: 1px solid var(--theme-border);
+    border-color: var(--theme-border);
+    border-top: 1px solid var(--theme-border);
+    border-top-color: var(--theme-border);
+    border-right: 1px solid var(--theme-border);
+    border-right-color: var(--theme-border);
+    border-bottom: 1px solid var(--theme-border);
+    border-bottom-color: var(--theme-border);
+    border-left: 1px solid var(--theme-border);
+    border-left-color: var(--theme-border);
+}
+html[data-theme] .appointment-calendar .has-appointment:after {
+    background-color: var(--theme-red);
+    background: var(--theme-red);
+}
+html[data-theme] .selected-meter {
+    background-color: var(--theme-card) !important;
+    background: var(--theme-card) !important;
+}
+html[data-theme] #meter-photo-context {
+    color: var(--theme-gold);
+}
+
+/* line-connection.css */
+html[data-theme] .line-setup-card {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+    border: 1px solid var(--theme-border);
+    border-color: var(--theme-border);
+    border-top: 1px solid var(--theme-border);
+    border-top-color: var(--theme-border);
+    border-right: 1px solid var(--theme-border);
+    border-right-color: var(--theme-border);
+    border-bottom: 1px solid var(--theme-border);
+    border-bottom-color: var(--theme-border);
+    border-left: 1px solid var(--theme-border);
+    border-left-color: var(--theme-border);
+}
+html[data-theme] .line-setup-dialog section {
+    border-bottom: 1px solid var(--theme-border);
+    border-bottom-color: var(--theme-border);
+}
+html[data-theme] .line-setup-dialog input[readonly] {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] #line-setup-status {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+
+/* refinements.css */
+html[data-theme] .message-dialog {
+    border: 1px solid var(--theme-border);
+    border-color: var(--theme-border);
+    border-top: 1px solid var(--theme-border);
+    border-top-color: var(--theme-border);
+    border-right: 1px solid var(--theme-border);
+    border-right-color: var(--theme-border);
+    border-bottom: 1px solid var(--theme-border);
+    border-bottom-color: var(--theme-border);
+    border-left: 1px solid var(--theme-border);
+    border-left-color: var(--theme-border);
+}
+html[data-theme] .split-clock span:not(.clock-colon) {
+    color: var(--theme-muted);
+}
+html[data-theme] .account-menu {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+    border: 1px solid var(--theme-border);
+    border-color: var(--theme-border);
+    border-top: 1px solid var(--theme-border);
+    border-top-color: var(--theme-border);
+    border-right: 1px solid var(--theme-border);
+    border-right-color: var(--theme-border);
+    border-bottom: 1px solid var(--theme-border);
+    border-bottom-color: var(--theme-border);
+    border-left: 1px solid var(--theme-border);
+    border-left-color: var(--theme-border);
+}
+html[data-theme] .tenant-cycle {
+    color: var(--theme-gold);
+}
+html[data-theme] .tenant-cycle input {
+    border: 1px solid var(--theme-gold-border);
+    border-color: var(--theme-gold-border);
+    border-top: 1px solid var(--theme-gold-border);
+    border-top-color: var(--theme-gold-border);
+    border-right: 1px solid var(--theme-gold-border);
+    border-right-color: var(--theme-gold-border);
+    border-bottom: 1px solid var(--theme-gold-border);
+    border-bottom-color: var(--theme-gold-border);
+    border-left: 1px solid var(--theme-gold-border);
+    border-left-color: var(--theme-gold-border);
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .price-announcement {
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+    border-color: var(--theme-border) var(--theme-border) var(--theme-border) var(--theme-border);
+    border-top: 1px solid var(--theme-border);
+    border-top-color: var(--theme-border);
+    border-right: 1px solid var(--theme-border);
+    border-right-color: var(--theme-border);
+    border-bottom: 1px solid var(--theme-border);
+    border-bottom-color: var(--theme-border);
+    border-left: 5px solid var(--theme-border);
+    border-left-color: var(--theme-border);
+    color: var(--theme-red);
+}
+html[data-theme] #meter-submission-state {
+    background-color: var(--theme-card2);
+    background: var(--theme-card2);
+    border: 1px solid var(--theme-gold-border);
+    border-color: var(--theme-gold-border);
+    border-top: 1px solid var(--theme-gold-border);
+    border-top-color: var(--theme-gold-border);
+    border-right: 1px solid var(--theme-gold-border);
+    border-right-color: var(--theme-gold-border);
+    border-bottom: 1px solid var(--theme-gold-border);
+    border-bottom-color: var(--theme-gold-border);
+    border-left: 1px solid var(--theme-gold-border);
+    border-left-color: var(--theme-gold-border);
+}
+html[data-theme] .guide-progress button {
+    border: 1px solid var(--theme-border);
+    border-color: var(--theme-border);
+    border-top: 1px solid var(--theme-border);
+    border-top-color: var(--theme-border);
+    border-right: 1px solid var(--theme-border);
+    border-right-color: var(--theme-border);
+    border-bottom: 1px solid var(--theme-border);
+    border-bottom-color: var(--theme-border);
+    border-left: 1px solid var(--theme-border);
+    border-left-color: var(--theme-border);
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+    color: var(--theme-text);
+}
+html[data-theme] .guide-progress button[aria-current='step'] {
+    background-color: var(--theme-gold);
+    background: var(--theme-gold);
+    color: var(--theme-text);
+}
+html[data-theme] .guide-navigation {
+    border-top: 1px solid var(--theme-border);
+    border-top-color: var(--theme-border);
+    background-color: var(--theme-card);
+    background: var(--theme-card);
+}
+html[data-theme] .guide-count {
+    color: var(--theme-gold);
+}
+html[data-theme] .time-wheel select:focus {
+    outline: 2px solid var(--theme-gold-border);
+}
+
+html[data-theme] {
+    --bg-main: var(--theme-bg);
+    --sidebar-bg: var(--theme-header);
+    --card-bg: var(--theme-card);
+    --primary: var(--theme-gold);
+    --primary-light: var(--theme-gold-surface);
+    --primary-hover: var(--theme-gold-hover);
+    --text-main: var(--theme-text);
+    --text-muted: var(--theme-muted);
+    --border-color: var(--theme-border);
+    --success: var(--theme-green);
+    --success-light: var(--theme-green-surface);
+    --warning: var(--theme-gold);
+    --warning-light: var(--theme-gold-surface);
+    --danger: var(--theme-red);
+    --danger-light: var(--theme-red-surface);
+    --info: var(--theme-blue);
+    --info-light: var(--theme-blue-surface);
+    --shadow-soft: 0 4px 20px #00000012;
+    --shadow-card: 0 10px 30px #00000018;
+}
+html[data-theme] .btn-primary,
+html[data-theme] .nav-item.active,
+html[data-theme] .nav-item.active .material-symbols-outlined,
+html[data-theme] .user-avatar,
+html[data-theme] .brand-icon {
+    color: var(--theme-card);
+    background: var(--theme-gold);
+    box-shadow: none;
+}
+html[data-theme] .btn-primary:hover {
+    background: var(--theme-gold-hover);
+}
+html[data-theme] .btn-outline {
+    background: transparent;
+    color: var(--theme-text);
+    border-color: var(--theme-gold-border);
+}
+html[data-theme] .btn-outline:hover {
+    background: var(--theme-gold-surface);
+}
+html[data-theme] input:not([type='checkbox']):not([type='radio']),
+html[data-theme] select,
+html[data-theme] textarea {
+    background: var(--theme-input);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+html[data-theme] input[type='checkbox'],
+html[data-theme] input[type='radio'] {
+    accent-color: var(--theme-gold);
+}
+html[data-theme] .workflow-dialog,
+html[data-theme] .message-dialog {
+    background: var(--theme-card);
+    color: var(--theme-text);
+}
+html[data-theme] .topbar {
+    background: var(--theme-header);
+    border-bottom: 1px solid var(--theme-border);
+}
+html[data-theme] .dorm-theme-switch {
+    bottom: 20px;
+    right: 20px;
+    z-index: 95;
+}
+body:has(#landing-page:not([style*='display: none'])) .dorm-theme-switch {
+    display: none;
+}
+html[data-theme] .main-content,
+html[data-theme] .content-area {
+    padding-bottom: 90px;
+}
+html[data-theme] .invoice-paper {
+    background: white;
+    color: black;
+    color-scheme: light;
+}
+html[data-theme] .invoice-paper th,
+html[data-theme] .invoice-paper td {
+    background: transparent;
+    color: black;
+}
+html[data-theme] :focus-visible {
+    outline: 2px solid var(--theme-gold);
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+html[data-theme] .metric-card.highlight,
+html[data-theme] .metric-card.highlight .metric-title,
+html[data-theme] .metric-card.highlight .metric-sub,
+html[data-theme] .metric-card.highlight .metric-value,
+html[data-theme] .metric-card.highlight .metric-icon-box {
+    color: var(--theme-card);
+}
+
+html[data-theme] .metric-card.highlight,
+html[data-theme] .metric-card.highlight .metric-title,
+html[data-theme] .metric-card.highlight .metric-sub,
+html[data-theme] .metric-card.highlight .metric-value,
+html[data-theme] .metric-card.highlight .metric-icon-box {
+    color: var(--theme-card);
+}
+
+.equipment-editor {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+}
+.equipment-editor label {
+    display: block;
+}
+.equipment-rows {
+    width: 100%;
+}

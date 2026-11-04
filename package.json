@@ -1,0 +1,53 @@
+{
+    "name": "dormitory-management-system",
+    "version": "3.0.0",
+    "description": "ระบบบริหารจัดการหอพักแบบ Standalone รองรับหลายหอพัก เชื่อมต่อ LINE OA & LIFF",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "nodemon server.js",
+        "db:init": "node db-init.js",
+        "test": "node tests/architecture.cjs && node tests/meter-save.cjs && node tests/bugfix-ui.cjs && node tests/line-connection-ui.cjs && node tests/invoice-jpeg.cjs && node tests/schema-update.cjs && node tests/integration.cjs",
+        "test:architecture": "node tests/architecture.cjs",
+        "test:meters": "node tests/meter-save.cjs",
+        "format": "prettier --write src server.js db-init.js scripts tests",
+        "format:check": "prettier --check src server.js db-init.js scripts tests",
+        "test:ui": "node tests/bugfix-ui.cjs",
+        "test:line-ui": "node tests/line-connection-ui.cjs",
+        "test:invoice-jpeg": "node tests/invoice-jpeg.cjs",
+        "db:migrate:check": "node scripts/migrate-v2.js",
+        "db:migrate": "node scripts/migrate-v2.js --apply",
+        "test:schema": "node tests/schema-update.cjs"
+    },
+    "keywords": [
+        "dormitory",
+        "management",
+        "standalone",
+        "multi-dorm",
+        "line-oa",
+        "liff",
+        "promptpay-qr",
+        "invoice"
+    ],
+    "author": "Dormitory System Developer",
+    "license": "ISC",
+    "dependencies": {
+        "@napi-rs/canvas": "1.0.13",
+        "axios": "^1.6.8",
+        "bcryptjs": "^2.4.3",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.5",
+        "express": "^4.19.2",
+        "jsonwebtoken": "^9.0.2",
+        "node-cron": "^3.0.3",
+        "pg": "^8.11.5",
+        "qrcode": "1.5.4"
+    },
+    "devDependencies": {
+        "@electric-sql/pglite": "^0.5.10",
+        "jsdom": "^29.1.1",
+        "jsqr": "1.4.0",
+        "nodemon": "^3.1.0",
+        "prettier": "^3.9.10"
+    }
+}

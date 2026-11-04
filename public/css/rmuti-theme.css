@@ -1,0 +1,188 @@
+/* DormRMUTI shared theme */
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --theme-bg: #101010;
+  --theme-header: #151515;
+  --theme-card: #1b1b1b;
+  --theme-card2: #242424;
+  --theme-input: #121212;
+
+  --theme-text: #f5f2ec;
+  --theme-subtext: #ddd;
+  --theme-muted: #aaa;
+
+  --theme-border: #343434;
+  --theme-border-strong: #555;
+
+  --theme-gold: #e9bd75;
+  --theme-gold-hover: #f4cf92;
+  --theme-dark-ink: #171717;
+
+  --theme-gold-surface: #30291d;
+  --theme-banner-start: #2c2418;
+  --theme-gold-border: #705735;
+
+  --theme-red: #ed9292;
+  --theme-green: #79c7a0;
+  --theme-blue: #91b7e8;
+
+  --theme-red-surface: #392020;
+  --theme-red-border: #744040;
+  --theme-green-surface: #1d3b2d;
+  --theme-blue-surface: #23364a;
+
+  --theme-chart-grid: rgba(255, 255, 255, 0.12);
+}
+
+/* LIGHT MODE */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --theme-bg: #f6f7fa;
+  --theme-header: #fff;
+  --theme-card: #fff;
+  --theme-card2: #f0f2f6;
+  --theme-input: #fff;
+
+  --theme-text: #202733;
+  --theme-subtext: #434d5b;
+  --theme-muted: #626e7d;
+
+  --theme-border: #dbe1e8;
+  --theme-border-strong: #aab5c2;
+
+  --theme-gold: #93621e;
+  --theme-gold-hover: #ab762d;
+  --theme-dark-ink: #171717;
+
+  --theme-gold-surface: #fff0d9;
+  --theme-banner-start: #fff0d9;
+  --theme-gold-border: #d8b77e;
+
+  --theme-red: #ae3e4b;
+  --theme-green: #19744b;
+  --theme-blue: #2b619d;
+
+  --theme-red-surface: #ffebee;
+  --theme-red-border: #df9da5;
+  --theme-green-surface: #e4f6eb;
+  --theme-blue-surface: #e6f0fb;
+
+  --theme-chart-grid: rgba(20, 40, 60, 0.13);
+}
+
+/* VARIABLES USED BY EXISTING PAGES */
+html[data-theme] {
+  --bg: var(--theme-bg);
+  --header: var(--theme-header);
+  --card: var(--theme-card);
+  --card2: var(--theme-card2);
+  --card-hover: var(--theme-card2);
+  --panel: var(--theme-card);
+  --input: var(--theme-input);
+
+  --gold: var(--theme-gold);
+  --gold-hover: var(--theme-gold-hover);
+
+  --white: var(--theme-text);
+  --text: var(--theme-text);
+  --muted: var(--theme-muted);
+
+  --border: var(--theme-border);
+  --line: var(--theme-border);
+  --border-gold: var(--theme-gold-border);
+
+  --green: var(--theme-green);
+  --red: var(--theme-red);
+  --blue: var(--theme-blue);
+  --danger: var(--theme-red);
+}
+
+html[data-theme] body {
+  background: var(--theme-bg);
+  color: var(--theme-text);
+}
+
+html[data-theme] input,
+html[data-theme] select,
+html[data-theme] textarea {
+  color-scheme: inherit;
+}
+
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+  color: #75808e;
+}
+
+/* THEME SWITCH */
+.dorm-theme-switch {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10000;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  min-height: 44px;
+  padding: 11px 16px;
+
+  border: 1px solid var(--theme-gold-border);
+  border-radius: 30px;
+
+  background: var(--theme-card);
+  color: var(--theme-text);
+
+  font:
+    500 13px "Prompt",
+    sans-serif;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+
+.dorm-theme-switch:hover {
+  transform: translateY(-2px);
+  border-color: var(--theme-gold);
+}
+
+.dorm-theme-switch svg {
+  width: 19px;
+  height: 19px;
+
+  stroke: var(--theme-gold);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dorm-theme-switch:focus-visible {
+  outline: 3px solid var(--theme-gold);
+  outline-offset: 3px;
+}
+
+html[data-theme="light"] .dorm-theme-switch {
+  box-shadow: 0 6px 24px rgba(25, 40, 60, 0.13);
+}
+
+@media (max-width: 600px) {
+  .dorm-theme-switch {
+    right: 12px;
+    bottom: 12px;
+    padding: 12px;
+  }
+
+  .dorm-theme-switch span {
+    display: none;
+  }
+}

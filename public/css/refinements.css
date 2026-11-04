@@ -1,0 +1,329 @@
+/* Shared centered dialogs, split clock inputs and compact tenant/owner chrome. */
+dialog[open] {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    height: fit-content;
+    max-height: calc(100dvh - 32px);
+    max-width: calc(100vw - 24px);
+}
+.modal-overlay.active {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px;
+}
+.modal-overlay.active > .modal-content {
+    margin: 0 !important;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+}
+.message-dialog {
+    padding: 24px;
+    border: 1px solid #ddd;
+    border-radius: 16px;
+    width: min(440px, 90vw);
+}
+.message-dialog::backdrop {
+    background: #17203380;
+}
+.message-dialog p {
+    margin-bottom: 20px;
+    white-space: pre-wrap;
+}
+.message-dialog .btn {
+    margin: 12px 8px 0 0;
+}
+.split-clock {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    max-width: 235px;
+}
+.split-clock > div {
+    flex: 1;
+    min-width: 0;
+}
+.split-clock span:not(.clock-colon) {
+    font-size: 11px;
+    color: #777;
+}
+.split-clock input,
+.split-clock select {
+    text-align: center;
+    font-size: 16px;
+    min-width: 0;
+    width: 100%;
+}
+.clock-colon {
+    font-size: 24px;
+    padding-bottom: 6px;
+}
+.split-date-time {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.split-date-time > input {
+    max-width: 200px;
+}
+.account-control {
+    position: relative;
+}
+.account-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+}
+.account-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 12px);
+    z-index: 200;
+    width: min(310px, 85vw);
+    background: white;
+    padding: 20px;
+    border: 1px solid #e0e5ec;
+    border-radius: 14px;
+    box-shadow: 0 14px 40px #18203026;
+}
+.account-menu strong,
+.account-menu label {
+    display: block;
+    margin-bottom: 14px;
+}
+.account-menu .btn {
+    width: 100%;
+    margin-top: 8px;
+}
+.sidebar {
+    overflow-y: auto;
+}
+.sidebar .menu-section {
+    flex-shrink: 0;
+}
+.sidebar .brand {
+    flex-shrink: 0;
+}
+.sidebar .nav-item {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.tenant-cycle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 580px;
+    margin: 12px auto 0;
+    padding: 0 18px;
+    font-size: 12px;
+    color: #77684a;
+}
+.tenant-cycle input {
+    max-width: 180px;
+    border: 1px solid #ded4bc;
+    border-radius: 9px;
+    background: #fff;
+    padding: 8px;
+    font: inherit;
+    font-size: 14px;
+}
+#price-announcements {
+    max-width: 580px;
+    margin: 12px auto;
+    padding: 0 14px;
+}
+.price-announcement {
+    padding: 14px 16px;
+    background: #fff0f1;
+    border: 1px solid #f0b8be;
+    border-left: 5px solid #d63244;
+    border-radius: 12px;
+    color: #8e2431;
+    margin-bottom: 10px;
+}
+.price-announcement p {
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 6px 0;
+}
+.price-announcement small {
+    font-size: 11px;
+}
+#meter-submission-state {
+    padding: 18px;
+    background: #f7f0df;
+    border: 1px solid #e4d5b5;
+    border-radius: 12px;
+    margin-top: 12px;
+}
+#meter-submission-state p {
+    font-size: 13px;
+    margin-top: 8px;
+}
+.camera-video {
+    width: min(100%, 60dvh);
+    aspect-ratio: 1;
+    object-fit: cover;
+    margin: 0 auto;
+    max-height: none;
+}
+#water-preview-img {
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+.registered-banner {
+    display: none !important;
+}
+.guide-progress {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+.guide-progress button {
+    flex: 0 0 36px;
+    padding: 8px 0 !important;
+    border-radius: 50%;
+    border: 1px solid #d5dce7;
+    background: #fff;
+    color: #566070;
+}
+.guide-progress button[aria-current='step'] {
+    background: #345dce;
+    color: white;
+}
+.guide-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid #ddd;
+    position: sticky;
+    bottom: -18px;
+    background: white;
+    margin-top: 18px;
+}
+.guide-step ol {
+    padding-left: 24px;
+    line-height: 1.9;
+}
+.guide-step h4 {
+    font-size: 19px;
+}
+.guide-step a {
+    display: inline-block;
+    margin: 8px 0;
+}
+.line-setup-dialog .guide-step {
+    border: 0;
+    padding-top: 4px;
+}
+.guide-count {
+    color: #59667a;
+    font-size: 13px;
+    margin-top: 12px;
+}
+@media (max-width: 800px) {
+    .sidebar .brand {
+        padding: 12px;
+    }
+    .sidebar .menu-label {
+        font-size: 11px;
+    }
+    .account-toggle .user-info {
+        max-width: 150px;
+        overflow: hidden;
+    }
+    .invoice-schedule > label {
+        width: 100%;
+    }
+    .account-menu {
+        position: fixed;
+        top: 80px;
+        right: 12px;
+    }
+    .camera-video {
+        width: min(100%, 58dvh);
+    }
+}
+
+input[type='hidden'] {
+    display: none !important;
+}
+.main-wrapper {
+    min-width: 0;
+    width: calc(100% - 270px);
+}
+.topbar {
+    min-height: 80px;
+    height: auto;
+    gap: 16px;
+}
+.topbar-left {
+    min-width: 0;
+    flex: 1;
+}
+.topbar-left > div {
+    min-width: 0;
+}
+.topbar-dorm-info {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.account-toggle .user-chip {
+    min-width: 0;
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+    .topbar {
+        padding: 14px 20px;
+    }
+    .topbar .page-title {
+        font-size: 19px;
+    }
+    .account-toggle .user-chip > div:not(.user-avatar) {
+        max-width: 100px;
+        overflow: hidden;
+    }
+    .account-toggle .user-chip {
+        gap: 6px;
+    }
+    .account-toggle #user-display-email {
+        display: none;
+    }
+}
+
+.time-wheel {
+    align-items: center;
+}
+.time-wheel select {
+    height: 126px;
+    padding: 0;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    border-radius: 10px;
+    font-variant-numeric: tabular-nums;
+}
+.time-wheel option {
+    text-align: center;
+    padding: 9px 18px;
+    min-height: 40px;
+    font-size: 18px;
+}
+.time-wheel .clock-colon {
+    align-self: center;
+    padding-top: 20px;
+    padding-bottom: 0;
+}
+.time-wheel select:focus {
+    outline: 2px solid #5264e8;
+    outline-offset: 2px;
+}
