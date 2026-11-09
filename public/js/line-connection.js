@@ -414,19 +414,29 @@
         );
         const stateBox = node('p', undefined, dialog);
         stateBox.id = 'line-setup-status';
+        stateBox.setAttribute('role', 'status');
         async function refresh() {
             const state = await App.lineRequest(dorm);
             dialog.lineConnectionState = state;
-            stateBox.textContent =
-                (state.configured ? '✓ บันทึก OA แล้ว' : '○ ยังไม่บันทึก OA') +
-                ' · ' +
-                (state.webhook_status?.active && state.webhook_status?.success
-                    ? '✓ Webhook พร้อม'
-                    : '○ ตรวจ Webhook / เปิด Use webhook') +
-                ' · ' +
-                (state.paired ? '✓ บัญชี LIFF ตรงกับ OA' : '○ รอทดสอบบัญชีบนมือถือ') +
-                (state.ready ? ' · พร้อมใช้งานแล้ว' : '');
-            if (state.ready) await App.loadLineConnectionStatus();
+            const checks = [
+                [state.configured, 'บันทึก OA แล้ว', 'ยังไม่บันทึก OA'],
+                [state.webhook_status?.active && state.webhook_status?.success, 'Webhook พร้อม', 'ตรวจ Webhook / เปิด Use webhook'],
+                [state.paired, 'บัญชี LIFF ตรงกับ OA', 'รอทดสอบบัญชีบนมือถือ'],
+            ];
+            stateBox.replaceChildren();
+            for (const [passed, done, pending] of checks) {
+                const item = node('span', undefined, stateBox);
+                item.className = 'line-check';
+                const icon = node('span', passed ? '✓' : '', item);
+                icon.className = passed ? 'line-check-icon is-passed' : 'line-check-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                node('span', passed ? done : pending, item);
+            }
+            if (state.ready) {
+                const ready = node('strong', 'พร้อมใช้งานแล้ว', stateBox);
+                ready.className = 'line-check-ready';
+                await App.loadLineConnectionStatus();
+            }
         }
         const resultButton = button('ตรวจสอบผลการเชื่อมต่อ', refresh, step4);
         await refresh();

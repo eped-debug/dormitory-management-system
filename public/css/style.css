@@ -1738,6 +1738,20 @@ body {
     gap: 24px;
 }
 
+.document-requirement-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--theme-card2, var(--card-bg));
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+
 .info-callout {
     background: #eff6ff;
     border: 1px solid #bfdbfe;

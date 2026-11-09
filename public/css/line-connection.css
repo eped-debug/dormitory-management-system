@@ -36,6 +36,34 @@
     background: #f4f6f9;
     line-height: 1.9;
 }
+#line-setup-status:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+.line-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.line-check-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: var(--text-muted);
+    font: bold 13px/1 system-ui, sans-serif;
+}
+.line-check-icon.is-passed {
+    color: var(--theme-green, #19744b);
+    background-color: var(--theme-green-surface, #e4f6eb);
+}
+.line-check-ready {
+    color: var(--theme-green, #19744b);
+}
 #line-setup-dialog a {
     overflow-wrap: anywhere;
 }

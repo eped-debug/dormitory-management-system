@@ -2148,7 +2148,7 @@ const App = {
         let html = '';
         list.forEach((doc) => {
             html += `
-                <div style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 6px;">
+                <div class="document-requirement-row">
                     <span style="font-weight: 600; font-size: 13px;">📄 ${doc.document_name}</span>
                     <button class="btn btn-sm btn-outline" style="color: var(--danger); padding: 2px 6px;" onclick="App.deleteDocRequirement(${doc.requirement_id})">
                         <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
