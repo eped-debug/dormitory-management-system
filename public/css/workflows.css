@@ -178,6 +178,13 @@ iframe.document-preview {
     padding: 24px;
     margin: 16px 0;
 }
+.line-account-link-steps {
+    padding-left: 24px;
+    margin: 16px 0;
+}
+.line-account-link-steps li {
+    margin-bottom: 10px;
+}
 @media (max-width: 900px) {
     #app-layout {
         --owner-sidebar-width: 260px;

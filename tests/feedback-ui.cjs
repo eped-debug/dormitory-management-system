@@ -165,6 +165,27 @@ async function main() {
     app.visibleRegistrations();
     d.getElementById('registration-floor').value = '2';
     ok(app.visibleRegistrations().length === 1, 'registration filtering is independent');
+    const previousLinkAPI = app.api;
+    app.api = async (url) => {
+        ok(url === '/api/dormitories/7/line-menu-link', 'self-link starts from the selected dorm');
+        return {
+            url: 'https://liff.line.me/test?dorm_id=7&menu_link=sample',
+            role: 'staff',
+            menu_labels: ['บันทึกมิเตอร์'],
+            expires_in: 600,
+        };
+    };
+    d.querySelector('.sidebar [aria-label="ผูกเมนู LINE ของฉัน"]').click();
+    await flush();
+    const linkDialog = d.querySelector('dialog[open]');
+    ok(
+        linkDialog.querySelectorAll('.line-account-link-steps li').length === 3 &&
+            linkDialog.textContent.includes('เจ้าหน้าที่') &&
+            linkDialog.textContent.includes('บันทึกมิเตอร์'),
+        'staff linking dialog explains the steps and current menu permissions',
+    );
+    linkDialog.close();
+    app.api = previousLinkAPI;
     const links = d.createElement('div');
     links.innerHTML = app.documentLink({ storage_key: '/uploads/documents/sample.pdf', name: 'เอกสารทดสอบ' });
     d.body.append(links);

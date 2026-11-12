@@ -1724,19 +1724,72 @@ async function main() {
     );
     ok(r.status === 404, 'repair completion remains tenant scoped');
 
-    // Role-specific LINE menus are created only by explicit installation.
+    // Staff self-linking must work before an owner installs any default menu.
+    const member = (await db.query('SELECT * FROM dorm_memberships WHERE dorm_id=1 LIMIT 1')).rows[0];
+    await db.query('UPDATE admins SET is_active=true WHERE admin_id=$1', [member.admin_id]);
+    await db.query('UPDATE dorm_memberships SET is_active=true WHERE membership_id=$1', [
+        member.membership_id,
+    ]);
+    await require('../src/models/permission-rows').setPermissions(
+        new Pool(),
+        'dorm_membership_permissions',
+        'membership_id',
+        member.membership_id,
+        { can_record_water: true },
+    );
+    const menuStaffToken = require('jsonwebtoken').sign(
+        { admin_id: member.admin_id },
+        process.env.JWT_SECRET,
+    );
+    r = await request('/api/dormitories/1/rich-menu', {}, 'POST', menuStaffToken);
+    ok(r.status === 403, 'staff cannot replace OA default menu');
+
+    ok(
+        !(await db.query("SELECT 1 FROM audit_logs WHERE action='line.menu.enabled' AND dorm_id=1")).rows
+            .length,
+        'fresh staff linking starts without a default-menu installation',
+    );
+    const callsBeforeUnlinked = menuCalls.length;
+    await app.locals.services.lineMenus.syncUser(1, 'U' + '0'.repeat(32));
+    ok(menuCalls.length === callsBeforeUnlinked, 'unlinked user does not trigger menu provisioning');
+    r = await request('/api/dormitories/1/line-menu-link', {}, 'POST', menuStaffToken);
+    ok(
+        !r.error && r.role === 'staff' && r.menu_labels.length === 1 && r.menu_labels[0] === 'บันทึกมิเตอร์',
+        'staff receives own linking link and current permission summary without owner installation',
+    );
+    const firstStaffProof = new URL(r.url).searchParams.get('menu_link');
+    r = await request('/api/liff/menu-link', { proof: firstStaffProof }, 'POST', 'liff-stranger');
+    ok(
+        !r.error && menuDefinitions.some((definition) => definition.name === 'DormDesk staff'),
+        'staff confirmation provisions personal menu before any default menu exists',
+    );
+    ok(
+        menuCalls.every((call) => !call.url.includes('/user/all/richmenu/')),
+        'staff self-linking does not change the OA default menu',
+    );
+    const personalCalls = menuCalls.length;
+    await app.locals.services.lineMenus.syncUser(1, 'U' + 'f'.repeat(32));
+    ok(menuCalls.length === personalCalls + 1, 'personal menu resynchronizes without owner installation');
+    const menusBeforeDefault = menuDefinitions.length;
+
+    // The owner can independently set a default tenant menu.
     failMenuBind = true;
     r = await request('/api/dormitories/1/rich-menu', {});
     ok(r.status === 500, 'menu binding failure is reported');
-    ok(menuDefinitions.length === 1, 'created menu is retained for retry');
+    ok(menuDefinitions.length === menusBeforeDefault + 1, 'created menu is retained for retry');
     r = await request('/api/dormitories/1/rich-menu', {});
-    ok(menuDefinitions.length === 1, 'retry reuses created menu rather than duplicating it');
-    ok(!r.error, 'owner explicitly installs tenant default menu');
     ok(
-        menuDefinitions[0].areas.length === 6 && menuDefinitions[0].areas.at(-1).action.type === 'message',
+        menuDefinitions.length === menusBeforeDefault + 1,
+        'retry reuses created menu rather than duplicating it',
+    );
+    ok(!r.error, 'owner explicitly installs tenant default menu');
+    const tenantMenu = menuDefinitions.find((menu) => menu.name === 'DormDesk tenant');
+    const tenantMenuId = 'richmenu-' + (menuDefinitions.indexOf(tenantMenu) + 1);
+    ok(
+        tenantMenu.areas.length === 6 && tenantMenu.areas.at(-1).action.type === 'message',
         'tenant menu has six areas and direct contact message',
     );
-    ok(menuDefinitions[0].areas[1].action.uri.includes('tab=payment'), 'tenant menu deep-links payment tab');
+    ok(tenantMenu.areas[1].action.uri.includes('tab=payment'), 'tenant menu deep-links payment tab');
     const image = menuCalls.find((call) => call.url.endsWith('/content')).body;
     const dimensions = require('@napi-rs/canvas').Image;
     const menuImage = new dimensions();
@@ -1762,24 +1815,6 @@ async function main() {
     );
     r = await request('/api/liff/menu-link', { proof: expired }, 'POST', 'liff-token');
     ok(r.status === 400, 'expired menu link rejected');
-    const member = (await db.query('SELECT * FROM dorm_memberships WHERE dorm_id=1 LIMIT 1')).rows[0];
-    await db.query('UPDATE admins SET is_active=true WHERE admin_id=$1', [member.admin_id]);
-    await db.query('UPDATE dorm_memberships SET is_active=true WHERE membership_id=$1', [
-        member.membership_id,
-    ]);
-    await require('../src/models/permission-rows').setPermissions(
-        new Pool(),
-        'dorm_membership_permissions',
-        'membership_id',
-        member.membership_id,
-        { can_record_water: true },
-    );
-    const menuStaffToken = require('jsonwebtoken').sign(
-        { admin_id: member.admin_id },
-        process.env.JWT_SECRET,
-    );
-    r = await request('/api/dormitories/1/rich-menu', {}, 'POST', menuStaffToken);
-    ok(r.status === 403, 'staff cannot replace OA default menu');
     r = await request('/api/dormitories/1/line-menu-link', {}, 'POST', menuStaffToken);
     const staffProof = new URL(r.url).searchParams.get('menu_link');
     r = await request('/api/liff/menu-link', { proof: staffProof }, 'POST', 'liff-stranger');
@@ -1794,7 +1829,7 @@ async function main() {
     ]);
     await app.locals.services.lineMenus.syncUser(1, 'U' + 'f'.repeat(32));
     ok(
-        menuCalls.at(-1).url.endsWith('/richmenu/richmenu-1'),
+        menuCalls.at(-1).url.endsWith('/richmenu/' + tenantMenuId),
         'disabled staff returns to tenant default menu',
     );
     ok(

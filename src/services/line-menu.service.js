@@ -81,8 +81,8 @@ module.exports = ({ pool }) => {
     async function createLink(context) {
         const config = await lineConfig(context.dormId, pool);
         if (!config.ready) throw fail('เชื่อมต่อ OA และ LIFF ให้ครบก่อน');
-        if (!(await model.latest(pool, context.dormId, 'line.menu.enabled')).rowCount)
-            throw fail('ให้เจ้าของติดตั้ง Rich menu ก่อน');
+        const actor = await model.actor(pool, context.dormId, context.actor.admin_id);
+        if (!actor) throw fail('บัญชีไม่มีสิทธิ์ในหอพักนี้แล้ว', 403);
         const proof = jwt.sign(
             {
                 purpose: 'line-menu-link',
@@ -96,11 +96,27 @@ module.exports = ({ pool }) => {
         const url = new URL('https://liff.line.me/' + config.liff_id);
         url.searchParams.set('dorm_id', context.dormId);
         url.searchParams.set('menu_link', proof);
-        return reply({ url: url.href, expires_in: 600 }, 200);
+        const definition = menuDefinition(
+            context.dormId,
+            config.liff_id,
+            publicUrl(),
+            actor.role,
+            actor.permissions,
+        );
+        return reply(
+            {
+                url: url.href,
+                expires_in: 600,
+                role: actor.role,
+                menu_labels: definition.areas.map((area) => area.action.label),
+            },
+            200,
+        );
     }
 
     async function syncUser(dormId, userId) {
-        if (!(await model.latest(pool, dormId, 'line.menu.enabled')).rowCount) return;
+        const linked = await model.latest(pool, dormId, 'line.menu.account_linked', 'line_user_id', userId);
+        if (!linked.rowCount) return;
         const menu = await tx(pool, async (db) => {
             await connection.lock(db, dormId);
             const association = (
