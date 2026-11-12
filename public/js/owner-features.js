@@ -342,13 +342,13 @@
     const enabled = node('input', undefined, enabledLabel);
     enabled.type = 'checkbox';
     enabledLabel.append(document.createTextNode(' เปิดส่งตามกำหนด'));
-    const dayLabel = node('label', 'วันที่ของเดือน (1–28)', schedule);
+    const dayLabel = node('label', 'ส่งบิลทุกวันที่', schedule);
     const day = node('input', undefined, dayLabel);
     day.type = 'number';
     day.min = 1;
     day.max = 28;
     day.className = 'form-control';
-    const timeLabel = node('label', 'เวลาไทย (24 ชั่วโมง)', schedule);
+    const timeLabel = node('label', 'เวลา', schedule);
     const time = node('input', undefined, timeLabel);
     time.type = 'text';
     time.placeholder = '14:30';

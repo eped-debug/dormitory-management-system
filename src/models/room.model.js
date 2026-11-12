@@ -7,6 +7,7 @@ async function findRoomsForListRooms(connection, params = []) {
                     (SELECT default_water_billing FROM dorm_settings WHERE dorm_id=r.dorm_id) AS water_billing_type, r.initial_water_value, r.initial_electric_value,
                     rt.type_name as room_type_name, rt.room_type_id,
                     COALESCE(rtp.price, 0) as room_rate,
+                    (SELECT price FROM room_type_prices WHERE room_type_id=r.room_type_id AND effective_from<=sty.started_at ORDER BY effective_from DESC LIMIT 1) AS tenant_rent_amount,
                     t.tenant_id, t.full_name as tenant_name, t.phone as tenant_phone,
                     sty.tenancy_id, sty.started_at,
                     COALESCE(eq.equipment_list, '[]'::json) as equipment

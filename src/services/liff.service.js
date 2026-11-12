@@ -322,7 +322,7 @@ module.exports = function createLiffService(ctx) {
             if (!allowed?.tenant_can_record)
                 throw fail('หอพักไม่อนุญาตให้ผู้เช่าบันทึกมิเตอร์ประเภทนี้', 403);
             if (type === 'water' && stay.water_billing_type === 'flat')
-                throw fail('ห้องนี้คิดค่าน้ำเหมาจ่าย');
+                throw fail('ห้องนี้คิดค่าน้ำประปาเหมาจ่าย');
             const previous = (await model.findMeterReadingsForSubmitMeter(db, [stay.room_id, type, month]))
                 .rows[0];
             const prev = Number(
@@ -466,6 +466,74 @@ module.exports = function createLiffService(ctx) {
         }
     }
 
+    async function disputeInvoice(context) {
+        const requests = require('../models/review-request.model');
+        const reason = typeof context.input.reason === 'string' ? context.input.reason.trim() : '';
+        if (!reason || reason.length > 2000)
+            throw fail('ระบุเหตุผลที่ใบแจ้งหนี้ไม่ถูกต้อง ไม่เกิน 2,000 ตัวอักษร');
+        await tx(pool, async (db) => {
+            const bill = (
+                await requests.lockTenantBill(db, context.params.id, context.lineUserId, context.lineDormId)
+            ).rows[0];
+            if (!bill || bill.document_status !== 'issued') throw fail('ไม่พบใบแจ้งหนี้ของท่าน', 404);
+            if (bill.payment_status === 'paid')
+                throw fail('ใบแจ้งหนี้นี้ชำระแล้ว กรุณาติดต่อเจ้าหน้าที่', 409);
+            const previous = (
+                await requests.latestRequest(
+                    db,
+                    context.lineDormId,
+                    'bills',
+                    bill.bill_id,
+                    'invoice.disputed',
+                )
+            ).rows[0];
+            if (previous?.reason === reason) return;
+            await audit(
+                db,
+                { ...context, auditTenantId: bill.tenant_id },
+                'invoice.disputed',
+                'bills',
+                bill.bill_id,
+                {},
+                reason,
+            );
+        });
+        return reply({ message: 'ส่งเหตุผลให้เจ้าหน้าที่ตรวจสอบใบแจ้งหนี้แล้ว' }, 200);
+    }
+
+    async function completeRepair(context) {
+        const requests = require('../models/review-request.model');
+        await tx(pool, async (db) => {
+            const issue = (
+                await requests.lockTenantIssue(db, context.params.id, context.lineUserId, context.lineDormId)
+            ).rows[0];
+            if (!issue) throw fail('ไม่พบงานซ่อมของท่าน', 404);
+            if (issue.status === 'done') return;
+            const request = (
+                await requests.latestRequest(db, context.lineDormId, 'issues', issue.issue_id, [
+                    'issue.completion_requested',
+                    'issue.update',
+                ])
+            ).rows[0];
+            if (issue.status !== 'in_progress' || request?.action !== 'issue.completion_requested')
+                throw fail('เจ้าหน้าที่ยังไม่ได้แจ้งว่าซ่อมเสร็จ', 409);
+            const photo = require('../utils/repair-photo').repairPhoto(
+                context.input.after_image_base64,
+                'repair_after',
+            );
+            await requests.completeIssue(db, issue.issue_id, photo);
+            await audit(
+                db,
+                { ...context, auditTenantId: issue.tenant_id },
+                'issue.completed_by_tenant',
+                'issues',
+                issue.issue_id,
+                { after_image_url: photo },
+            );
+        });
+        return reply({ message: 'บันทึกรูปหลังซ่อมและยืนยันซ่อมเสร็จแล้ว' }, 200);
+    }
+
     async function submitIssue(context) {
         const b = context.input;
         if (
@@ -506,6 +574,8 @@ module.exports = function createLiffService(ctx) {
         return reply({ message: 'ส่งคำขอแจ้งซ่อมอุปกรณ์แล้ว' }, 200);
     }
     return {
+        disputeInvoice,
+        completeRepair,
         getPublicDorm,
         getTenantPortal,
         registerTenant,

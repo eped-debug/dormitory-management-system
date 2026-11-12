@@ -96,9 +96,6 @@
         ['price_notice_days', 'แจ้งปรับราคาล่วงหน้า (วัน)'],
     ])
         panel.appendChild(field('policy-' + key, label, 'number'));
-    panel.appendChild(field('policy-invoice_auto_send', 'เปิดการส่งใบแจ้งหนี้อัตโนมัติ', 'checkbox'));
-    panel.appendChild(field('policy-invoice_send_day', 'ส่งทุกวันที่ของเดือน (1–28)', 'number'));
-    panel.appendChild(field('policy-invoice_send_time', 'เวลาส่ง (เวลาไทย)', 'time'));
     const button = (label, callback, parent = panel) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -123,10 +120,8 @@
     };
     button('บันทึกนโยบาย', async () => {
         const body = {};
-        for (const key of ['staff_invitation_valid_days', 'price_notice_days', 'invoice_send_day'])
+        for (const key of ['staff_invitation_valid_days', 'price_notice_days'])
             body[key] = Number(document.getElementById('policy-' + key).value);
-        body.invoice_auto_send = document.getElementById('policy-invoice_auto_send').checked;
-        body.invoice_send_time = document.getElementById('policy-invoice_send_time').value;
         const result = await App.api(base() + '/policies', { method: 'PUT', body: JSON.stringify(body) });
         App.showToast(result.message, 'success');
     });
@@ -248,13 +243,8 @@
     App.loadSettings = async function () {
         await oldSettings.call(this);
         const data = await this.api(base());
-        for (const key of ['staff_invitation_valid_days', 'price_notice_days', 'invoice_send_day'])
+        for (const key of ['staff_invitation_valid_days', 'price_notice_days'])
             document.getElementById('policy-' + key).value = data.dormitory.settings[key] ?? '';
-        document.getElementById('policy-invoice_send_time').value = String(
-            data.dormitory.settings.invoice_send_time,
-        ).slice(0, 5);
-        document.getElementById('policy-invoice_auto_send').checked =
-            !!data.dormitory.settings.invoice_auto_send;
         for (const key of ['province', 'district', 'subdistrict', 'postal_code'])
             document.getElementById('set-' + key).value = data.dormitory[key] || '';
 

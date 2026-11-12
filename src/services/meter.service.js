@@ -231,8 +231,8 @@ module.exports = function createMeterService(ctx) {
                     },
                     400,
                 );
-            {
-                const existing = (await model.findMeterReadingsForReviewMeter(pool, [readingId])).rows[0];
+            const response = await require('../models/transaction')(pool, async (db) => {
+                const existing = (await model.findMeterReadingsForReviewMeter(db, [readingId])).rows[0];
                 if (!existing)
                     return reply(
                         {
@@ -258,21 +258,22 @@ module.exports = function createMeterService(ctx) {
                         },
                         200,
                     );
-                if ((await model.findBillItemsForReviewMeter(pool, [readingId])).rowCount)
+                if ((await model.findBillItemsForReviewMeter(db, [readingId])).rowCount)
                     return reply(
                         {
                             error: 'มิเตอร์นี้ใช้ในใบแจ้งหนี้แล้ว ไม่สามารถแก้ไขได้',
                         },
                         409,
                     );
-                await model.updateMeterReadingsForReviewMeter(pool, [
+                await model.updateMeterReadingsForReviewMeter(db, [
                     current_value !== undefined ? parseFloat(current_value) : null,
                     status,
                     admin_id,
                     review_note || null,
                     readingId,
                 ]);
-            }
+            });
+            if (response) return response;
             return reply(
                 {
                     message: 'ตรวจสอบและยืนยันมิเตอร์สำเร็จ',

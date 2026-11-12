@@ -7,7 +7,7 @@
         "start": "node server.js",
         "dev": "nodemon server.js",
         "db:init": "node db-init.js",
-        "test": "node tests/architecture.cjs && node tests/meter-save.cjs && node tests/bugfix-ui.cjs && node tests/line-connection-ui.cjs && node tests/invoice-jpeg.cjs && node tests/schema-update.cjs && node tests/integration.cjs",
+        "test": "node tests/architecture.cjs && node tests/meter-save.cjs && node tests/bugfix-ui.cjs && node tests/feedback-ui.cjs && node tests/line-connection-ui.cjs && node tests/invoice-jpeg.cjs && node tests/schema-update.cjs && node tests/integration.cjs",
         "test:architecture": "node tests/architecture.cjs",
         "test:meters": "node tests/meter-save.cjs",
         "format": "prettier --write src server.js db-init.js scripts tests",

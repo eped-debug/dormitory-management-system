@@ -177,6 +177,7 @@ module.exports = function createStaffService(ctx) {
                     client.release();
                 }
             }
+            await ctx.lineMenus.refreshDorm(dormId);
             return reply(
                 {
                     message: 'เพิ่มเจ้าหน้าที่และกำหนดสิทธิ์เรียบร้อยแล้ว',
@@ -203,6 +204,7 @@ module.exports = function createStaffService(ctx) {
                     parseInt(context.params.dormId),
                 ]);
             }
+            await ctx.lineMenus.refreshDorm(Number(context.params.dormId));
             return reply(
                 {
                     message: 'ระงับการเข้าถึงของเจ้าหน้าที่เรียบร้อยแล้ว',

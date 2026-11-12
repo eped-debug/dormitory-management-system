@@ -3,6 +3,8 @@ const { Router } = require('express');
 
 module.exports = (controllers) => {
     const router = Router();
+    router.post('/api/liff/invoices/:id/dispute', controllers.disputeInvoice);
+    router.post('/api/liff/issues/:id/complete', controllers.completeRepair);
     router.get('/api/liff/dorm-info/:dormId', controllers.getPublicDorm);
     router.get('/api/liff/check-registered', controllers.getTenantPortal);
     router.post('/api/liff/register', controllers.registerTenant);

@@ -1,7 +1,7 @@
 'use strict';
 async function findIssuesForListIssues(connection, params = []) {
     return connection.query(
-        `SELECT i.*,r.room_number,r.floor,t.full_name AS tenant_name,t.phone AS tenant_phone,a.appointment_id,a.scheduled_at,a.status AS appointment_status,a.cancellation_reason AS appointment_note FROM issues i JOIN rooms r USING(room_id) JOIN tenants t USING(tenant_id) LEFT JOIN LATERAL(SELECT * FROM issue_appointments WHERE issue_id=i.issue_id ORDER BY created_at DESC,appointment_id DESC LIMIT 1) a ON true WHERE r.dorm_id=$1 ORDER BY i.reported_at DESC`,
+        `SELECT i.*,COALESCE((SELECT action='issue.completion_requested' FROM audit_logs WHERE target_table='issues' AND target_id=i.issue_id AND action IN('issue.completion_requested','issue.update') ORDER BY audit_log_id DESC LIMIT 1),false) AS completion_requested,r.room_number,r.floor,t.full_name AS tenant_name,t.phone AS tenant_phone,a.appointment_id,a.scheduled_at,a.status AS appointment_status,a.cancellation_reason AS appointment_note FROM issues i JOIN rooms r USING(room_id) JOIN tenants t USING(tenant_id) LEFT JOIN LATERAL(SELECT * FROM issue_appointments WHERE issue_id=i.issue_id ORDER BY created_at DESC,appointment_id DESC LIMIT 1) a ON true WHERE r.dorm_id=$1 ORDER BY i.reported_at DESC`,
         params,
     );
 }

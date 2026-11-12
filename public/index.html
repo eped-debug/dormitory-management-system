@@ -31,6 +31,7 @@
         <link rel="stylesheet" href="css/rmuti-theme.css?v=20261103" />
         <link rel="stylesheet" href="css/rmuti-adapter.css?v=20261103" />
         <link rel="stylesheet" href="css/rmuti-landing.css?v=20261103" />
+        <link rel="stylesheet" href="css/workflows.css?v=20261112" />
     </head>
     <body>
         <!-- ========================================================
@@ -482,7 +483,7 @@
                                     <span class="material-symbols-outlined">payments</span>
                                 </div>
                                 <div class="stat-info">
-                                    <div class="stat-label">รายได้รอบเดือนนี้</div>
+                                    <div class="stat-label" id="dash-revenue-label">รายได้ประจำเดือน</div>
                                     <div class="stat-value" id="dash-revenue">0 ฿</div>
                                     <div class="stat-sub">ยอดเงินที่ได้รับชำระแล้ว</div>
                                 </div>
@@ -700,26 +701,7 @@
                                 </div>
                             </div>
 
-                            <!-- Rooms Table -->
-                            <div class="table-responsive">
-                                <table class="custom-table" id="rooms-table">
-                                    <thead>
-                                        <tr>
-                                            <th>เลขห้อง</th>
-                                            <th>ชั้น</th>
-                                            <th>ประเภทห้อง</th>
-                                            <th>ค่าห้อง/เดือน</th>
-                                            <th>สิ่งอำนวยความสะดวก</th>
-                                            <th>สถานะ</th>
-                                            <th>ผู้เช่าปัจจุบัน</th>
-                                            <th style="text-align: right">จัดการ</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="rooms-tbody">
-                                        <!-- Dynamic Room Rows -->
-                                    </tbody>
-                                </table>
-                            </div>
+                            <div id="rooms-tbody" class="room-card-grid" aria-label="รายการห้องพัก"></div>
                             <nav
                                 id="room-pagination"
                                 aria-label="เปลี่ยนหน้ารายการห้องพัก"
@@ -1514,7 +1496,7 @@
                                     />
                                 </div>
                                 <div class="form-group flex-1">
-                                    <label class="form-label">คิดค่าน้ำแบบ:</label>
+                                    <label class="form-label">คิดค่าน้ำประปาแบบ:</label>
                                     <select id="wiz-water-type" class="form-control">
                                         <option value="metered">ตามหน่วยใช้งานจริง</option>
                                         <option value="flat">เหมาจ่ายรายเดือน</option>
@@ -2669,12 +2651,13 @@
         <!-- Scripts -->
         <script src="js/calendar.js?v=20261103-v2"></script>
         <script src="js/invoice.js?v=20261104-pages-invoice"></script>
-        <script src="js/app.js?v=20261109-status-theme"></script>
-        <script src="js/v32-ui.js?v=20261103-v2"></script>
-        <script src="js/owner-features.js?v=20261103-v2"></script>
+        <script src="js/app.js?v=20261112"></script>
+        <script src="js/v32-ui.js?v=20261112"></script>
+        <script src="js/owner-features.js?v=20261112"></script>
         <script src="js/line-connection.js?v=20261109-status-theme"></script>
         <script src="js/owner-refinements.js?v=20261103-v2"></script>
 
-        <script src="js/schema-v2-ui.js?v=20261103-v2"></script>
+        <script src="js/schema-v2-ui.js?v=20261112"></script>
+        <script src="js/owner-workflows.js?v=20261112"></script>
     </body>
 </html>

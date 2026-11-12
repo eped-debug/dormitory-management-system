@@ -1,11 +1,13 @@
 'use strict';
 module.exports = (pool) => {
     const ctx = { pool };
+    ctx.lineMenus = require('./line-menu.service')(ctx);
     ctx.invoiceImages = require('./invoice-image.service')();
     ctx.notifications = require('./notification.service')(ctx);
     ctx.lineConnection = require('./line-connection.service')(ctx);
     ctx.registrationNotifications = require('./registration-notification.service')(ctx);
     return {
+        lineMenus: ctx.lineMenus,
         registrationNotifications: ctx.registrationNotifications,
         notifications: ctx.notifications,
         lineConnection: ctx.lineConnection,

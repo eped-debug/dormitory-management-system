@@ -14,6 +14,8 @@ module.exports = function createRoomService(ctx) {
             return reply(
                 {
                     rooms: roomList,
+                    equipment_options: (await require('../models/room-equipment').listOptions(pool, dormId))
+                        .rows,
                 },
                 200,
             );

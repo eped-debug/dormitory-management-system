@@ -46,12 +46,15 @@ async function insertMeterPhotoBatchesForSaveMeterBatch(connection, params = [])
 }
 
 async function findRoomsForSaveMeterBatch(connection, params = []) {
-    return connection.query('SELECT 1 FROM rooms WHERE room_id=$1 AND dorm_id=$2 AND floor=$3', params);
+    return connection.query(
+        'SELECT 1 FROM rooms WHERE room_id=$1 AND dorm_id=$2 AND floor=$3 FOR UPDATE',
+        params,
+    );
 }
 
 async function findBillItemsForSaveMeterBatch(connection, params = []) {
     return connection.query(
-        'SELECT 1 FROM bill_items i JOIN meter_readings m USING(reading_id) WHERE m.room_id=$1 AND m.utility_type=$2 AND m.billing_month=$3',
+        "SELECT 1 FROM bill_items i JOIN bills b USING(bill_id) JOIN meter_readings m USING(reading_id) WHERE m.room_id=$1 AND m.utility_type=$2 AND m.billing_month=$3 AND b.document_status<>'cancelled'",
         params,
     );
 }
@@ -82,11 +85,17 @@ async function rollbackTransactionForSaveMeterBatch(connection, params = []) {
 }
 
 async function findMeterReadingsForReviewMeter(connection, params = []) {
-    return connection.query('SELECT * FROM meter_readings WHERE reading_id=$1', params);
+    return connection.query(
+        'SELECT m.* FROM meter_readings m JOIN rooms r USING(room_id) WHERE reading_id=$1 FOR UPDATE OF r,m',
+        params,
+    );
 }
 
 async function findBillItemsForReviewMeter(connection, params = []) {
-    return connection.query('SELECT 1 FROM bill_items WHERE reading_id=$1', params);
+    return connection.query(
+        "SELECT 1 FROM bill_items i JOIN bills b USING(bill_id) WHERE reading_id=$1 AND b.document_status<>'cancelled'",
+        params,
+    );
 }
 
 async function updateMeterReadingsForReviewMeter(connection, params = []) {

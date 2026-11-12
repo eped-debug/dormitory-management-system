@@ -37,7 +37,7 @@ async function findPriceAnnouncementsForNotification(connection, params = []) {
 
 async function findBillsForNotification2(connection, params = []) {
     return connection.query(
-        `SELECT b.*,r.room_number,d.name AS dorm_name FROM bills b JOIN tenancies s USING(tenancy_id) JOIN rooms r USING(room_id) JOIN dorms d ON d.dorm_id=r.dorm_id WHERE bill_id=$1`,
+        `SELECT b.*,r.room_number,d.name AS dorm_name FROM bills b JOIN tenancies s USING(tenancy_id) JOIN rooms r USING(room_id) JOIN dorms d ON d.dorm_id=r.dorm_id WHERE bill_id=$1 FOR SHARE OF b`,
         params,
     );
 }

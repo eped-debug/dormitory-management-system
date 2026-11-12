@@ -26,6 +26,7 @@ async function findBillsForListInvoices(connection, params = [], fragments = [])
                 SELECT 
                     b.bill_id, b.billing_month, b.due_date, b.base_amount,
                     b.document_status, b.payment_status, b.issued_at,
+                    (SELECT reason FROM audit_logs WHERE target_table='bills' AND target_id=b.bill_id AND action='invoice.disputed' AND dorm_id=r.dorm_id ORDER BY audit_log_id DESC LIMIT 1) AS dispute_reason,
                     r.room_number, r.floor,
                     t.tenant_id, t.full_name as tenant_name, t.phone as tenant_phone,
                     d.name as dorm_name, d.promptpay_id,
@@ -88,7 +89,7 @@ async function findTenanciesForGenerateInvoices(connection, params = []) {
                         r.room_number, (SELECT default_water_billing FROM dorm_settings WHERE dorm_id=r.dorm_id) AS water_billing_type
                     FROM tenancies sty
                     JOIN rooms r ON sty.room_id = r.room_id
-                    WHERE r.dorm_id = $1 AND sty.ended_at IS NULL
+                    WHERE r.dorm_id = $1 AND sty.ended_at IS NULL ORDER BY r.room_id FOR UPDATE OF r
                 `,
         params,
     );

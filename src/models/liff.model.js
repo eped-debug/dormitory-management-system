@@ -43,7 +43,7 @@ async function findTenantRegistrationDocumentsForGetTenantPortal(connection, par
 
 async function findBillsForGetTenantPortal(connection, params = []) {
     return connection.query(
-        `SELECT b.*,r.room_number,r.floor,d.name AS dorm_name,d.address AS dorm_address,d.phone AS dorm_phone,d.promptpay_id,t.full_name AS tenant_name,p.payment_proof_url,p.verify_status,p.review_note AS payment_review_note FROM bills b JOIN tenancies sty ON sty.tenancy_id=b.tenancy_id JOIN rooms r ON r.room_id=sty.room_id JOIN dorms d ON d.dorm_id=r.dorm_id JOIN tenants t ON t.tenant_id=sty.tenant_id LEFT JOIN LATERAL(SELECT * FROM payments WHERE bill_id=b.bill_id ORDER BY submitted_at DESC,payment_id DESC LIMIT 1) p ON true WHERE b.tenancy_id IN(SELECT tenancy_id FROM tenancies WHERE tenant_id=$1) AND b.document_status='issued' ORDER BY billing_month DESC`,
+        `SELECT b.*,(SELECT reason FROM audit_logs WHERE target_table='bills' AND target_id=b.bill_id AND action='invoice.disputed' AND dorm_id=t.dorm_id ORDER BY audit_log_id DESC LIMIT 1) AS dispute_reason,r.room_number,r.floor,d.name AS dorm_name,d.address AS dorm_address,d.phone AS dorm_phone,d.promptpay_id,t.full_name AS tenant_name,p.payment_proof_url,p.verify_status,p.review_note AS payment_review_note FROM bills b JOIN tenancies sty ON sty.tenancy_id=b.tenancy_id JOIN rooms r ON r.room_id=sty.room_id JOIN dorms d ON d.dorm_id=r.dorm_id JOIN tenants t ON t.tenant_id=sty.tenant_id LEFT JOIN LATERAL(SELECT * FROM payments WHERE bill_id=b.bill_id ORDER BY submitted_at DESC,payment_id DESC LIMIT 1) p ON true WHERE b.tenancy_id IN(SELECT tenancy_id FROM tenancies WHERE tenant_id=$1) AND b.document_status='issued' ORDER BY billing_month DESC`,
         params,
     );
 }
@@ -54,7 +54,7 @@ async function findBillItemsForGetTenantPortal(connection, params = []) {
 
 async function findIssuesForGetTenantPortal(connection, params = []) {
     return connection.query(
-        `SELECT i.*,a.appointment_id,a.scheduled_at,a.status AS appointment_status,a.cancellation_reason AS appointment_note FROM issues i LEFT JOIN LATERAL(SELECT * FROM issue_appointments WHERE issue_id=i.issue_id ORDER BY created_at DESC,appointment_id DESC LIMIT 1) a ON true WHERE i.tenant_id=$1 ORDER BY reported_at DESC`,
+        `SELECT i.*,COALESCE((SELECT action='issue.completion_requested' FROM audit_logs WHERE target_table='issues' AND target_id=i.issue_id AND action IN('issue.completion_requested','issue.update') ORDER BY audit_log_id DESC LIMIT 1),false) AS completion_requested,a.appointment_id,a.scheduled_at,a.status AS appointment_status,a.cancellation_reason AS appointment_note FROM issues i LEFT JOIN LATERAL(SELECT * FROM issue_appointments WHERE issue_id=i.issue_id ORDER BY created_at DESC,appointment_id DESC LIMIT 1) a ON true WHERE i.tenant_id=$1 ORDER BY reported_at DESC`,
         params,
     );
 }

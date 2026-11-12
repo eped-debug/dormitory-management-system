@@ -1,6 +1,7 @@
 'use strict';
 const { createController } = require('../utils/controller');
 module.exports = (service) => ({
+    cancelInvoice: createController(service.cancelInvoice),
     updateInvoiceRemarks: createController(service.updateInvoiceRemarks),
     sendInvoice: createController(service.sendInvoice),
     sendAllInvoices: createController(service.sendAllInvoices),

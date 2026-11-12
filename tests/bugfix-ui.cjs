@@ -20,6 +20,7 @@ function page(file, scripts) {
     w.addEventListener = (type, ...args) => {
         if (type !== 'DOMContentLoaded') listen(type, ...args);
     };
+    w.matchMedia = () => ({ matches: false });
     w.alert = () => {};
     w.confirm = () => true;
     w.HTMLDialogElement.prototype.showModal = function () {
@@ -45,6 +46,7 @@ async function main() {
         'js/line-connection.js',
         'js/owner-refinements.js',
         'js/schema-v2-ui.js',
+        'js/owner-workflows.js',
     ]);
     const app = owner.read('App');
     const realOwnerAPI = app.api;
@@ -607,35 +609,42 @@ async function main() {
     d.getElementById('room-status-filter').value = 'all';
     d.getElementById('room-page-size').value = '10';
     app.filterRooms();
-    ok(d.querySelectorAll('#rooms-tbody tr').length === 10, 'room page size defaults to ten');
+    ok(d.querySelectorAll('#rooms-tbody .room-summary-card').length === 10, 'room page size defaults to ten');
     app.roomPage = 4;
     app.filterRooms(false);
     ok(
-        d.querySelectorAll('#rooms-tbody tr').length === 1 && d.getElementById('room-page-next').disabled,
+        d.querySelectorAll('#rooms-tbody .room-summary-card').length === 1 &&
+            d.getElementById('room-page-next').disabled,
         'last page clamps to remaining rows',
     );
     d.getElementById('room-page-size').value = '25';
     app.filterRooms();
     ok(
-        app.roomPage === 1 && d.querySelectorAll('#rooms-tbody tr').length === 25,
+        app.roomPage === 1 && d.querySelectorAll('#rooms-tbody .room-summary-card').length === 25,
         'page-size change resets page',
     );
     d.getElementById('room-floor-filter').value = '1';
     app.filterRooms();
     ok(
-        d.querySelectorAll('#rooms-tbody tr').length === 16 &&
+        d.querySelectorAll('#rooms-tbody .room-summary-card').length === 16 &&
             d.getElementById('room-page-summary').textContent.includes('16'),
         'floor filtering happens before pagination',
     );
     d.getElementById('room-page-size').value = '10';
     d.getElementById('room-status-filter').value = 'occupied';
     app.filterRooms();
-    ok(d.querySelectorAll('#rooms-tbody tr').length === 6, 'floor and status filters combine');
+    ok(
+        d.querySelectorAll('#rooms-tbody .room-summary-card').length === 6,
+        'floor and status filters combine',
+    );
     d.getElementById('room-floor-filter').value = 'all';
     d.getElementById('room-status-filter').value = 'all';
     d.getElementById('room-page-size').value = '100';
     app.filterRooms();
-    ok(d.querySelectorAll('#rooms-tbody tr').length === 31, 'one hundred option shows all remaining rooms');
+    ok(
+        d.querySelectorAll('#rooms-tbody .room-summary-card').length === 31,
+        'one hundred option shows all remaining rooms',
+    );
     const invoiceData = {
         dorm_name: 'ทดสอบ',
         room_number: '202',
@@ -687,16 +696,14 @@ async function main() {
     );
     preview.window.close();
     const extraPreview = new JSDOM(
-        owner
-            .read('InvoiceGenerator')
-            .buildInvoiceHTML({
-                ...invoiceData,
-                late_fee_amount: 0,
-                items: [
-                    ...invoiceData.items,
-                    { item_name: 'ค่าตู้เย็น', quantity: 1, unit_price: 100, amount: 100 },
-                ],
-            }),
+        owner.read('InvoiceGenerator').buildInvoiceHTML({
+            ...invoiceData,
+            late_fee_amount: 0,
+            items: [
+                ...invoiceData.items,
+                { item_name: 'ค่าตู้เย็น', quantity: 1, unit_price: 100, amount: 100 },
+            ],
+        }),
     );
     ok(
         extraPreview.window.document.querySelectorAll('tbody tr').length === 4 &&
@@ -734,7 +741,7 @@ async function main() {
         return {};
     };
     await app.submitUpdateRepair();
-    ok(!sentCompletion, 'completion blocked without after-photo');
+    ok(sentCompletion, 'owner requests tenant completion without taking an after-photo');
     app.api = previousAPI;
     const oldTenantStatus = liff.checkStatus;
     liff.checkStatus = async () => {};

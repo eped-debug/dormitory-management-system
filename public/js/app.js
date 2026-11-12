@@ -152,7 +152,14 @@ const App = {
         document.getElementById('app-layout').style.display = 'flex';
         this.updateDormHeaderFooter();
         this.applyPermissions();
-        this.switchView(this.allowedViews?.[0] || 'dashboard');
+        const saved = this.readNavigation();
+        const view =
+            saved.dormId === this.currentDorm?.dorm_id && this.allowedViews?.includes(saved.view)
+                ? saved.view
+                : this.allowedViews?.[0] || 'dashboard';
+        this.switchView(view);
+        if (view === 'tenants' && saved.tenantTab === 'pending') this.switchTenantTab('pending');
+        if (location.search) history.replaceState(null, '', location.pathname);
     },
 
     switchView(viewName) {
@@ -334,6 +341,9 @@ const App = {
     async loadDormitories() {
         const data = await this.api('/api/dormitories');
         this.dorms = data.dormitories || [];
+        const saved = this.readNavigation();
+        if (!this.currentDorm)
+            this.currentDorm = this.dorms.find((dorm) => dorm.dorm_id === saved.dormId) || null;
         if (this.currentUser?.role === 'staff') {
             this.currentDorm = this.dorms[0] || null;
             if (this.currentDorm) this.showAppLayout();
@@ -414,6 +424,7 @@ const App = {
         if (found) {
             if (this.currentDorm?.dorm_id !== found.dorm_id) {
                 this.rooms = [];
+                this.equipmentOptions = [];
                 this.meters = [];
                 this.currentMeterPhotoBase64 = null;
                 document.getElementById('meter-floor-select').innerHTML =
@@ -577,6 +588,10 @@ const App = {
                 `/api/dormitories/${this.currentDorm.dorm_id}/dashboard?billing_month=${cycle || ''}`,
             );
             const db = data.dashboard;
+            const monthLabel = new Date(
+                (cycle || DormDates.month()) + '-01T12:00:00+07:00',
+            ).toLocaleDateString('th-TH', { month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' });
+            document.getElementById('dash-revenue-label').textContent = 'รายได้เดือน' + monthLabel;
 
             // Stat Cards
             document.getElementById('dash-total-rooms').innerText = db.total_rooms;
@@ -739,6 +754,7 @@ const App = {
             ]);
 
             this.rooms = roomsData.rooms || [];
+            this.equipmentOptions = roomsData.equipment_options || [];
             const dorm = dormDetails.dormitory;
             this.roomTypes = dorm.room_types || [];
 
@@ -758,7 +774,7 @@ const App = {
                 banner.innerHTML = `
                     <span style="font-size: 13px; font-weight: 700; color: var(--text-main);">อัตราส่วนกลางปัจจุบัน:</span>
                     <span class="rate-chip"><span class="material-symbols-outlined" style="color: #f59e0b; font-size: 16px;">bolt</span> ค่าไฟ ${elRate.amount} ฿/หน่วย</span>
-                    <span class="rate-chip"><span class="material-symbols-outlined" style="color: #06b6d4; font-size: 16px;">water_drop</span> ค่าน้ำ ${wtRate.amount} ฿/หน่วย</span>
+                    <span class="rate-chip"><span class="material-symbols-outlined" style="color: #06b6d4; font-size: 16px;">water_drop</span> ค่าน้ำประปา ${wtRate.amount} ฿/หน่วย</span>
                     <span class="rate-chip"><span class="material-symbols-outlined" style="color: var(--primary); font-size: 16px;">cleaning_services</span> ค่าส่วนกลาง ${cfRate.amount} ฿/ด.</span>
                 `;
             }
@@ -812,51 +828,7 @@ const App = {
             next = document.getElementById('room-page-next');
         if (prev) prev.disabled = this.roomPage === 1;
         if (next) next.disabled = this.roomPage === pages;
-        if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">ไม่พบข้อมูลห้องพักตามเงื่อนไข</td></tr>`;
-            return;
-        }
-
-        let html = '';
-        filtered.slice(start, start + pageSize).forEach((r) => {
-            const isVacant = r.status === 'vacant';
-            const statusBadge = isVacant
-                ? '<span class="badge badge-success">ห้องว่าง</span>'
-                : r.status === 'occupied'
-                  ? '<span class="badge badge-primary">มีผู้เช่า</span>'
-                  : '<span class="badge badge-warning">ปิดปรับปรุง</span>';
-
-            const eqTags = (r.equipment || [])
-                .map((e) => `<span class="tag-chip" style="font-size: 11px;">${e.name}</span>`)
-                .join(' ');
-
-            html += `
-                <tr>
-                    <td style="font-weight: 700; color: var(--primary); font-size: 16px;">${r.room_number}</td>
-                    <td>ชั้น ${r.floor}</td>
-                    <td>${r.room_type_name || 'ห้องมาตรฐาน'}</td>
-                    <td style="font-weight: 600;">${Number(r.room_rate || 0).toLocaleString()} ฿</td>
-                    <td style="max-width: 250px;">${eqTags || '-'}</td>
-                    <td>${statusBadge}</td>
-                    <td>${r.tenant_name ? `<b>${r.tenant_name}</b><br><span style="font-size: 12px; color: var(--text-muted);">${r.tenant_phone || ''}</span>` : '<span style="color: var(--text-muted);">-</span>'}</td>
-                    <td style="text-align: right;">
-                        <button class="btn btn-sm btn-outline" onclick="App.openEditRoomModal(${r.room_id})">
-                            <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
-                        </button>
-                        ${
-                            isVacant
-                                ? `
-                        <button class="btn btn-sm btn-outline" style="color: var(--danger); margin-left: 4px;" onclick="App.deleteRoom(${r.room_id}, '${r.room_number}')">
-                            <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
-                        </button>`
-                                : ''
-                        }
-                    </td>
-                </tr>
-            `;
-        });
-
-        tbody.innerHTML = html;
+        this.renderRoomCards(filtered.slice(start, start + pageSize));
     },
 
     // Single Room Modal
@@ -1193,13 +1165,8 @@ const App = {
                 tBody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 30px; color: var(--text-muted);">ยังไม่มีผู้เช่าเข้าพักในหอพักนี้</td></tr>`;
             } else {
                 let html = '';
-                this.tenants.forEach((t) => {
-                    const docLinks = (t.documents || [])
-                        .map(
-                            (d) =>
-                                `<a href="${d.storage_key}" target="_blank" class="tag-chip" style="font-size: 11px; text-decoration: none;">📄 ${d.name}</a>`,
-                        )
-                        .join(' ');
+                this.visibleTenants().forEach((t) => {
+                    const docLinks = (t.documents || []).map((d) => this.documentLink(d)).join('');
                     html += `
                         <tr>
                             <td style="font-weight: 700; color: var(--primary); font-size: 16px;">${(rNum = t.room_number)}</td>
@@ -1227,18 +1194,8 @@ const App = {
                 rBody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">ไม่มีคำขอลงทะเบียนที่รอการตรวจสอบ</td></tr>`;
             } else {
                 let rHtml = '';
-                this.registrations.forEach((reg) => {
-                    const docThumbnails = (reg.documents || [])
-                        .map(
-                            (d) => `
-                        <div style="display: inline-block; margin-right: 6px; cursor: pointer;" onclick="App.viewDocPreview('${d.storage_key}', '${d.name}')">
-                            <span class="tag-chip" style="font-size: 12px; background: #e0f2fe; color: #0284c7;">
-                                <span class="material-symbols-outlined" style="font-size: 14px;">description</span> ${d.name}
-                            </span>
-                        </div>
-                    `,
-                        )
-                        .join('');
+                this.visibleRegistrations().forEach((reg) => {
+                    const docThumbnails = (reg.documents || []).map((d) => this.documentLink(d)).join('');
 
                     rHtml += `
                         <tr>
@@ -1878,16 +1835,15 @@ const App = {
         const appointment_date = document.getElementById('repair-appointment-input').value;
 
         try {
-            await this.api(`/api/issues/${issueId}`, {
+            const result = await this.api(`/api/issues/${issueId}`, {
                 method: 'PUT',
                 body: JSON.stringify({
                     status,
                     appointment_date,
-                    after_image_base64: this.afterRepairPhoto || null,
                 }),
             });
 
-            this.showToast('อัปเดตสถานะการแจ้งซ่อมเรียบร้อยแล้ว', 'success');
+            this.showToast(result.message || 'อัปเดตสถานะการแจ้งซ่อมเรียบร้อยแล้ว', 'success');
             this.closeModal('modal-repair-details');
             this.loadRepairs();
         } catch (err) {}

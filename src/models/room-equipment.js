@@ -63,4 +63,11 @@ async function save(db, roomId, items) {
         [roomId, kept],
     );
 }
-module.exports = { save };
+async function listOptions(db, dormId) {
+    return db.query(
+        `SELECT DISTINCT category_name,equipment_name AS name FROM room_equipment
+        WHERE dorm_id=$1 AND category_name IS NOT NULL ORDER BY category_name,equipment_name`,
+        [dormId],
+    );
+}
+module.exports = { save, listOptions };

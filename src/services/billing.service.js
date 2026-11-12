@@ -11,6 +11,26 @@ module.exports = function createBillingService(ctx) {
     const { billTotal } = require('./billing-policy.service');
     const { generatePromptPayPayload } = require('../utils/promptpay');
     const { saveBase64File } = require('../utils/uploads');
+    async function cancelInvoice(context) {
+        const reason = typeof context.input.reason === 'string' ? context.input.reason.trim() : '';
+        if (!reason || reason.length > 2000) throw fail('ระบุเหตุผลยกเลิกไม่เกิน 2,000 ตัวอักษร');
+        const requests = require('../models/review-request.model');
+        await tx(pool, async (db) => {
+            await requests.lockInvoiceNotifications(db, context.params.id);
+            const bill = (await requests.lockBill(db, context.params.id)).rows[0];
+            if (!bill) throw fail('ไม่พบใบแจ้งหนี้', 404);
+            if (bill.document_status === 'cancelled') return;
+            if (
+                bill.payment_status !== 'unpaid' ||
+                (await requests.hasAcceptedPayment(db, bill.bill_id)).rowCount
+            )
+                throw fail('ต้องตรวจสอบรายการชำระเงินหรือสลิปที่ค้างก่อนยกเลิกบิล', 409);
+            await requests.cancelBill(db, bill.bill_id, reason);
+            await audit(db, context, 'invoice.cancelled', 'bills', bill.bill_id, {}, reason);
+        });
+        return reply({ message: 'ยกเลิกใบแจ้งหนี้แล้ว แก้มิเตอร์และสร้างบิลรอบเดิมใหม่ได้' }, 200);
+    }
+
     async function sendInvoice(context) {
         const scheduled = context.input.send_mode && context.input.send_mode !== 'now';
         const at = scheduled
@@ -436,6 +456,7 @@ module.exports = function createBillingService(ctx) {
         return reply({ message: 'บันทึกหมายเหตุแล้ว' }, 200);
     }
     return {
+        cancelInvoice,
         updateInvoiceRemarks,
         sendInvoice,
         sendAllInvoices,

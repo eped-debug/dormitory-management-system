@@ -34,17 +34,18 @@
         const existing = id.startsWith('edit')
             ? this.rooms.find((r) => r.room_id === Number($('edit-room-id').value))?.equipment || []
             : selected.map((name) => (typeof name === 'string' ? { name } : name));
-        const all = (this.rooms || []).flatMap((r) => r.equipment || []),
-            categories = [...new Set(all.map((e) => e.category_name).filter(Boolean))],
-            names = [...new Set(all.map((e) => e.name).filter(Boolean))];
+        const all = [
+                ...(this.equipmentOptions || []),
+                ...(this.rooms || []).flatMap((r) => r.equipment || []),
+            ],
+            categories = [...new Set(all.map((e) => e.category_name).filter(Boolean))];
         const list = (suffix, values) => {
             const dl = node('datalist', undefined, box);
             dl.id = id + '-' + suffix;
             values.forEach((v) => (node('option', v, dl).value = v));
             return dl.id;
         };
-        const catList = list('categories', categories),
-            nameList = list('names', names);
+        const catList = list('categories', categories);
         const add = (e = {}) => {
             const row = node('fieldset', undefined, rows);
             row.className = 'equipment-editor';
@@ -58,8 +59,49 @@
                 f.value = value ?? '';
                 return f;
             };
-            input('category_name', 'หมวด', e.category_name).setAttribute('list', catList);
-            input('name', 'ชื่ออุปกรณ์', e.name || e.equipment_name).setAttribute('list', nameList);
+            const category = input('category_name', 'หมวด', e.category_name);
+            category.setAttribute('list', catList);
+            const name = input('name', 'ชื่ออุปกรณ์', e.name || e.equipment_name);
+            const suggestions = node('datalist', undefined, row);
+            App.equipmentSuggestionId = (App.equipmentSuggestionId || 0) + 1;
+            suggestions.id = id + '-names-' + App.equipmentSuggestionId;
+            name.setAttribute('list', suggestions.id);
+            const refreshNames = () => {
+                const categoryName = category.value.trim();
+                const entries = [
+                    ...all,
+                    ...[...rows.children].map((r) => ({
+                        category_name: r.querySelector('[data-key=category_name]')?.value.trim(),
+                        name: r.querySelector('[data-key=name]')?.value.trim(),
+                    })),
+                ];
+                suggestions.replaceChildren();
+                for (const value of new Set(
+                    entries
+                        .filter((x) => x.category_name === categoryName)
+                        .map((x) => x.name)
+                        .filter(Boolean),
+                )) {
+                    node('option', value, suggestions).value = value;
+                }
+            };
+            category.addEventListener('input', () => {
+                name.value = '';
+                refreshNames();
+            });
+            name.addEventListener('focus', refreshNames);
+            category.addEventListener('focus', () => {
+                const values = new Set([
+                    ...categories,
+                    ...[...rows.querySelectorAll('[data-key=category_name]')]
+                        .map((f) => f.value.trim())
+                        .filter(Boolean),
+                ]);
+                const choices = document.getElementById(catList);
+                choices.replaceChildren();
+                values.forEach((value) => (node('option', value, choices).value = value));
+            });
+            refreshNames();
             const qty = input('quantity', 'จำนวน', e.quantity || 1, 'number');
             qty.min = '1';
             qty.step = '1';
@@ -118,59 +160,25 @@
             }
         };
     }
-    const photoBox = $('repair-photo-box'),
-        label = node('label', 'รูปหลังซ่อม (ต้องแนบก่อนปิดงาน)', photoBox.parentElement),
-        file = node('input', undefined, label);
-    file.id = 'repair-after-photo';
-    file.type = 'file';
-    file.accept = 'image/jpeg,image/png';
-    file.setAttribute('capture', 'environment');
-    file.className = 'form-control';
-    const preview = node('img', undefined, label);
-    preview.alt = 'รูปหลังซ่อม';
-    preview.style.cssText = 'display:none;max-height:220px;max-width:100%';
-    file.onchange = async () => {
-        App.afterRepairPhoto = null;
-        preview.style.display = 'none';
-        const f = file.files[0];
-        if (!f) return;
-        if (!['image/jpeg', 'image/png'].includes(f.type) || f.size > 8 * 1024 * 1024) {
-            App.showToast('แนบ JPG/PNG ขนาดไม่เกิน 8 MB', 'warning');
-            file.value = '';
-            return;
-        }
-        const r = new FileReader();
-        r.onload = () => {
-            App.afterRepairPhoto = r.result;
-            preview.src = r.result;
-            preview.style.display = 'block';
-        };
-        r.readAsDataURL(f);
-    };
+    const photoBox = $('repair-photo-box');
     const equipmentContext = node('p', '', photoBox.parentElement);
     const open = App.openRepairModal;
     App.openRepairModal = function (id) {
         open.call(this, id);
-        this.afterRepairPhoto = null;
-        file.value = '';
-        preview.style.display = 'none';
         const issue = this.repairs.find((i) => i.issue_id === id);
-        equipmentContext.textContent = issue?.equipment_name_snapshot
-            ? issue.equipment_category_snapshot + ' / ' + issue.equipment_name_snapshot
-            : 'รายการเดิมที่ยังไม่ได้ผูกอุปกรณ์';
+        equipmentContext.textContent =
+            (issue?.equipment_name_snapshot
+                ? issue.equipment_category_snapshot + ' / ' + issue.equipment_name_snapshot
+                : 'รายการเดิมที่ยังไม่ได้ผูกอุปกรณ์') +
+            (issue?.completion_requested && issue.status === 'in_progress'
+                ? ' · รอผู้เช่าถ่ายรูปหลังซ่อมและยืนยัน'
+                : '');
         if (issue?.after_image_url) {
-            preview.src = issue.after_image_url;
-            preview.style.display = 'block';
+            const image = node('img', undefined, equipmentContext);
+            image.src = issue.after_image_url;
+            image.alt = 'รูปหลังซ่อมจากผู้เช่า';
+            image.style.cssText = 'display:block;max-height:220px;max-width:100%';
         }
-        label.hidden = ['done', 'cancelled'].includes(issue?.status);
-    };
-    const submit = App.submitUpdateRepair;
-    App.submitUpdateRepair = async function () {
-        if ($('repair-status-select').value === 'done' && !this.afterRepairPhoto) {
-            this.showToast('กรุณาถ่ายหรือแนบรูปหลังซ่อมก่อนปิดงาน', 'warning');
-            return;
-        }
-        return submit.call(this);
     };
     const panel = node('section', undefined, $('view-dashboard'));
     panel.className = 'panel-card';

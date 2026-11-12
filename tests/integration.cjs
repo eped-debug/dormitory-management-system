@@ -21,6 +21,9 @@ fs.writeFileSync = (file, ...args) => {
     return originalWrite(file, ...args);
 };
 const push = [];
+const menuCalls = [],
+    menuDefinitions = [];
+let failMenuBind = false;
 const axios = require('axios');
 let lineFails = false;
 const botId = 'U' + 'b'.repeat(32),
@@ -46,7 +49,11 @@ axios.get = async (url, options = {}) => {
         return {
             data: {
                 userId:
-                    options.headers?.Authorization === 'Bearer liff-token-2' ? 'U' + 'e'.repeat(32) : lineId,
+                    options.headers?.Authorization === 'Bearer liff-token-2'
+                        ? 'U' + 'e'.repeat(32)
+                        : options.headers?.Authorization === 'Bearer liff-stranger'
+                          ? 'U' + 'f'.repeat(32)
+                          : lineId,
             },
         };
     if (url.endsWith('/bot/info'))
@@ -83,10 +90,29 @@ axios.post = async (url, body) => {
         return { data: { access_token: 'managed-' + p.get('client_id'), expires_in: 900 } };
     }
     if (url.endsWith('/webhook/test')) return { data: { success: true } };
+    if (url === 'https://api.line.me/v2/bot/richmenu') {
+        menuDefinitions.push(body);
+        return { data: { richMenuId: 'richmenu-' + menuDefinitions.length } };
+    }
+    if (url.includes('/richmenu/')) {
+        if (failMenuBind && url.includes('/user/all/richmenu/')) {
+            failMenuBind = false;
+            throw Error('Simulated menu binding failure');
+        }
+        menuCalls.push({ url, body });
+        if (url.endsWith('/content')) {
+            assert.ok(Buffer.isBuffer(body) && body.length < 1024 * 1024, 'menu PNG within LINE image limit');
+        }
+        return { data: {} };
+    }
     assert.equal(url, 'https://api.line.me/v2/bot/message/push');
     if (lineFails)
         throw Object.assign(Error('Invalid token'), { response: { data: { message: 'Invalid token' } } });
     push.push(body);
+    return { data: {} };
+};
+axios.delete = async (url) => {
+    assert.ok(url.includes('/richmenu/'));
     return { data: {} };
 };
 axios.put = async (url, body, options = {}) => {
@@ -1251,7 +1277,29 @@ async function main() {
         { status: 'done', after_image_base64: doc.base64_content },
         'PUT',
     );
-    ok(!r.error, 'complete repair for filter test');
+    ok(!r.error, 'owner requests tenant completion');
+    await request('/api/issues/' + doneId, { status: 'in_progress' }, 'PUT');
+    r = await request(
+        '/api/liff/issues/' + doneId + '/complete',
+        { after_image_base64: doc.base64_content },
+        'POST',
+        'liff-token',
+    );
+    ok(r.status === 409, 'reopening a repair withdraws the old completion request');
+    await request('/api/issues/' + doneId, { status: 'done' }, 'PUT');
+
+    ok(
+        (await db.query('SELECT status FROM issues WHERE issue_id=$1', [doneId])).rows[0].status ===
+            'in_progress',
+        'repair remains open until tenant photo',
+    );
+    r = await request(
+        '/api/liff/issues/' + doneId + '/complete',
+        { after_image_base64: doc.base64_content },
+        'POST',
+        'liff-token',
+    );
+    ok(!r.error, 'tenant confirms completed repair with photo');
     const closed = await request('/api/dormitories/1/issues?status=done');
     ok(
         closed.issues.some((i) => i.issue_id === doneId) && closed.issues.every((i) => i.status === 'done'),
@@ -1446,13 +1494,16 @@ async function main() {
         'server derives equipment identity',
     );
     r = await request('/api/issues/' + repair.issue_id, { status: 'done' }, 'PUT');
-    ok(r.status === 400, 'server blocks completion without after-photo');
+    ok(!r.error, 'owner requests completion without taking photo');
+    r = await request('/api/liff/issues/' + repair.issue_id + '/complete', {}, 'POST', 'liff-token');
+    ok(r.status === 400, 'tenant completion requires after-photo');
     r = await request(
-        '/api/issues/' + repair.issue_id,
-        { status: 'done', after_image_base64: doc.base64_content },
-        'PUT',
+        '/api/liff/issues/' + repair.issue_id + '/complete',
+        { after_image_base64: doc.base64_content },
+        'POST',
+        'liff-token',
     );
-    ok(!r.error, 'completion accepts after-photo');
+    ok(!r.error, 'tenant completion accepts after-photo');
     const completed = (await db.query('SELECT * FROM issues WHERE issue_id=$1', [repair.issue_id])).rows[0];
     ok(
         completed.after_image_url && completed.image_url && completed.after_image_url !== completed.image_url,
@@ -1531,6 +1582,239 @@ async function main() {
         (await request('/api/liff/check-registered?dorm_id=1', null, null, 'liff-token')).bank_accounts
             .length === 2,
         'tenant receives active bank list',
+    );
+
+    // Advisor feedback: invoice disputes, cancellation and tenant repair evidence.
+    const freshBill = (
+        await db.query(
+            `INSERT INTO bills(tenancy_id,billing_month,due_date,base_amount,document_status,payment_status,issued_at)
+        VALUES($1,'2027-01-01','2027-02-10',3500,'issued','unpaid',now()) RETURNING *`,
+            [currentStay.tenancy_id],
+        )
+    ).rows[0];
+    const meterFloor = (await db.query('SELECT floor FROM rooms WHERE room_id=$1', [currentStay.room_id]))
+        .rows[0].floor;
+    r = await request('/api/dormitories/1/meters', {
+        billing_month: '2027-01-01',
+        utility_type: 'electric',
+        floor: meterFloor,
+        photo_base64: doc.base64_content,
+        readings: [{ room_id: currentStay.room_id, previous_value: 100, current_value: 110 }],
+    });
+    ok(!r.error, 'prepare meter for correction workflow');
+    const correctionMeter = (
+        await db.query(
+            "SELECT * FROM meter_readings WHERE room_id=$1 AND billing_month='2027-01-01' AND utility_type='electric'",
+            [currentStay.room_id],
+        )
+    ).rows[0];
+    await db.query(
+        "INSERT INTO bill_items(bill_id,reading_id,item_name,quantity,unit_price) VALUES($1,$2,'ค่าไฟฟ้า',10,8)",
+        [freshBill.bill_id, correctionMeter.reading_id],
+    );
+    r = await request('/api/meters/' + correctionMeter.reading_id + '/review', { current_value: 111 }, 'PUT');
+    ok(r.status === 409, 'issued bill locks its meter');
+    const pendingSlip = (
+        await db.query(
+            "INSERT INTO payments(bill_id,method,amount,paid_at,payment_proof_url,slip_hash) VALUES($1,'transfer',3500,now(),'/uploads/slips/review-test.jpg',$2) RETURNING payment_id",
+            [freshBill.bill_id, 'f'.repeat(64)],
+        )
+    ).rows[0];
+    r = await request('/api/invoices/' + freshBill.bill_id + '/cancel', { reason: 'pending slip test' });
+    ok(r.status === 409, 'pending payment proof blocks invoice cancellation');
+    await db.query('DELETE FROM payments WHERE payment_id=$1', [pendingSlip.payment_id]);
+    r = await request(
+        '/api/liff/invoices/' + freshBill.bill_id + '/dispute',
+        { reason: 'มิเตอร์ไม่ถูกต้อง' },
+        'POST',
+        'liff-stranger',
+    );
+    ok(r.status === 404, 'tenant cannot dispute another tenant bill');
+    r = await request(
+        '/api/liff/invoices/' + freshBill.bill_id + '/dispute',
+        { reason: '' },
+        'POST',
+        'liff-token',
+    );
+    ok(r.status === 400, 'invoice dispute requires reason');
+    r = await request(
+        '/api/liff/invoices/' + freshBill.bill_id + '/dispute',
+        { reason: 'มิเตอร์ไม่ถูกต้อง' },
+        'POST',
+        'liff-token',
+    );
+    ok(!r.error, 'tenant can report incorrect invoice');
+    await request(
+        '/api/liff/invoices/' + freshBill.bill_id + '/dispute',
+        { reason: 'มิเตอร์ไม่ถูกต้อง' },
+        'POST',
+        'liff-token',
+    );
+    ok(
+        (
+            await db.query(
+                "SELECT count(*)::int AS n FROM audit_logs WHERE action='invoice.disputed' AND target_id=$1",
+                [freshBill.bill_id],
+            )
+        ).rows[0].n === 1,
+        'duplicate dispute is idempotent',
+    );
+    r = await request('/api/dormitories/1/invoices?billing_month=2027-01');
+    ok(
+        r.invoices.some(
+            (bill) => bill.bill_id === freshBill.bill_id && bill.dispute_reason === 'มิเตอร์ไม่ถูกต้อง',
+        ),
+        'owner sees tenant dispute reason',
+    );
+    r = await request(
+        '/api/invoices/' + freshBill.bill_id + '/cancel',
+        { reason: 'แก้เลขมิเตอร์' },
+        'POST',
+        other,
+    );
+    ok(r.status === 403, 'other dorm owner cannot cancel bill');
+    r = await request('/api/invoices/1/cancel', { reason: 'paid bill test' });
+    ok(r.status === 409, 'paid invoice cannot be cancelled');
+    await db.query(
+        "INSERT INTO line_notifications(tenant_id,bill_id,notification_type,dedupe_key) VALUES($1,$2,'invoice','cancel-feedback-test')",
+        [currentStay.tenant_id, freshBill.bill_id],
+    );
+    r = await request('/api/invoices/' + freshBill.bill_id + '/cancel', { reason: 'แก้เลขมิเตอร์' });
+    ok(!r.error, 'unpaid bill cancellation works without schema changes');
+    ok(
+        (await db.query("SELECT status FROM line_notifications WHERE dedupe_key='cancel-feedback-test'"))
+            .rows[0].status === 'failed',
+        'cancelled bill leaves pending delivery queue',
+    );
+    r = await request('/api/liff/check-registered?dorm_id=1', null, null, 'liff-token');
+    ok(
+        !r.payment_history.some((bill) => bill.bill_id === freshBill.bill_id),
+        'cancelled invoice hidden from tenant',
+    );
+    r = await request('/api/dormitories/1/invoices?billing_month=2027-01');
+    ok(
+        !r.invoices.some((bill) => bill.bill_id === freshBill.bill_id),
+        'cancelled invoice hidden from active owner list',
+    );
+    r = await request('/api/invoices/' + freshBill.bill_id + '/cancel', { reason: 'retry' });
+    ok(!r.error, 'cancelling the same bill again is safe');
+    r = await request('/api/meters/' + correctionMeter.reading_id + '/review', { current_value: 111 }, 'PUT');
+    ok(
+        !r.error &&
+            Number(
+                (
+                    await db.query('SELECT current_value FROM meter_readings WHERE reading_id=$1', [
+                        correctionMeter.reading_id,
+                    ])
+                ).rows[0].current_value,
+            ) === 111,
+        'cancelled bill releases meter for correction',
+    );
+    const replacement = await db.query(
+        `INSERT INTO bills(tenancy_id,billing_month,due_date,base_amount,document_status,payment_status,issued_at)
+        VALUES($1,'2027-01-01','2027-02-10',3500,'issued','unpaid',now()) RETURNING bill_id`,
+        [currentStay.tenancy_id],
+    );
+    ok(replacement.rows.length === 1, 'cancelled month can receive replacement bill');
+    r = await request(
+        '/api/liff/issues/' + repair.issue_id + '/complete',
+        { after_image_base64: doc.base64_content },
+        'POST',
+        'liff-stranger',
+    );
+    ok(r.status === 404, 'repair completion remains tenant scoped');
+
+    // Role-specific LINE menus are created only by explicit installation.
+    failMenuBind = true;
+    r = await request('/api/dormitories/1/rich-menu', {});
+    ok(r.status === 500, 'menu binding failure is reported');
+    ok(menuDefinitions.length === 1, 'created menu is retained for retry');
+    r = await request('/api/dormitories/1/rich-menu', {});
+    ok(menuDefinitions.length === 1, 'retry reuses created menu rather than duplicating it');
+    ok(!r.error, 'owner explicitly installs tenant default menu');
+    ok(
+        menuDefinitions[0].areas.length === 6 && menuDefinitions[0].areas.at(-1).action.type === 'message',
+        'tenant menu has six areas and direct contact message',
+    );
+    ok(menuDefinitions[0].areas[1].action.uri.includes('tab=payment'), 'tenant menu deep-links payment tab');
+    const image = menuCalls.find((call) => call.url.endsWith('/content')).body;
+    const dimensions = require('@napi-rs/canvas').Image;
+    const menuImage = new dimensions();
+    menuImage.src = image;
+    ok(menuImage.width === 2500 && menuImage.height === 1686, 'rich menu uses LINE image dimensions');
+    r = await request('/api/dormitories/1/line-menu-link', {});
+    const ownerProof = new URL(r.url).searchParams.get('menu_link');
+    ok(ownerProof && r.expires_in === 600, 'owner gets short-lived private linking URL');
+    r = await request('/api/liff/menu-link', { proof: ownerProof }, 'POST', 'liff-token');
+    ok(!r.error, 'verified LINE account links to authenticated owner');
+    const ownerMenu = menuDefinitions.find((menu) => menu.name === 'DormDesk owner');
+    ok(
+        ownerMenu.areas.length === 4 &&
+            ownerMenu.areas.every((area) => area.action.uri.includes('dorm_id=1')),
+        'owner menu contains four dorm-scoped management links',
+    );
+    r = await request('/api/liff/menu-link', { proof: ownerProof }, 'POST', 'liff-stranger');
+    ok(r.status === 409, 'one-time proof cannot bind a second LINE account');
+    const expired = require('jsonwebtoken').sign(
+        { purpose: 'line-menu-link', dormId: 1, adminId: 1, nonce: 'expired' },
+        process.env.JWT_SECRET,
+        { expiresIn: -1 },
+    );
+    r = await request('/api/liff/menu-link', { proof: expired }, 'POST', 'liff-token');
+    ok(r.status === 400, 'expired menu link rejected');
+    const member = (await db.query('SELECT * FROM dorm_memberships WHERE dorm_id=1 LIMIT 1')).rows[0];
+    await db.query('UPDATE admins SET is_active=true WHERE admin_id=$1', [member.admin_id]);
+    await db.query('UPDATE dorm_memberships SET is_active=true WHERE membership_id=$1', [
+        member.membership_id,
+    ]);
+    await require('../src/models/permission-rows').setPermissions(
+        new Pool(),
+        'dorm_membership_permissions',
+        'membership_id',
+        member.membership_id,
+        { can_record_water: true },
+    );
+    const menuStaffToken = require('jsonwebtoken').sign(
+        { admin_id: member.admin_id },
+        process.env.JWT_SECRET,
+    );
+    r = await request('/api/dormitories/1/rich-menu', {}, 'POST', menuStaffToken);
+    ok(r.status === 403, 'staff cannot replace OA default menu');
+    r = await request('/api/dormitories/1/line-menu-link', {}, 'POST', menuStaffToken);
+    const staffProof = new URL(r.url).searchParams.get('menu_link');
+    r = await request('/api/liff/menu-link', { proof: staffProof }, 'POST', 'liff-stranger');
+    ok(!r.error, 'staff links own verified LINE account');
+    const staffMenu = menuDefinitions.find((menu) => menu.name === 'DormDesk staff');
+    ok(
+        staffMenu.areas.length === 1 && staffMenu.areas[0].action.uri.includes('view=meters'),
+        'staff with water recording sees only meter menu',
+    );
+    await db.query('UPDATE dorm_memberships SET is_active=false WHERE membership_id=$1', [
+        member.membership_id,
+    ]);
+    await app.locals.services.lineMenus.syncUser(1, 'U' + 'f'.repeat(32));
+    ok(
+        menuCalls.at(-1).url.endsWith('/richmenu/richmenu-1'),
+        'disabled staff returns to tenant default menu',
+    );
+    ok(
+        (
+            await db.query(
+                "SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public'",
+            )
+        ).rows[0].n === 36,
+        'feedback features keep 36 tables',
+    );
+
+    r = await request('/api/dormitories/1/rooms');
+    ok(
+        r.equipment_options.some((item) => item.category_name === 'ห้องน้ำ' && item.name === 'ฝักบัว'),
+        'archived equipment names remain reusable within the dorm',
+    );
+    ok(
+        (await db.query("SELECT count(*)::int AS n FROM bill_items WHERE item_name='ค่าบำรุงรักษา'")).rows[0]
+            .n > 0,
+        'custom monthly charge appears in generated bill items',
     );
     webhookEndpoint = 'https://changed.example/webhook';
     r = await request('/api/dormitories/1/line-connection/webhook-check', {});

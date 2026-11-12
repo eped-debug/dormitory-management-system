@@ -49,14 +49,22 @@ module.exports = function createRepairService(ctx) {
             const issue = (await model.findIssuesForUpdateIssue(db, [context.params.id])).rows[0];
             if (!issue || ['done', 'cancelled'].includes(issue.status)) throw fail('รายการซ่อมสิ้นสุดแล้ว');
             if (b.status === 'done') {
-                const after = require('../utils/repair-photo').repairPhoto(
-                    b.after_image_base64,
-                    'repair_after',
-                );
-                await db.query('UPDATE issues SET after_image_url=$1 WHERE issue_id=$2', [
-                    after,
+                const requests = require('../models/review-request.model');
+                const previous = (
+                    await requests.latestRequest(db, context.dormId, 'issues', issue.issue_id, [
+                        'issue.completion_requested',
+                        'issue.update',
+                    ])
+                ).rows[0];
+                if (previous?.action === 'issue.completion_requested') return;
+                await model.updateIssuesForUpdateIssue(db, [
+                    'in_progress',
+                    null,
+                    context.actor.admin_id,
                     issue.issue_id,
                 ]);
+                await audit(db, context, 'issue.completion_requested', 'issues', issue.issue_id, {});
+                return;
             }
             await model.updateIssuesForUpdateIssue(db, [
                 b.status,
@@ -104,7 +112,10 @@ module.exports = function createRepairService(ctx) {
         });
         return reply(
             {
-                message: 'บันทึกสถานะและนัดหมายแล้ว',
+                message:
+                    b.status === 'done'
+                        ? 'แจ้งซ่อมเสร็จแล้ว รอผู้เช่าถ่ายรูปหลังซ่อมและยืนยัน'
+                        : 'บันทึกสถานะและนัดหมายแล้ว',
             },
             200,
         );

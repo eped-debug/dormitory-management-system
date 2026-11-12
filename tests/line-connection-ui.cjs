@@ -19,6 +19,7 @@ async function main() {
         w = dom.window,
         d = w.document;
     w.addEventListener = () => {};
+    w.matchMedia = () => ({ matches: false });
     w.alert = () => {};
     w.HTMLDialogElement.prototype.showModal = function () {
         this.open = true;
@@ -34,6 +35,7 @@ async function main() {
         'v32-ui.js',
         'owner-features.js',
         'line-connection.js',
+        'owner-workflows.js',
     ])
         new vm.Script(fs.readFileSync(path.join(root, 'public/js', file), 'utf8'), {
             filename: file,

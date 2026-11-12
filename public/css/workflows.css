@@ -1,0 +1,172 @@
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+.topbar-left > div {
+    min-width: 0;
+}
+.topbar-dorm-info {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#toggle-sidebar {
+    flex: none;
+}
+.sidebar-close {
+    display: none;
+}
+#app-layout.sidebar-collapsed .sidebar {
+    display: none;
+}
+#app-layout.sidebar-collapsed .main-wrapper {
+    margin-left: 0;
+    width: 100%;
+}
+.room-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 16px;
+}
+.room-summary-card {
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-bg);
+}
+.room-summary-card p {
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+.room-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.room-card-price {
+    font-size: 19px;
+    font-weight: 700;
+}
+.room-status {
+    padding: 5px 10px;
+    border-radius: 18px;
+    font-size: 13px;
+}
+.room-status-vacant {
+    color: var(--theme-green, #19744b);
+    background: var(--success-light);
+}
+.room-status-occupied {
+    color: var(--danger);
+    background: var(--danger-light);
+}
+.room-status-maintenance {
+    color: var(--text-main);
+    background: var(--warning-light);
+}
+.workflow-actions,
+.people-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: end;
+    margin: 12px 0;
+}
+.people-filters label {
+    display: grid;
+    gap: 5px;
+}
+.people-filters select {
+    min-width: 110px;
+}
+.equipment-category {
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+.equipment-category summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+.equipment-category ul {
+    padding-left: 24px;
+    margin-top: 10px;
+}
+.document-link {
+    display: block;
+    margin-bottom: 6px;
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+}
+.document-preview {
+    display: block;
+    width: 100%;
+    object-fit: contain;
+    border: 0;
+    margin-top: 16px;
+    max-height: 70vh;
+}
+iframe.document-preview {
+    height: 70vh;
+}
+.invoice-dispute {
+    color: var(--danger);
+    white-space: normal;
+    max-width: 320px;
+    text-align: left;
+}
+.workflow-panel {
+    padding: 24px;
+    margin: 16px 0;
+}
+@media (max-width: 900px) {
+    #app-layout:not(.sidebar-collapsed) .sidebar {
+        display: flex;
+        position: fixed !important;
+        width: 260px !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow-y: auto !important;
+        transform: none;
+        box-shadow: 0 8px 30px #0006;
+    }
+    .sidebar-close {
+        display: block;
+    }
+    #app-layout .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+    }
+    #toggle-sidebar {
+        font-size: 12px;
+        padding: 8px;
+    }
+    .topbar-left {
+        width: 100%;
+        flex: none;
+    }
+    .topbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .topbar-right {
+        align-self: flex-end;
+    }
+    .topbar-left > div > div {
+        min-width: 0;
+    }
+    .topbar-left .page-title {
+        white-space: normal;
+    }
+    #view-rooms .panel-header > div:last-child {
+        width: 100%;
+    }
+    #view-rooms .panel-header button {
+        flex-basis: 100%;
+        white-space: nowrap;
+    }
+}
