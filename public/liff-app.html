@@ -214,7 +214,7 @@
                 color: #075985;
             }
 
-            /* Rich Menu Bottom Navigation Bar */
+            /* LIFF Bottom Navigation Bar */
             .bottom-nav {
                 position: fixed;
                 bottom: 0;
@@ -479,7 +479,7 @@
             </div>
 
             <!-- ====================================================
-             STATE B: REGISTERED TENANT (RICH MENU 6 TABS)
+             STATE B: REGISTERED TENANT (LIFF TABS)
              ==================================================== -->
             <div id="section-registered" style="display: none">
                 <!-- Correction Alert (กรณีเอกสารถูกตีกลับ) -->
@@ -769,7 +769,7 @@
             </div>
         </div>
 
-        <!-- Bottom Rich Menu Navigation (Visible when Registered) -->
+        <!-- Bottom LIFF Navigation (Visible when Registered) -->
         <nav class="bottom-nav" id="liff-bottom-nav" style="display: none">
             <button class="nav-tab-btn active" onclick="LiffApp.switchTab('profile')">
                 <span class="material-symbols-outlined">person</span>
@@ -808,7 +808,6 @@
                     const params = new URLSearchParams(location.search);
                     // LIFF initial redirects carry deep-link parameters in liff.state.
                     const state = new URLSearchParams((params.get('liff.state') || '').replace(/^.*?\?/, ''));
-                    this.menuLink = params.get('menu_link') || state.get('menu_link');
                     this.requestedTab = params.get('tab') || state.get('tab');
                     this.dormId =
                         params.get('dorm_id') ||
@@ -834,7 +833,6 @@
                             const redirect = new URL(location.pathname, location.origin);
                             redirect.searchParams.set('dorm_id', this.dormId);
                             if (this.requestedTab) redirect.searchParams.set('tab', this.requestedTab);
-                            if (this.menuLink) redirect.searchParams.set('menu_link', this.menuLink);
                             liff.login({ redirectUri: redirect.href });
                             return;
                         }
@@ -845,10 +843,6 @@
                         document.getElementById('user-profile-name').textContent = profile.displayName;
                         if (profile.pictureUrl)
                             document.getElementById('user-profile-pic').src = profile.pictureUrl;
-                        if (this.menuLink) {
-                            this.showMenuLink(this.menuLink);
-                            return;
-                        }
                         if (this.connectionTest) {
                             await this.runConnectionTest(this.connectionTest);
                             return;
@@ -1427,6 +1421,6 @@
         <script src="js/liff-features.js?v=20261112"></script>
 
         <script src="js/equipment-liff.js?v=20261103-v2"></script>
-        <script src="js/liff-workflows.js?v=20261112"></script>
+        <script src="js/liff-workflows.js?v=20261112-no-rich-menu"></script>
     </body>
 </html>

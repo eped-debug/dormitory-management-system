@@ -43,7 +43,7 @@ module.exports = (ctx) => {
             if (!owner) {
                 let permission;
                 if (
-                    /rich-menu|line-connection|settings|common-rates|staff|room-types|document-requirements|policies|announcements|charge-types|meter-permissions/.test(
+                    /line-connection|settings|common-rates|staff|room-types|document-requirements|policies|announcements|charge-types|meter-permissions/.test(
                         p,
                     ) ||
                     (req.method !== 'GET' && /^\/dormitories\/\d+$/.test(p))

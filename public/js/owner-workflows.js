@@ -63,7 +63,7 @@
     const selectScreen = App.showDormSelectScreen;
     App.showDormSelectScreen = function () {
         localStorage.removeItem('dorm_navigation_' + this.currentUser?.admin_id);
-        // A deliberate return to the dorm picker supersedes a rich-menu deep link.
+        // A deliberate return to the dorm picker supersedes a navigation deep link.
         if (location.search) history.replaceState(null, '', location.pathname);
         selectScreen.call(this);
     };
@@ -348,74 +348,4 @@
     };
     const done = $('repair-status-select').querySelector('option[value=done]');
     done.textContent = 'แจ้งซ่อมเสร็จ รอผู้เช่ายืนยันพร้อมรูป';
-
-    const menuPanel = node('section', undefined, $('view-settings'));
-    menuPanel.className = 'panel-card workflow-panel';
-    node('h3', 'Rich menu ตามบทบาท', menuPanel);
-    node(
-        'p',
-        'เจ้าของและเจ้าหน้าที่ผูก LINE ส่วนตัวได้จากเมนู ผูกเมนู LINE ของฉัน หลังหอเชื่อมต่อ OA พร้อมแล้ว ปุ่มด้านล่างใช้ตั้งเมนูเริ่มต้นสำหรับผู้เช่า',
-        menuPanel,
-    );
-    button(
-        'ติดตั้งหรืออัปเดต Rich menu ของหอพัก',
-        async () => {
-            const confirm = await DormUI.prompt('พิมพ์ ยืนยัน เพื่อใช้เมนูผู้เช่าแทนเมนูเริ่มต้นของ OA นี้');
-            if (confirm?.trim() !== 'ยืนยัน') return;
-            const result = await App.api('/api/dormitories/' + App.currentDorm.dorm_id + '/rich-menu', {
-                method: 'POST',
-                body: '{}',
-            });
-            App.showToast(result.message, 'success');
-        },
-        menuPanel,
-    );
-    const lineMenuLink = button(
-        'ผูกเมนู LINE ของฉัน',
-        async () => {
-            const result = await App.api('/api/dormitories/' + App.currentDorm.dorm_id + '/line-menu-link', {
-                method: 'POST',
-                body: '{}',
-            });
-            const box = dialog('ผูกเมนู LINE ของฉัน');
-            node(
-                'p',
-                'บัญชีที่กำลังผูก · ' +
-                    (App.currentUser?.full_name || '') +
-                    ' · ' +
-                    (result.role === 'owner' ? 'เจ้าของหอพัก' : 'เจ้าหน้าที่'),
-                box,
-            );
-            node('p', 'หอพัก · ' + App.currentDorm.name, box);
-            const steps = node('ol', undefined, box);
-            steps.className = 'line-account-link-steps';
-            for (const text of [
-                'เพิ่มเพื่อน LINE OA ของหอพักด้วย LINE ส่วนตัวของคุณ',
-                'สแกน QR หรือเปิดลิงก์ด้านล่างบนมือถือ ด้วย LINE บัญชีเดียวกัน',
-                'กดยืนยันผูกเมนูของฉันในหน้าที่เปิด แล้วกลับไปดูเมนูในแชต OA',
-            ])
-                node('li', text, steps);
-            node('p', 'เมนูตามสิทธิ์ปัจจุบัน · ' + (result.menu_labels || []).join(' · '), box);
-            node(
-                'p',
-                'ลิงก์ส่วนตัวใช้ได้ 10 นาที เมื่อยืนยันแล้วระบบจะสร้างและผูกเมนูของคุณให้อัตโนมัติ',
-                box,
-            );
-            if (typeof QRCode !== 'undefined')
-                new QRCode(node('div', undefined, box), { text: result.url, width: 220, height: 220 });
-            const link = node('a', 'เปิดใน LINE บัญชีของฉัน', box);
-            link.href = result.url;
-            link.className = 'btn btn-primary';
-            button('คัดลอกลิงก์ส่วนตัว', () => navigator.clipboard.writeText(result.url), box);
-        },
-        document.querySelector('.sidebar .menu-section'),
-    );
-    lineMenuLink.className = 'nav-item';
-    lineMenuLink.title = 'ผูกเมนู LINE ของฉัน';
-    lineMenuLink.setAttribute('aria-label', lineMenuLink.title);
-    lineMenuLink.replaceChildren();
-    const lineIcon = node('span', 'link', lineMenuLink);
-    lineIcon.className = 'material-symbols-outlined';
-    lineIcon.setAttribute('aria-hidden', 'true');
-    node('span', lineMenuLink.title, lineMenuLink);
 })();

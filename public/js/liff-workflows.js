@@ -143,36 +143,6 @@
         }
     };
     const check = LiffApp.checkStatus;
-    LiffApp.showMenuLink = function (proof) {
-        document.getElementById('section-unregistered').style.display = 'none';
-        document.getElementById('section-registered').style.display = 'none';
-        document.getElementById('liff-bottom-nav').style.display = 'none';
-        const box = dialog('ผูกเมนูเจ้าของหรือเจ้าหน้าที่');
-        node(
-            'p',
-            'ยืนยันใช้ LINE บัญชีที่เปิดอยู่นี้กับบัญชีจัดการหอพักที่สร้างลิงก์ จากนั้นกลับไปเปิดแชต OA เพื่อดูเมนูตามสิทธิ์',
-            box,
-        );
-        const send = node('button', 'ยืนยันผูกเมนูของฉัน', box);
-        send.className = 'btn btn-primary';
-        send.onclick = async () => {
-            if (send.disabled) return;
-            send.disabled = true;
-            try {
-                const result = await request('/api/liff/menu-link', { proof });
-                history.replaceState(
-                    null,
-                    '',
-                    location.pathname + '?dorm_id=' + encodeURIComponent(LiffApp.dormId),
-                );
-                box.close();
-                DormUI.notice(result.message);
-            } catch (error) {
-                DormUI.notice(error.message);
-                send.disabled = false;
-            }
-        };
-    };
     LiffApp.checkStatus = async function (...args) {
         const result = await check.apply(this, args);
         if (this.requestedTab && this.portalData?.tenant) {

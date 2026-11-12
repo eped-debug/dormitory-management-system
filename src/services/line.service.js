@@ -69,19 +69,6 @@ module.exports = function createLineService(ctx) {
         for (const event of context.input.events || [])
             if (['follow', 'message'].includes(event.type) && event.source?.userId)
                 await model.updateTenantsForHandleWebhook(pool, [event.source.userId, context.params.dormId]);
-        for (const event of context.input.events || []) {
-            if (
-                ['follow', 'message'].includes(event.type) &&
-                event.source?.type === 'user' &&
-                event.source.userId
-            ) {
-                try {
-                    await ctx.lineMenus.syncUser(Number(context.params.dormId), event.source.userId);
-                } catch (error) {
-                    console.error('Rich menu sync:', error.message);
-                }
-            }
-        }
         return reply(
             {
                 ok: true,

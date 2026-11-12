@@ -2,9 +2,6 @@
 module.exports = (services) => {
     const router = require('express').Router();
     router.use(
-        require('./line-menu.routes')(require('../controllers/line-menu.controller')(services.lineMenus)),
-    );
-    router.use(
         require('./line-connection.routes')(
             require('../controllers/line-connection.controller')(services.lineConnection),
         ),
