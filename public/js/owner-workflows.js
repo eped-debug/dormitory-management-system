@@ -69,25 +69,32 @@
     };
     const sidebar = document.querySelector('.sidebar');
     sidebar.id = 'owner-sidebar';
-    const sidebarClose = button('ซ่อนเมนู', () => {
-        setSidebar(true);
-        localStorage.setItem('dorm_sidebar_collapsed', 'true');
-    });
-    sidebarClose.classList.add('sidebar-close');
-    sidebar.prepend(sidebarClose);
-    const toggle = button('ซ่อนเมนู', () => {
+    const toggle = button('', () => {
         const collapsed = !$('app-layout').classList.contains('sidebar-collapsed');
         setSidebar(collapsed);
         localStorage.setItem('dorm_sidebar_collapsed', String(collapsed));
     });
     toggle.id = 'toggle-sidebar';
     toggle.setAttribute('aria-controls', sidebar.id);
-    document.querySelector('.topbar-left').prepend(toggle);
+    const toggleIcon = node('span', 'chevron_left', toggle);
+    toggleIcon.className = 'material-symbols-outlined';
+    toggleIcon.setAttribute('aria-hidden', 'true');
+    sidebar.prepend(toggle);
+    sidebar.querySelectorAll('.nav-item').forEach((item) => {
+        const label = item
+            .querySelector('span:not(.material-symbols-outlined):not(.badge)')
+            ?.textContent.trim();
+        if (label) {
+            item.title = label;
+            item.setAttribute('aria-label', label);
+        }
+    });
     function setSidebar(collapsed) {
         $('app-layout').classList.toggle('sidebar-collapsed', collapsed);
-        toggle.textContent = collapsed ? 'เปิดเมนู' : 'ซ่อนเมนู';
+        toggleIcon.textContent = collapsed ? 'chevron_right' : 'chevron_left';
+        toggle.title = collapsed ? 'ขยายเมนู' : 'ย่อเมนู';
+        toggle.setAttribute('aria-label', toggle.title);
         toggle.setAttribute('aria-expanded', String(!collapsed));
-        sidebar.inert = collapsed;
     }
     setSidebar(
         localStorage.getItem('dorm_sidebar_collapsed') === 'true' || matchMedia('(max-width: 900px)').matches,
@@ -363,7 +370,7 @@
         },
         menuPanel,
     );
-    button(
+    const lineMenuLink = button(
         'ผูกเมนู LINE ของฉัน',
         async () => {
             const result = await App.api('/api/dormitories/' + App.currentDorm.dorm_id + '/line-menu-link', {
@@ -385,4 +392,12 @@
         },
         document.querySelector('.sidebar .menu-section'),
     );
+    lineMenuLink.className = 'nav-item';
+    lineMenuLink.title = 'ผูกเมนู LINE ของฉัน';
+    lineMenuLink.setAttribute('aria-label', lineMenuLink.title);
+    lineMenuLink.replaceChildren();
+    const lineIcon = node('span', 'link', lineMenuLink);
+    lineIcon.className = 'material-symbols-outlined';
+    lineIcon.setAttribute('aria-hidden', 'true');
+    node('span', lineMenuLink.title, lineMenuLink);
 })();

@@ -72,11 +72,25 @@ async function main() {
     d.getElementById('toggle-sidebar').click();
     await flush();
     ok(d.getElementById('app-layout').classList.contains('sidebar-collapsed'), 'sidebar collapses');
+    ok(
+        d.getElementById('toggle-sidebar').textContent === 'chevron_right' &&
+            d.getElementById('toggle-sidebar').parentElement === d.querySelector('.sidebar') &&
+            !d.querySelector('.sidebar').inert,
+        'collapsed rail keeps navigation accessible with a top chevron',
+    );
+    ok(
+        d.querySelector('.sidebar [data-view=rooms]').getAttribute('aria-label') === 'ข้อมูลห้องพัก',
+        'icon-only navigation has accessible names',
+    );
     d.getElementById('toggle-sidebar').click();
     await flush();
     ok(
         d.getElementById('toggle-sidebar').getAttribute('aria-expanded') === 'true',
         'sidebar reopens with accessible state',
+    );
+    ok(
+        d.getElementById('toggle-sidebar').textContent === 'chevron_left',
+        'expanded sidebar has left chevron',
     );
     app.currentDorm = null;
     w.localStorage.setItem('dorm_navigation_1', JSON.stringify({ dormId: 999, view: 'settings' }));
