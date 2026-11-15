@@ -43,7 +43,7 @@
                 reason.required = true;
                 reason.maxLength = 2000;
                 reason.rows = 4;
-                const send = node('button', 'ส่งให้เจ้าหน้าที่ตรวจสอบ', form);
+                const send = node('button', 'ส่งตรวจสอบ', form);
                 send.className = 'btn btn-primary';
                 form.onsubmit = async (event) => {
                     event.preventDefault();
@@ -89,7 +89,7 @@
                 preview.style.cssText = 'display:none;max-width:100%;max-height:260px';
                 let photo = null;
                 let photoVersion = 0;
-                const send = node('button', 'ยืนยันซ่อมเสร็จพร้อมรูป', form);
+                const send = node('button', 'ยืนยันซ่อมเสร็จ', form);
                 send.className = 'btn btn-primary';
                 send.disabled = true;
                 file.onchange = () => {

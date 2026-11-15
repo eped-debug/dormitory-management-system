@@ -1992,27 +1992,36 @@ const App = {
             );
             this.payments = data.payments || [];
 
-            const tbody = document.getElementById('payments-tbody');
-            if (this.payments.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">ไม่มีรายการชำระเงินที่ต้องตรวจสอบ</td></tr>`;
-                return;
-            }
+            this.refreshPaymentFloors?.();
+            this.renderPayments();
+        } catch (err) {
+            console.error('Load payments error:', err);
+        }
+    },
 
-            let html = '';
-            this.payments.forEach((p) => {
-                let statusBadge = '<span class="badge badge-warning">รอตรวจสอบ</span>';
-                if (p.verify_status === 'verified')
-                    statusBadge = '<span class="badge badge-success">ยืนยันแล้ว</span>';
-                if (p.verify_status === 'rejected')
-                    statusBadge = '<span class="badge badge-danger">ปฏิเสธสลิป</span>';
+    renderPayments() {
+        const items = this.visiblePayments ? this.visiblePayments() : this.payments;
+        const tbody = document.getElementById('payments-tbody');
+        if (items.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">ไม่มีรายการชำระเงินที่ต้องตรวจสอบ</td></tr>`;
+            return;
+        }
 
-                html += `
+        let html = '';
+        items.forEach((p) => {
+            let statusBadge = '<span class="badge badge-warning">รอตรวจสอบ</span>';
+            if (p.verify_status === 'verified')
+                statusBadge = '<span class="badge badge-success">ยืนยันแล้ว</span>';
+            if (p.verify_status === 'rejected')
+                statusBadge = '<span class="badge badge-danger">ปฏิเสธสลิป</span>';
+
+            html += `
                     <tr>
                         <td style="font-weight: 700; color: var(--primary); font-size: 16px;">${p.room_number}</td>
                         <td style="font-weight: 600;">${p.tenant_name}</td>
                         <td>${p.billing_month ? p.billing_month.substring(0, 7) : '-'}</td>
-                        <td style="font-weight: 700; font-size: 16px; color: #1e3a8a;">${Number(p.amount).toLocaleString()} ฿</td>
-                        <td style="color: var(--text-muted); font-size: 13px;">${new Date(p.paid_at).toLocaleString('th-TH', { hour12: false })}</td>
+                        <td style="font-weight: 700; font-size: 16px; color: var(--primary);">${Number(p.amount).toLocaleString()} ฿</td>
+                        <td style="color: var(--text-muted); font-size: 13px;">${this.paymentDateTime(p.paid_at)}</td>
                         <td>
                             ${p.payment_proof_url ? `<a href="${p.payment_proof_url}" target="_blank"><img src="${p.payment_proof_url}" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px;"></a>` : '-'}
                         </td>
@@ -2024,11 +2033,8 @@ const App = {
                         </td>
                     </tr>
                 `;
-            });
-            tbody.innerHTML = html;
-        } catch (err) {
-            console.error('Load payments error:', err);
-        }
+        });
+        tbody.innerHTML = html;
     },
 
     openVerifySlipModal(paymentId) {

@@ -81,7 +81,7 @@ html[data-theme] .btn-secondary:hover {
 html[data-theme] .btn-success {
     background-color: var(--theme-green);
     background: var(--theme-green);
-    color: var(--theme-text);
+    color: #ffffff;
 }
 html[data-theme] .btn-success:hover {
     background-color: var(--theme-green);
@@ -90,14 +90,14 @@ html[data-theme] .btn-success:hover {
 html[data-theme] .btn-line {
     background-color: var(--theme-green);
     background: var(--theme-green);
-    color: var(--theme-text);
+    color: #ffffff;
 }
 html[data-theme] .btn-line:hover {
     background-color: var(--theme-green);
     background: var(--theme-green);
 }
 html[data-theme] .btn-danger {
-    color: var(--theme-text);
+    color: #ffffff;
 }
 html[data-theme] .btn-danger:hover {
     background-color: var(--theme-red);

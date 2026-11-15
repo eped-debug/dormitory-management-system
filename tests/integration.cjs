@@ -585,6 +585,14 @@ async function main() {
         'liff-token',
     );
     ok(!r.error, 'payment resubmission');
+    ok(
+        (
+            await db.query(
+                'SELECT paid_at = submitted_at AS matches FROM payments ORDER BY payment_id DESC LIMIT 1',
+            )
+        ).rows[0].matches,
+        'payment without transfer datetime uses the server submission timestamp',
+    );
     r = await request('/api/payments/2/verify', { verify_status: 'verified' });
     ok(!r.error, 'verify payment: ' + JSON.stringify(r));
     r = await request('/api/liff/check-registered?dorm_id=1&billing_month=2026-10', null, null, 'liff-token');

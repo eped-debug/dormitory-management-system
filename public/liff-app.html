@@ -283,6 +283,7 @@
         </style>
         <link rel="stylesheet" href="css/liff-gold.css" />
         <link rel="stylesheet" href="css/refinements.css?v=20261026-jpeg" />
+        <link rel="stylesheet" href="css/mobile-ui.css?v=20261115" />
     </head>
     <body>
         <!-- Header -->
@@ -550,17 +551,10 @@
                             แนบหลักฐานสลิปการโอนเงิน
                         </div>
                         <form onsubmit="LiffApp.submitPaymentSlip(event)">
-                            <div class="form-group">
-                                <label class="form-label"
-                                    >วันเวลาที่โอนเงิน: <span style="color: red">*</span></label
-                                >
-                                <input
-                                    type="datetime-local"
-                                    id="slip-paid-at"
-                                    class="form-control"
-                                    required=""
-                                />
-                            </div>
+                            <p class="payment-time-note">
+                                ระบบบันทึกวันที่และเวลาที่ส่งหลักฐานให้อัตโนมัติ
+                                เจ้าหน้าที่จะตรวจวันเวลาโอนจริงจากสลิป
+                            </p>
                             <div class="form-group">
                                 <label class="form-label"
                                     >รูปภาพสลิปโอนเงิน: <span style="color: red">*</span></label
@@ -615,7 +609,7 @@
                                 <label class="form-label">ระดับความเร่งด่วน:</label>
                                 <select id="repair-priority" class="form-control">
                                     <option value="normal">ปกติ</option>
-                                    <option value="urgent">ด่วนมาก (ฉุกเฉิน)</option>
+                                    <option value="urgent">เร่งด่วน</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -1303,7 +1297,6 @@
                     this.paymentSubmitting = true;
                     const submit = e.target.querySelector('button[type=submit]');
                     submit.disabled = true;
-                    const paid_at = document.getElementById('slip-paid-at').value;
 
                     try {
                         const res = await this.request('/api/liff/payments/submit', {
@@ -1313,7 +1306,6 @@
                                 bill_id: bill.bill_id,
                                 liff_user_id: this.liffUserId,
                                 amount: bill.total_amount ?? bill.base_amount,
-                                paid_at,
                                 slip_base64: this.currentSlipBase64,
                             }),
                         }).then((r) => r.json());
@@ -1421,6 +1413,7 @@
         <script src="js/liff-features.js?v=20261112"></script>
 
         <script src="js/equipment-liff.js?v=20261103-v2"></script>
-        <script src="js/liff-workflows.js?v=20261112-no-rich-menu"></script>
+        <script src="js/liff-workflows.js?v=20261116-mobile"></script>
+        <script src="js/liff-ui.js?v=20261115"></script>
     </body>
 </html>

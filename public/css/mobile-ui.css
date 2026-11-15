@@ -1,0 +1,401 @@
+/* Shared touch sizing, contrasting actions, and small-screen owner layout. */
+html[data-theme] .btn-success,
+html[data-theme] .btn-line,
+html[data-theme] .btn-danger,
+html[data-theme] .toast-message.toast-success,
+html[data-theme] .toast-message.toast-error {
+    color: #fff !important;
+}
+html[data-theme] .btn-success,
+html[data-theme] .btn-line,
+html[data-theme] .toast-message.toast-success {
+    background: #167347 !important;
+}
+html[data-theme] .btn-danger,
+html[data-theme] .toast-message.toast-error {
+    background: #b32636 !important;
+}
+.payment-date {
+    display: grid;
+    gap: 3px;
+    white-space: nowrap;
+}
+.payment-date span {
+    font-size: 12px;
+}
+.payment-filters {
+    margin-top: 16px;
+}
+.payment-filters label:last-child {
+    flex: 1;
+    min-width: min(100%, 200px);
+}
+.payment-pagination {
+    justify-content: flex-end;
+    align-items: center;
+}
+#payment-result-count {
+    color: var(--text-muted);
+    margin: 12px 0;
+    font-size: 14px;
+}
+.owner-sidebar-backdrop {
+    display: none;
+}
+@media (max-width: 900px) {
+    #app-layout .sidebar .menu-section {
+        display: block;
+        padding: 0;
+    }
+    #app-layout .sidebar .nav-item {
+        flex: none;
+    }
+    #app-layout .sidebar .menu-label {
+        display: block;
+    }
+    #app-layout.sidebar-collapsed .sidebar .menu-label {
+        display: none;
+    }
+    .owner-ui .stats-grid,
+    .owner-ui .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .owner-ui .panel-header > div,
+    .owner-ui .panel-actions,
+    .owner-ui .form-group {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .owner-ui .modal-content,
+    .owner-ui .workflow-dialog {
+        box-sizing: border-box;
+    }
+    .owner-ui .modal-body {
+        overflow-x: hidden;
+    }
+    .owner-ui .form-row {
+        flex-wrap: wrap;
+    }
+    .owner-ui .form-row > * {
+        min-width: 0;
+    }
+    .owner-ui .form-control {
+        max-width: 100%;
+        min-height: 44px;
+        font-size: 16px;
+    }
+    .owner-ui .btn {
+        min-height: 44px;
+        overflow-wrap: anywhere;
+    }
+    .owner-ui .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+    }
+    .owner-ui .panel-header {
+        align-items: stretch;
+    }
+    .owner-ui .people-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .owner-ui .people-filters select {
+        min-width: 0;
+        width: 100%;
+    }
+    .owner-ui .payment-month-filter {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: none;
+        gap: 6px;
+    }
+}
+@media (max-width: 600px) {
+    #app-layout .main-wrapper {
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+    #app-layout .sidebar {
+        width: 260px !important;
+        z-index: 1200;
+    }
+    #app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(-100%) !important;
+        visibility: hidden;
+    }
+    #app-layout #toggle-sidebar {
+        position: fixed;
+        left: 212px;
+        right: auto;
+        top: 12px;
+        visibility: visible;
+        z-index: 1202;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        width: 40px;
+        height: 40px;
+    }
+    #app-layout.sidebar-collapsed #toggle-sidebar {
+        left: 12px;
+        transform: none;
+    }
+    #app-layout:not(.sidebar-collapsed) .owner-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        background: #0f172a70;
+        z-index: 1199;
+        border: 0;
+    }
+    #app-layout .sidebar .brand > div:not(.brand-icon),
+    #app-layout .sidebar .nav-item > span {
+        white-space: normal;
+    }
+    #app-layout .topbar {
+        padding-left: 64px !important;
+    }
+    #app-layout .topbar-right {
+        flex-wrap: wrap;
+        gap: 6px;
+        max-width: 100%;
+    }
+    #app-layout .topbar-right .btn {
+        font-size: 12px;
+        padding: 6px 9px;
+    }
+    .owner-ui .content-area,
+    .owner-ui .page-content {
+        padding: 12px !important;
+    }
+    .owner-ui .panel-header,
+    .owner-ui .workflow-panel {
+        padding: 16px !important;
+    }
+    .owner-ui .settings-form-grid,
+    .owner-ui .form-row {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .owner-ui .panel-actions {
+        flex-wrap: wrap;
+    }
+    .owner-ui .panel-actions .btn {
+        flex: 1 1 140px;
+    }
+    .owner-ui .modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .owner-ui .modal-footer .btn {
+        flex: 1 1 110px;
+        min-width: 0;
+    }
+    .owner-ui .workflow-dialog {
+        width: calc(100vw - 24px);
+        padding: 16px;
+        max-height: 90dvh;
+    }
+    .owner-ui .payment-filters label:last-child {
+        grid-column: 1 / -1;
+    }
+    .owner-ui .room-card-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .owner-ui .toast-container {
+        max-width: calc(100vw - 24px);
+        right: 12px;
+    }
+}
+/* LIFF dialogs and platform-independent selects. */
+.liff-ui .tenant-dialog,
+.liff-ui .message-dialog {
+    box-sizing: border-box;
+    width: min(560px, calc(100vw - 24px));
+    margin: auto;
+    padding: 20px;
+    max-height: 90dvh;
+    overflow: auto;
+    border-radius: 18px;
+    color: var(--text-main);
+    background: var(--card-bg, #fff);
+}
+.liff-ui .dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.liff-ui .dialog-heading h3 {
+    margin: 0;
+    font-size: 17px;
+}
+.liff-ui .dialog-cancel-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.liff-ui .dialog-cancel-icon span {
+    font-size: 26px;
+}
+.liff-ui .dialog-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+    width: 100%;
+}
+.liff-ui .dialog-actions > .btn {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: 15px;
+    white-space: normal;
+    line-height: 1.5;
+}
+.liff-ui .dialog-actions:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+}
+.liff-ui .payment-time-note {
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    background: var(--bg-body, #f7f5ef);
+    border-radius: 10px;
+    margin-bottom: 16px;
+}
+.liff-select {
+    position: relative;
+    width: 100%;
+    margin-bottom: 4px;
+}
+.liff-native-select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden;
+    opacity: 0;
+    clip-path: inset(50%);
+    padding: 0 !important;
+    pointer-events: none;
+}
+.liff-select-trigger {
+    display: flex;
+    width: 100%;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    min-height: 48px;
+    border: 1px solid var(--border-color, #d8d4ca);
+    background: var(--card-bg, #fff);
+    color: var(--text-main, #28251e);
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+.liff-select-trigger > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.liff-select-trigger:focus-visible {
+    outline: 3px solid #a1844270;
+    outline-offset: 2px;
+}
+.liff-select-trigger:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.liff-select-panel {
+    position: fixed;
+    z-index: 3000;
+    box-sizing: border-box;
+    margin: 0;
+    max-height: min(280px, 40dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 12px;
+    border: 1px solid var(--border-color, #d8d4ca);
+    background: var(--card-bg, #fff);
+    color: var(--text-main, #28251e);
+    box-shadow: 0 12px 36px #29220e30;
+    padding: 6px;
+}
+.liff-select-panel[hidden] {
+    display: none;
+}
+.liff-select-option {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 12px;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.liff-select-option[aria-selected='true'],
+.liff-select-option.is-active {
+    background: #f0e9d9;
+    color: #624819;
+}
+.liff-select-option[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.priority-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+    background: #19764b;
+}
+.priority-dot.urgent {
+    background: #bd293b;
+}
+.priority-dot.medium {
+    background: #a76c05;
+}
+.liff-ui .btn:focus-visible {
+    outline: 3px solid #a1844270;
+    outline-offset: 2px;
+}
+@media (max-width: 600px) {
+    .owner-ui .table-responsive::before {
+        content: 'เลื่อนซ้าย–ขวาเพื่อดูข้อมูลทั้งหมด';
+        display: block;
+        position: sticky;
+        left: 0;
+        padding: 8px 0;
+        color: var(--text-muted);
+        font-size: 12px;
+        width: max-content;
+        max-width: 100%;
+    }
+}
+.liff-select-trigger .liff-select-label {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
