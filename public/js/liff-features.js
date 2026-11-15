@@ -391,7 +391,7 @@
         if (!issues.length) node('p', 'ยังไม่มีรายการแจ้งซ่อม', box);
         for (const issue of issues) {
             const row = button('', () => this.openRepairDetails(issue), box);
-            row.className = 'history-row repair-row';
+            row.className = 'history-row repair-row repair-history-card';
             node(
                 'strong',
                 issue.equipment_name_snapshot
@@ -399,31 +399,81 @@
                     : this.categoryLabel(issue.category),
                 row,
             );
-            node('small', dateTime(issue.scheduled_at), row);
+            node('small', 'นัดหมาย · ' + dateTime(issue.scheduled_at), row);
             node('span', this.statusLabel(issue.status), row).className = 'status-pill';
         }
     };
+    LiffApp.openRepairPhoto = function (source, title) {
+        const box = modal(title);
+        box.classList.add('repair-image-dialog');
+        const photo = node('img', undefined, box);
+        photo.src = source;
+        photo.alt = title;
+        photo.className = 'repair-full-image';
+    };
     LiffApp.openRepairDetails = function (issue) {
         const box = modal('รายการแจ้งซ่อม #' + issue.issue_id);
-        node('h4', this.categoryLabel(issue.category), box);
-        node('p', issue.description, box);
-        node('p', 'สถานะ: ' + this.statusLabel(issue.status), box);
-        node('p', 'นัดหมาย: ' + dateTime(issue.scheduled_at), box);
-        if (issue.appointment_status)
-            node('p', 'ผลตอบรับ: ' + this.statusLabel(issue.appointment_status), box);
-        if (issue.appointment_note) node('p', issue.appointment_note, box);
-        if (issue.image_url) {
-            const img = node('img', undefined, box);
-            img.src = issue.image_url;
-            img.alt = 'ภาพแจ้งซ่อม';
-            img.className = 'modal-image';
+        box.classList.add('repair-detail-dialog');
+        const hero = node('section', undefined, box);
+        hero.className = 'repair-detail-hero';
+        const symbol = node('span', 'construction', hero);
+        symbol.className = 'material-symbols-outlined repair-detail-icon';
+        const heading = node('div', undefined, hero);
+        node('small', 'อุปกรณ์ที่แจ้งซ่อม', heading);
+        node('h4', issue.equipment_name_snapshot || 'ไม่ระบุอุปกรณ์ในรายการเดิม', heading);
+        node('span', this.statusLabel(issue.status), hero).className = 'status-pill status-' + issue.status;
+        const facts = node('dl', undefined, box);
+        facts.className = 'repair-detail-facts';
+        for (const [title, value] of [
+            ['หมวดหมู่', issue.equipment_category_snapshot || 'ไม่ระบุหมวดในรายการเดิม'],
+            ['ความเร่งด่วน', issue.priority === 'urgent' ? 'เร่งด่วน' : 'ปกติ'],
+            ['วันที่แจ้ง', issue.reported_at ? dateTime(issue.reported_at) : 'ไม่ระบุในรายการเดิม'],
+        ]) {
+            const item = node('div', undefined, facts);
+            node('dt', title, item);
+            node('dd', value, item);
         }
-        if (issue.after_image_url) {
-            node('p', 'ภาพหลังซ่อม', box);
-            const after = node('img', undefined, box);
-            after.src = issue.after_image_url;
-            after.alt = 'ภาพหลังซ่อม';
-            after.className = 'modal-image';
+        const description = node('section', undefined, box);
+        description.className = 'repair-detail-section';
+        node('h4', 'รายละเอียดปัญหา', description);
+        node('p', issue.description || 'ไม่ระบุรายละเอียดในรายการเดิม', description);
+        const appointment = node('section', undefined, box);
+        appointment.className = 'repair-appointment-card';
+        const calendarIcon = node('span', 'event_available', appointment);
+        calendarIcon.className = 'material-symbols-outlined';
+        const appointmentInfo = node('div', undefined, appointment);
+        node('h4', 'นัดหมายเข้าซ่อม', appointmentInfo);
+        node('strong', dateTime(issue.scheduled_at), appointmentInfo);
+        if (issue.appointment_status)
+            node('p', 'การตอบรับ · ' + this.statusLabel(issue.appointment_status), appointmentInfo);
+        if (issue.appointment_note) node('p', issue.appointment_note, appointmentInfo);
+        const photos = node('section', undefined, box);
+        photos.className = 'repair-photo-grid';
+        for (const [title, source, hint] of [
+            ['ก่อนซ่อม', issue.image_url, 'รายการเดิมไม่มีภาพก่อนซ่อม'],
+            [
+                'หลังซ่อม',
+                issue.after_image_url,
+                issue.status === 'done' ? 'รายการเดิมไม่มีภาพหลังซ่อม' : 'แนบเมื่อยืนยันซ่อมเสร็จ',
+            ],
+        ]) {
+            const figure = node('figure', undefined, photos);
+            node('figcaption', 'ภาพ' + title, figure);
+            if (source) {
+                const preview = button('', () => this.openRepairPhoto(source, 'ภาพ' + title), figure);
+                preview.className = 'repair-photo-button';
+                preview.setAttribute('aria-label', 'ดูภาพ' + title + 'ขนาดเต็ม');
+                const photo = node('img', undefined, preview);
+                photo.src = source;
+                photo.alt = 'ภาพ' + title;
+                photo.loading = 'lazy';
+                node('span', 'แตะเพื่อขยาย', preview);
+            } else {
+                const empty = node('div', undefined, figure);
+                empty.className = 'repair-photo-missing';
+                node('span', 'add_photo_alternate', empty).className = 'material-symbols-outlined';
+                node('p', hint, empty);
+            }
         }
         const request = issue.cancellation_request;
         if (request)

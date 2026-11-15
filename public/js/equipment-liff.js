@@ -57,8 +57,8 @@
     LiffApp.submitRepairIssue = async function (event) {
         event.preventDefault();
         if (this.sendingRepair) return;
-        if (!equipment.value || !this.currentRepairPhotoBase64) {
-            DormUI.notice('เลือกอุปกรณ์หนึ่งรายการและถ่ายหรือแนบรูปก่อนซ่อม');
+        if (!category.value || !equipment.value || !this.currentRepairPhotoBase64) {
+            DormUI.notice('เลือกหมวด อุปกรณ์หนึ่งรายการ และถ่ายหรือแนบรูปก่อนซ่อม');
             return;
         }
         this.sendingRepair = true;

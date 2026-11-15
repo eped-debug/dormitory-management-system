@@ -84,6 +84,37 @@ async function main() {
             d.querySelector('.payment-pagination button:last-child').disabled,
         'empty filtered payment results disable paging',
     );
+    app.renderRepairRequests([
+        { action: 'appointment.reschedule', issue_id: 17, room_number: '202', reason: 'ไม่สะดวกวันเดิม' },
+    ]);
+    ok(
+        d.querySelectorAll('.repair-request-card').length === 1 &&
+            d.querySelector('.repair-request-reason').textContent === 'ไม่สะดวกวันเดิม',
+        'reschedule requests render as separate styled cards',
+    );
+    let openedIssue;
+    app.openRepairModal = (id) => {
+        openedIssue = id;
+    };
+    d.querySelector('.repair-request-card button').click();
+    await flush();
+    ok(openedIssue === 17, 'reschedule card opens the correct issue');
+    const thumbnail = d.createElement('a');
+    thumbnail.href = '/uploads/repairs/before-test.png';
+    thumbnail.innerHTML = '<img alt="ภาพก่อนซ่อม">';
+    d.getElementById('view-repairs').append(thumbnail);
+    const click = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+    thumbnail.querySelector('img').dispatchEvent(click);
+    ok(
+        click.defaultPrevented &&
+            d.querySelector('dialog[open] .evidence-image')?.src.endsWith('before-test.png'),
+        'owner repair photo opens in-page instead of a new tab',
+    );
+    d.querySelector('dialog[open]').close();
+    ok(
+        !d.querySelector('.time-wheel') && !d.body.textContent.includes('เวลา (24 ชั่วโมง)'),
+        'all owner time controls use compact presentation',
+    );
     owner.dom.window.close();
     const tenant = page('liff-app.html');
     const td = tenant.d,
@@ -148,6 +179,86 @@ async function main() {
         !td.getElementById('slip-paid-at') &&
             td.querySelector('.payment-time-note').textContent.includes('สลิป'),
         'payment submission explains automatic timestamp and actual bank-time verification',
+    );
+    liff.openRepairDetails({
+        issue_id: 17,
+        equipment_name_snapshot: 'ฝักบัว',
+        equipment_category_snapshot: 'ห้องน้ำ',
+        status: 'in_progress',
+        description: 'รั่ว',
+        image_url: '/uploads/repairs/before-test.png',
+        after_image_url: '/uploads/repairs/after-test.png',
+        scheduled_at: '2026-11-16T07:00:00Z',
+        appointment_status: 'confirmed',
+    });
+    await flush();
+    const details = td.querySelector('dialog.repair-detail-dialog');
+    ok(
+        details.querySelector('.repair-detail-hero h4').textContent === 'ฝักบัว' &&
+            details.querySelector('.repair-detail-facts').textContent.includes('ห้องน้ำ'),
+        'repair detail shows actual equipment and category in structured fields',
+    );
+    ok(
+        details.querySelectorAll('.repair-photo-grid figure').length === 2 &&
+            details.querySelector('.repair-appointment-card'),
+        'repair detail groups before/after photos and appointment information',
+    );
+    details.querySelector('.repair-photo-button').click();
+    await flush();
+    ok(
+        td.querySelector('.repair-image-dialog .repair-full-image')?.src.endsWith('before-test.png'),
+        'tenant repair thumbnail opens an enlarged in-page photo',
+    );
+    td.querySelector('.repair-image-dialog').close();
+    details.close();
+    liff.openRepairDetails({ issue_id: 1, category: 'plumbing', status: 'pending' });
+    await flush();
+    ok(
+        td.querySelectorAll('.repair-photo-missing').length === 2 &&
+            td.querySelector('.repair-detail-hero').textContent.includes('รายการเดิม'),
+        'legacy missing equipment and photos are explained without invented evidence',
+    );
+    td.querySelector('dialog.repair-detail-dialog').close();
+    const originalReader = tw.FileReader;
+    const readers = [];
+    tw.FileReader = class {
+        constructor() {
+            readers.push(this);
+        }
+        readAsDataURL() {}
+    };
+    liff.currentRepairPhotoBase64 = 'old-photo';
+    const photoInput = { files: [{ type: 'image/jpeg', size: 100 }], value: 'test' };
+    liff.previewRepairPhoto({ target: photoInput });
+    ok(!liff.currentRepairPhotoBase64, 'changing before-photo clears previous photo while reading');
+    liff.previewRepairPhoto({ target: { files: [], value: '' } });
+    readers[0].onload({ target: { result: 'stale-photo' } });
+    ok(!liff.currentRepairPhotoBase64, 'cancelled photo read cannot restore a stale image');
+    tw.FileReader = originalReader;
+    let repairPayload;
+    liff.request = async (url, options) => {
+        repairPayload = JSON.parse(options.body);
+        return { json: async () => ({ message: 'บันทึกแล้ว' }) };
+    };
+    liff.checkStatus = async () => {};
+    td.getElementById('repair-category').value = 'ห้องน้ำ';
+    td.getElementById('repair-category').dispatchEvent(new tw.Event('change'));
+    td.getElementById('repair-equipment').value = '1';
+    td.getElementById('repair-desc').value = 'น้ำรั่ว';
+    liff.currentRepairPhotoBase64 = 'data:image/png;base64,test-photo';
+    await liff.submitRepairIssue({
+        preventDefault() {},
+        target: td.getElementById('repair-equipment').closest('form'),
+    });
+    ok(
+        repairPayload.room_equipment_id === 1 && repairPayload.image_base64,
+        'repair submit preserves selected equipment and mandatory before-photo',
+    );
+    ok(
+        !liff.currentRepairPhotoBase64 &&
+            !td.getElementById('repair-category').value &&
+            !td.getElementById('repair-equipment').value,
+        'successful repair clears equipment and photo for the next report',
     );
     tenant.dom.window.close();
     console.log('Mobile owner and LIFF UI: ' + checks + ' checks passed.');

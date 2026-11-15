@@ -1794,7 +1794,7 @@ const App = {
                         <td>${priorityBadge}</td>
                         <td style="max-width: 250px;">${rep.description}</td>
                         <td>
-                            ${rep.image_url ? `<a href="${rep.image_url}" target="_blank"><img src="${rep.image_url}" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px;"></a>` : '-'}
+                            ${rep.image_url ? `<a href="${rep.image_url}" aria-label="ดูภาพก่อนซ่อม"><img src="${rep.image_url}" style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px;"></a>` : '-'}
                         </td>
                         <td style="color: var(--text-muted); font-size: 13px;">${new Date(rep.reported_at).toLocaleDateString('th-TH')}</td>
                         <td>${statusBadge}</td>
@@ -1820,10 +1820,26 @@ const App = {
         document.getElementById('repair-status-select').value = rep.status;
 
         const photoBox = document.getElementById('repair-photo-box');
-        if (rep.image_url) {
-            photoBox.innerHTML = `<img src="${rep.image_url}" style="max-width: 100%; max-height: 220px; border-radius: 8px; object-fit: contain;">`;
-        } else {
-            photoBox.innerHTML = '';
+        photoBox.replaceChildren();
+        photoBox.classList.add('repair-photo-grid');
+        for (const [title, source] of [
+            ['ภาพก่อนซ่อม', rep.image_url],
+            ['ภาพหลังซ่อม', rep.after_image_url],
+        ]) {
+            if (!source) continue;
+            const figure = document.createElement('figure');
+            const caption = document.createElement('figcaption');
+            caption.textContent = title;
+            const link = document.createElement('a');
+            link.href = source;
+            link.className = 'repair-photo-button';
+            link.setAttribute('aria-label', 'ดู' + title + 'ขนาดเต็ม');
+            const image = document.createElement('img');
+            image.src = source;
+            image.alt = title;
+            link.append(image);
+            figure.append(caption, link);
+            photoBox.append(figure);
         }
 
         this.openModal('modal-repair-details');

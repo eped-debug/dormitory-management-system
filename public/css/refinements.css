@@ -34,31 +34,6 @@ dialog[open] {
 .message-dialog .btn {
     margin: 12px 8px 0 0;
 }
-.split-clock {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    max-width: 235px;
-}
-.split-clock > div {
-    flex: 1;
-    min-width: 0;
-}
-.split-clock span:not(.clock-colon) {
-    font-size: 11px;
-    color: #777;
-}
-.split-clock input,
-.split-clock select {
-    text-align: center;
-    font-size: 16px;
-    min-width: 0;
-    width: 100%;
-}
-.clock-colon {
-    font-size: 24px;
-    padding-bottom: 6px;
-}
 .split-date-time {
     display: flex;
     flex-wrap: wrap;
@@ -299,31 +274,4 @@ input[type='hidden'] {
     .account-toggle #user-display-email {
         display: none;
     }
-}
-
-.time-wheel {
-    align-items: center;
-}
-.time-wheel select {
-    height: 126px;
-    padding: 0;
-    overflow-y: auto;
-    scroll-behavior: smooth;
-    border-radius: 10px;
-    font-variant-numeric: tabular-nums;
-}
-.time-wheel option {
-    text-align: center;
-    padding: 9px 18px;
-    min-height: 40px;
-    font-size: 18px;
-}
-.time-wheel .clock-colon {
-    align-self: center;
-    padding-top: 20px;
-    padding-bottom: 0;
-}
-.time-wheel select:focus {
-    outline: 2px solid #5264e8;
-    outline-offset: 2px;
 }

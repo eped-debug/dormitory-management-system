@@ -361,9 +361,6 @@ html[data-theme] .message-dialog {
     border-left: 1px solid var(--theme-border);
     border-left-color: var(--theme-border);
 }
-html[data-theme] .split-clock span:not(.clock-colon) {
-    color: var(--theme-muted);
-}
 html[data-theme] .account-menu {
     background-color: var(--theme-card);
     background: var(--theme-card);
@@ -452,10 +449,6 @@ html[data-theme] .guide-navigation {
 html[data-theme] .guide-count {
     color: var(--theme-gold);
 }
-html[data-theme] .time-wheel select:focus {
-    outline: 2px solid var(--theme-gold-border);
-}
-
 html[data-theme] {
     --bg-main: var(--theme-bg);
     --sidebar-bg: var(--theme-header);

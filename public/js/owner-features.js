@@ -186,12 +186,18 @@
     // In-place slip preview, including the thumbnail in the payments table.
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[href]');
-        if (!link || !link.closest('#view-payments, #modal-verify-slip')) return;
+        if (
+            !link ||
+            !link.closest('#view-payments, #modal-verify-slip, #view-repairs, #modal-repair-details') ||
+            !link.querySelector('img')
+        )
+            return;
         event.preventDefault();
-        const box = dialog('หลักฐานการชำระเงิน');
+        const repair = !!link.closest('#view-repairs, #modal-repair-details');
+        const box = dialog(repair ? 'ภาพประกอบการแจ้งซ่อม' : 'หลักฐานการชำระเงิน');
         const img = node('img', undefined, box);
         img.src = link.href;
-        img.alt = 'สลิปชำระเงิน';
+        img.alt = repair ? 'ภาพประกอบการแจ้งซ่อม' : 'สลิปชำระเงิน';
         img.className = 'evidence-image';
     });
     const paymentFilter = node('label', 'รอบเดือนที่เรียกเก็บ');
@@ -515,14 +521,15 @@
         const date = node('input', undefined, dateLabel);
         date.type = 'date';
         date.className = 'form-control';
-        const timeLabel = node('label', 'เวลา (24 ชั่วโมง)', wrap);
+        const timeLabel = node('label', 'เวลา', wrap);
         const time = node('input', undefined, timeLabel);
         time.type = 'text';
         time.placeholder = '14:30';
         time.className = 'form-control';
         time.pattern = '([01][0-9]|2[0-3]):[0-5][0-9]';
         const sync = () => {
-            input.value = date.value && time.value ? date.value + 'T' + time.value : '';
+            input.value =
+                date.value && time.value && time.checkValidity() ? date.value + 'T' + time.value : '';
         };
         date.oninput = sync;
         time.oninput = sync;
@@ -544,7 +551,7 @@
                     (fields.date.value || fields.time.value) &&
                     (!fields.date.value || !/^([01]\d|2[0-3]):[0-5]\d$/.test(fields.time.value))
                 ) {
-                    this.showToast('กรุณาเลือกวันและเวลาแบบ 24 ชั่วโมง เช่น 14:30', 'warning');
+                    this.showToast('กรุณาเลือกวันและเวลาให้ครบ เช่น 14:30', 'warning');
                     return;
                 }
             }

@@ -1428,6 +1428,31 @@ async function main() {
         'liff-token',
     );
     ok(r.status === 400, 'before-photo is mandatory');
+    const missingCategory = (
+        await db.query(
+            "INSERT INTO room_equipment(dorm_id,room_id,equipment_name) VALUES($1,$2,'ไม่มีหมวด') RETURNING room_equipment_id",
+            [1, currentStay.room_id],
+        )
+    ).rows[0];
+    r = await request(
+        '/api/liff/issues/submit',
+        {
+            room_equipment_id: missingCategory.room_equipment_id,
+            description: 'เสีย',
+            image_base64: doc.base64_content,
+        },
+        'POST',
+        'liff-token',
+    );
+    ok(r.status === 403, 'equipment without category cannot create a repair');
+    r = await request(
+        '/api/liff/issues/submit',
+        { description: 'เสีย', image_base64: doc.base64_content },
+        'POST',
+        'liff-token',
+    );
+    ok(r.status === 400, 'missing equipment cannot create a repair');
+
     r = await request(
         '/api/liff/issues/submit',
         {
@@ -1483,6 +1508,12 @@ async function main() {
     ok(!r.error, 'owner requests completion without taking photo');
     r = await request('/api/liff/issues/' + repair.issue_id + '/complete', {}, 'POST', 'liff-token');
     ok(r.status === 400, 'tenant completion requires after-photo');
+    ok(
+        (await db.query('SELECT status,after_image_url FROM issues WHERE issue_id=$1', [repair.issue_id]))
+            .rows[0].status === 'in_progress',
+        'missing after-photo leaves repair unfinished',
+    );
+
     r = await request(
         '/api/liff/issues/' + repair.issue_id + '/complete',
         { after_image_base64: doc.base64_content },

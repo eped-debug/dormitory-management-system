@@ -508,7 +508,20 @@ module.exports = function createLiffService(ctx) {
                 await requests.lockTenantIssue(db, context.params.id, context.lineUserId, context.lineDormId)
             ).rows[0];
             if (!issue) throw fail('ไม่พบงานซ่อมของท่าน', 404);
-            if (issue.status === 'done') return;
+            if (
+                !issue.image_url?.trim() ||
+                !issue.equipment_name_snapshot?.trim() ||
+                !issue.equipment_category_snapshot?.trim()
+            )
+                throw fail(
+                    'ข้อมูลแจ้งซ่อมเดิมไม่ครบ ต้องมีหมวด อุปกรณ์ และภาพก่อนซ่อม กรุณาติดต่อเจ้าของหอพัก',
+                    409,
+                );
+            if (issue.status === 'done') {
+                if (!issue.after_image_url?.trim())
+                    throw fail('รายการนี้ยังไม่มีภาพหลังซ่อม กรุณาติดต่อเจ้าของหอพัก', 409);
+                return;
+            }
             const request = (
                 await requests.latestRequest(db, context.lineDormId, 'issues', issue.issue_id, [
                     'issue.completion_requested',
@@ -552,7 +565,7 @@ module.exports = function createLiffService(ctx) {
             if (!stay) throw fail('ไม่พบห้องพักของท่าน', 403);
             const equipment = (
                 await db.query(
-                    'SELECT * FROM room_equipment WHERE room_equipment_id=$1 AND room_id=$2 AND dorm_id=$3 AND is_active AND is_repairable AND category_name IS NOT NULL FOR SHARE',
+                    "SELECT * FROM room_equipment WHERE room_equipment_id=$1 AND room_id=$2 AND dorm_id=$3 AND is_active AND is_repairable AND NULLIF(btrim(category_name),'') IS NOT NULL AND NULLIF(btrim(equipment_name),'') IS NOT NULL FOR SHARE",
                     [Number(b.room_equipment_id), stay.room_id, context.lineDormId],
                 )
             ).rows[0];

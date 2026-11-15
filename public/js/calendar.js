@@ -61,77 +61,34 @@
             input?.focus();
         });
     function splitTime(input) {
-        if (input.dataset.splitClock) return;
+        if (input.dataset.splitClock) return { wrap: input, fields: [input] };
         input.dataset.splitClock = '1';
-        const initial = input.value;
-        input.type = 'hidden';
-        const wrap = document.createElement('div');
-        wrap.className = 'split-clock time-wheel';
-        input.after(wrap);
-        const fields = ['ชั่วโมง', 'นาที'].map((title, index) => {
-            const group = document.createElement('div');
-            const label = document.createElement('span');
-            label.textContent = title;
-            const field = document.createElement('select');
-            field.size = 3;
-            field.disabled = input.disabled;
-            const blank = document.createElement('option');
-            blank.value = '';
-            blank.textContent = '—';
-            blank.disabled = true;
-            blank.selected = true;
-            field.append(blank);
-            for (let n = 0; n < (index ? 60 : 24); n++) {
-                const option = document.createElement('option');
-                option.value = String(n).padStart(2, '0');
-                option.textContent = option.value;
-                field.append(option);
-            }
-            field.className = 'form-control';
-            field.setAttribute('aria-label', title);
-            group.append(label, field);
-            wrap.append(group);
-            if (index === 0) {
-                const colon = document.createElement('span');
-                colon.textContent = ':';
-                colon.className = 'clock-colon';
-                wrap.append(colon);
-            }
-            return field;
-        });
-        const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-        const render = (value) => {
-            const parts = /^(\d{1,2}):(\d{2})/.exec(value || '');
-            fields[0].value = parts ? parts[1] : '';
-            fields[1].value = parts ? parts[2] : '';
-        };
-        Object.defineProperty(input, 'value', {
-            configurable: true,
-            get() {
-                return descriptor.get.call(input);
+        input.type = 'text';
+        input.classList.add('form-control', 'compact-time');
+        input.inputMode = 'numeric';
+        input.placeholder = '14:30';
+        input.pattern = '([01][0-9]|2[0-3]):[0-5][0-9]';
+        input.maxLength = 5;
+        input.autocomplete = 'off';
+        input.title = 'เวลา เช่น 14:30';
+        if (!input.labels?.length && !input.hasAttribute('aria-label'))
+            input.setAttribute('aria-label', 'เวลา');
+        input.addEventListener(
+            'input',
+            () => {
+                const value = input.value;
+                if (/^\d{3,4}$/.test(value)) input.value = value.slice(0, 2) + ':' + value.slice(2);
             },
-            set(value) {
-                descriptor.set.call(input, value);
-                render(value);
-            },
+            true,
+        );
+        input.addEventListener('blur', () => {
+            const parts = /^(\d{1,2}):(\d{1,2})$/.exec(input.value.trim());
+            if (parts && Number(parts[1]) < 24 && Number(parts[2]) < 60) {
+                input.value = parts[1].padStart(2, '0') + ':' + parts[2].padStart(2, '0');
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
         });
-        const sync = () => {
-            const valid = fields.every((field) => field.value !== '' && field.checkValidity());
-            descriptor.set.call(
-                input,
-                valid ? fields.map((field) => String(Number(field.value)).padStart(2, '0')).join(':') : '',
-            );
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-        };
-        fields.forEach((field) => {
-            field.oninput = sync;
-            field.onchange = sync;
-            field.onblur = () => {
-                if (field.value !== '') field.value = String(Number(field.value)).padStart(2, '0');
-            };
-        });
-        render(initial);
-        return { wrap, fields };
+        return { wrap: input, fields: [input] };
     }
     function splitDateTime(input) {
         if (input.dataset.splitDateTime) return;
@@ -153,7 +110,10 @@
         const clock = splitTime(time);
         clock.fields.forEach((field) => (field.required = required));
         const sync = () => {
-            input.value = date.value && time.value ? date.value + 'T' + time.value + ':00+07:00' : '';
+            input.value =
+                date.value && time.value && time.checkValidity()
+                    ? date.value + 'T' + time.value + ':00+07:00'
+                    : '';
         };
         date.oninput = sync;
         time.addEventListener('input', sync);

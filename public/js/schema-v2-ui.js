@@ -162,6 +162,8 @@
     }
     const photoBox = $('repair-photo-box');
     const equipmentContext = node('p', '', photoBox.parentElement);
+    equipmentContext.className = 'repair-equipment-context';
+    photoBox.before(equipmentContext);
     const open = App.openRepairModal;
     App.openRepairModal = function (id) {
         open.call(this, id);
@@ -173,12 +175,6 @@
             (issue?.completion_requested && issue.status === 'in_progress'
                 ? ' · รอผู้เช่าถ่ายรูปหลังซ่อมและยืนยัน'
                 : '');
-        if (issue?.after_image_url) {
-            const image = node('img', undefined, equipmentContext);
-            image.src = issue.after_image_url;
-            image.alt = 'รูปหลังซ่อมจากผู้เช่า';
-            image.style.cssText = 'display:block;max-height:220px;max-width:100%';
-        }
     };
     const panel = node('section', undefined, $('view-dashboard'));
     panel.className = 'panel-card';

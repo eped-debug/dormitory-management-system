@@ -295,30 +295,24 @@ async function main() {
     clockInput.value = '00:05';
     const clock = owner.w.DormUI.splitTime(clockInput);
     ok(
-        clock.fields.every((f) => f.tagName === 'SELECT' && f.size === 3),
-        'clock uses scrollable 24-hour selectors',
+        clock.fields.length === 1 && clock.fields[0] === clockInput && clockInput.type === 'text',
+        'time uses one compact field',
     );
-    ok(
-        clock.fields[0].options.length === 25 && clock.fields[1].options.length === 61,
-        'time selectors contain exactly 24 hours and 60 minutes plus blank option',
-    );
-    clock.fields[0].value = '16';
-    clock.fields[1].value = '45';
-    clock.fields[1].dispatchEvent(new owner.w.Event('change'));
-    ok(clockInput.value === '16:45', 'scroll selection change saves 24-hour time');
-    clockInput.value = '00:05';
-    ok(clock.fields[0].value === '00' && clock.fields[1].value === '05', 'split clock preserves midnight');
-    clock.fields[0].value = '23';
-    clock.fields[1].value = '59';
-    clock.fields[1].dispatchEvent(new owner.w.Event('input'));
-    ok(clockInput.value === '23:59', 'split fields combine valid 24-hour time');
-    clock.fields[1].value = '60';
-    clock.fields[1].dispatchEvent(new owner.w.Event('input'));
-    ok(clockInput.value === '', 'invalid minute cannot be submitted');
+    ok(clockInput.value === '00:05', 'compact time preserves midnight');
+    clockInput.value = '1645';
+    clockInput.dispatchEvent(new owner.w.Event('input'));
+    ok(clockInput.value === '16:45', 'numeric time entry inserts the colon');
+    clockInput.value = '23:59';
+    ok(clockInput.checkValidity(), 'last valid minute is accepted');
+    clockInput.value = '23:60';
+    ok(!clockInput.checkValidity(), 'invalid minute cannot be submitted');
+    clockInput.value = '9:5';
+    clockInput.dispatchEvent(new owner.w.Event('blur'));
+    ok(clockInput.value === '09:05', 'blur normalizes single digit hour and minute');
     clockInput.value = '09:30';
     ok(
-        clock.fields[0].value === '09' && clock.fields[1].value === '30',
-        'saved time repopulates both fields',
+        clockInput.value === '09:30' && !d.querySelector('.time-wheel'),
+        'saved time repopulates the single field without old wheels',
     );
     ok(
         tenant.w.DormDates.month('2026-09-30T17:30:00Z') === '2026-10',

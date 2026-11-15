@@ -280,42 +280,81 @@
         'ดูคำขอเลื่อนนัดและยกเลิก',
         async () => {
             const result = await App.api(base() + '/issue-requests');
-            requests.replaceChildren();
-            for (const row of result.requests) {
-                const p = document.createElement('p');
-                p.textContent =
-                    (row.action === 'issue.cancel_requested' ? 'ขอยกเลิกการซ่อม' : 'ขอเลื่อนนัด') +
-                    ' ห้อง ' +
-                    row.room_number +
-                    ' • ' +
-                    row.reason;
-                requests.appendChild(p);
-                if (row.action === 'appointment.reschedule')
-                    button('จัดนัดหมายใหม่', () => App.openRepairModal(row.issue_id), p);
-                if (row.action === 'issue.cancel_requested')
-                    for (const [label, decision] of [
-                        ['อนุมัติยกเลิก', 'approve'],
-                        ['ไม่อนุมัติ', 'reject'],
-                    ])
-                        button(
-                            label,
-                            async () => {
-                                const reason = await DormUI.prompt('เหตุผลประกอบผลพิจารณา');
-                                if (!reason) return;
-                                const r = await App.api(
-                                    '/api/issues/' + row.target_id + '/cancel-request-review',
-                                    { method: 'POST', body: JSON.stringify({ decision, reason }) },
-                                );
-                                App.showToast(r.message, 'success');
-                                await App.loadRepairs();
-                                requestButton.click();
-                            },
-                            p,
-                        );
-            }
+            App.renderRepairRequests(result.requests || []);
         },
         repairs,
     );
+    const requestNode = (tag, text, parent) => {
+        const el = document.createElement(tag);
+        if (text !== undefined) el.textContent = text;
+        parent?.append(el);
+        return el;
+    };
+    App.renderRepairRequests = function (rows) {
+        requests.replaceChildren();
+        requests.classList.add('repair-request-panel');
+        const header = requestNode('div', undefined, requests);
+        header.className = 'panel-header';
+        const title = requestNode('div', undefined, header);
+        title.className = 'panel-title';
+        requestNode('span', 'event_repeat', title).className = 'material-symbols-outlined';
+        requestNode('h3', 'คำขอเลื่อนนัดและยกเลิก', title);
+        requestNode('span', rows.length + ' รายการ', header).className = 'badge badge-warning';
+        const list = requestNode('div', undefined, requests);
+        list.className = 'repair-request-list';
+        if (!rows.length) requestNode('p', 'ไม่มีคำขอที่รอพิจารณา', list).className = 'repair-request-empty';
+        for (const row of rows) {
+            const card = requestNode('article', undefined, list);
+            card.className = 'repair-request-card';
+            const heading = requestNode('div', undefined, card);
+            heading.className = 'repair-request-heading';
+            requestNode(
+                'span',
+                row.action === 'issue.cancel_requested' ? 'cancel' : 'event_repeat',
+                heading,
+            ).className = 'material-symbols-outlined';
+            const info = requestNode('div', undefined, heading);
+            requestNode(
+                'h4',
+                (row.action === 'issue.cancel_requested' ? 'ขอยกเลิกการซ่อม' : 'ขอเลื่อนนัด') +
+                    ' · ห้อง ' +
+                    row.room_number,
+                info,
+            );
+            requestNode('small', 'รอเจ้าหน้าที่พิจารณา', info);
+            requestNode('p', row.reason || 'ไม่ระบุเหตุผล', card).className = 'repair-request-reason';
+            const actions = requestNode('div', undefined, card);
+            actions.className = 'workflow-actions';
+            if (row.action === 'appointment.reschedule')
+                button('จัดนัดหมายใหม่', () => App.openRepairModal(row.issue_id), actions).classList.add(
+                    'btn-primary',
+                );
+            if (row.action === 'issue.cancel_requested')
+                for (const [label, decision] of [
+                    ['อนุมัติยกเลิก', 'approve'],
+                    ['ไม่อนุมัติ', 'reject'],
+                ])
+                    button(
+                        label,
+                        async () => {
+                            const reason = await DormUI.prompt('เหตุผลประกอบผลพิจารณา');
+                            if (!reason?.trim()) return;
+                            const response = await App.api(
+                                '/api/issues/' + row.target_id + '/cancel-request-review',
+                                {
+                                    method: 'POST',
+                                    body: JSON.stringify({ decision, reason }),
+                                },
+                            );
+                            App.showToast(response.message, 'success');
+                            await App.loadRepairs();
+                            requestButton.click();
+                        },
+                        actions,
+                    );
+        }
+    };
+    App.renderRepairRequests([]);
     App.refreshRepairRequests = () => requestButton.click();
     const oldUpdate = App.submitUpdateRepair;
     const oldOpenRepair = App.openRepairModal;

@@ -282,8 +282,9 @@
             }
         </style>
         <link rel="stylesheet" href="css/liff-gold.css" />
-        <link rel="stylesheet" href="css/refinements.css?v=20261026-jpeg" />
+        <link rel="stylesheet" href="css/refinements.css?v=20261116-repairs" />
         <link rel="stylesheet" href="css/mobile-ui.css?v=20261115" />
+        <link rel="stylesheet" href="css/repair-ui.css?v=20261116" />
     </head>
     <body>
         <!-- Header -->
@@ -618,6 +619,7 @@
                                 >
                                 <textarea
                                     id="repair-desc"
+                                    maxlength="5000"
                                     class="form-control"
                                     rows="3"
                                     placeholder="ระบุอาการชำรุดเสียหาย..."
@@ -788,7 +790,7 @@
         </nav>
 
         <!-- Client-side LIFF Logic -->
-        <script src="js/calendar.js?v=20261026-jpeg"></script>
+        <script src="js/calendar.js?v=20261116-repairs"></script>
         <script src="js/invoice.js?v=20261104-pages-invoice"></script>
         <script>
             const LiffApp = {
@@ -1323,14 +1325,28 @@
                 },
 
                 previewRepairPhoto(event) {
+                    const version = (this.repairPhotoVersion = (this.repairPhotoVersion || 0) + 1);
+                    this.currentRepairPhotoBase64 = null;
+                    const img = document.getElementById('repair-preview-img');
+                    img.style.display = 'none';
+                    img.removeAttribute('src');
                     const file = event.target.files[0];
                     if (!file) return;
+                    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+                        event.target.value = '';
+                        DormUI.notice('ใช้รูป JPG หรือ PNG ขนาดไม่เกิน 8 MB');
+                        return;
+                    }
                     const reader = new FileReader();
                     reader.onload = (e) => {
+                        if (version !== this.repairPhotoVersion) return;
                         this.currentRepairPhotoBase64 = e.target.result;
-                        const img = document.getElementById('repair-preview-img');
                         img.src = e.target.result;
                         img.style.display = 'block';
+                    };
+                    reader.onerror = () => {
+                        if (version === this.repairPhotoVersion)
+                            DormUI.notice('อ่านรูปไม่สำเร็จ กรุณาเลือกรูปใหม่');
                     };
                     reader.readAsDataURL(file);
                 },
@@ -1356,6 +1372,15 @@
                         }).then((r) => r.json());
 
                         if (res.error) throw new Error(res.error);
+                        this.repairPhotoVersion = (this.repairPhotoVersion || 0) + 1;
+                        this.currentRepairPhotoBase64 = null;
+                        e.target.reset();
+                        const preview = document.getElementById('repair-preview-img');
+                        preview.removeAttribute('src');
+                        preview.style.display = 'none';
+                        document
+                            .getElementById('repair-category')
+                            .dispatchEvent(new Event('change', { bubbles: true }));
                         DormUI.notice(res.message);
                         await this.checkStatus();
                     } catch (err) {
@@ -1410,9 +1435,9 @@
                 LiffApp.init();
             });
         </script>
-        <script src="js/liff-features.js?v=20261112"></script>
+        <script src="js/liff-features.js?v=20261116-repairs"></script>
 
-        <script src="js/equipment-liff.js?v=20261103-v2"></script>
+        <script src="js/equipment-liff.js?v=20261116-repairs"></script>
         <script src="js/liff-workflows.js?v=20261116-mobile"></script>
         <script src="js/liff-ui.js?v=20261115"></script>
     </body>

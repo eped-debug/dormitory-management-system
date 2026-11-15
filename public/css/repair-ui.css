@@ -1,0 +1,320 @@
+/* Compact time entry and repair presentation shared by owner and tenant screens. */
+.compact-time.form-control {
+    width: 150px;
+    max-width: 100%;
+    min-height: 44px;
+    height: 46px;
+    padding: 10px 14px;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+}
+.appointment-fields label {
+    flex: 0 1 220px;
+    min-width: min(140px, 100%);
+}
+.appointment-fields label:last-child {
+    flex-basis: 150px;
+}
+.repair-request-panel {
+    overflow: hidden;
+    padding: 0 !important;
+}
+.repair-request-panel .panel-header {
+    margin: 0;
+    padding: 20px 24px;
+}
+.repair-request-panel .panel-title {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.repair-request-panel h3 {
+    font-size: 17px;
+}
+.repair-request-list {
+    display: grid;
+    gap: 14px;
+    padding: 20px 24px;
+}
+.repair-request-card {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 18px;
+    background: var(--card-bg);
+}
+.repair-request-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.repair-request-heading > .material-symbols-outlined {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--warning-light, #fff2db);
+    color: var(--primary);
+    flex: none;
+}
+.repair-request-heading h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.repair-request-heading small,
+.repair-request-empty {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+.repair-request-reason {
+    margin: 16px 0;
+    padding: 14px;
+    background: var(--bg-main, #f7f8fb);
+    border-radius: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+.repair-request-card .workflow-actions {
+    justify-content: flex-end;
+    margin-bottom: 0;
+}
+.liff-ui .repair-detail-dialog {
+    padding: 20px;
+}
+.repair-detail-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    border-radius: 14px;
+    background: #f5f0e5;
+}
+.repair-detail-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    background: #e9ddc2;
+    color: #75571f;
+    border-radius: 12px;
+}
+.repair-detail-hero > div {
+    min-width: 0;
+    flex: 1;
+}
+.repair-detail-hero small {
+    color: #776b53;
+    font-size: 12px;
+}
+.repair-detail-hero h4 {
+    margin: 4px 0 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+.repair-detail-hero .status-pill {
+    font-size: 12px;
+    white-space: normal;
+    text-align: center;
+}
+.repair-detail-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+}
+.repair-detail-facts > div:last-child {
+    grid-column: 1 / -1;
+}
+.repair-detail-facts dt {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+.repair-detail-facts dd {
+    margin: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.repair-detail-section {
+    margin: 18px 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+.repair-detail-section h4,
+.repair-appointment-card h4 {
+    font-size: 14px;
+    margin: 0 0 8px;
+}
+.repair-detail-section p {
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+.repair-appointment-card {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e5d7b9;
+    border-radius: 14px;
+    background: #faf7ef;
+    margin: 16px 0;
+}
+.repair-appointment-card > span {
+    color: #96712c;
+    flex: none;
+}
+.repair-appointment-card > div {
+    min-width: 0;
+}
+.repair-appointment-card strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+.repair-appointment-card p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+.repair-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+.repair-photo-grid figure {
+    margin: 0;
+    min-width: 0;
+}
+.repair-photo-grid figcaption {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.repair-photo-button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+    font: inherit;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.repair-photo-button img {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+.repair-photo-button span {
+    display: block;
+    font-size: 11px;
+    padding: 8px;
+}
+.repair-photo-missing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+    min-height: 184px;
+    padding: 12px;
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+    background: #f9f8f4;
+    color: var(--text-muted);
+}
+.repair-photo-missing p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+.repair-full-image {
+    display: block;
+    width: 100%;
+    max-height: 72dvh;
+    object-fit: contain;
+    margin-top: 16px;
+    border-radius: 10px;
+}
+.liff-ui .repair-history-card {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    text-align: left;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 12px 0;
+    font-family: inherit;
+}
+.repair-history-card strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.repair-history-card small {
+    font-size: 12px;
+}
+.repair-history-card .status-pill {
+    font-size: 11px;
+}
+.liff-ui .dialog-actions > :last-child:nth-child(odd):not(:only-child) {
+    grid-column: 1 / -1;
+}
+@media (max-width: 380px) {
+    .repair-detail-hero {
+        flex-wrap: wrap;
+    }
+    .repair-detail-hero .status-pill {
+        margin-left: 56px;
+    }
+    .repair-photo-button img {
+        height: 120px;
+    }
+    .repair-photo-missing {
+        min-height: 154px;
+    }
+}
+@media (max-width: 600px) {
+    .repair-request-list {
+        padding: 14px;
+    }
+    .repair-request-card {
+        padding: 14px;
+    }
+    .repair-request-card .workflow-actions .btn {
+        flex: 1 1 130px;
+    }
+}
+.repair-equipment-context {
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    background: var(--bg-main);
+    border-radius: 10px;
+    font-size: 14px;
+}
+.liff-ui .repair-detail-dialog .dialog-actions {
+    position: sticky;
+    bottom: -20px;
+    padding: 12px 0;
+    margin-bottom: 0;
+    background: var(--card-bg, #fff);
+    z-index: 1;
+}
+.liff-ui .repair-detail-dialog > .dialog-heading {
+    position: sticky;
+    top: -20px;
+    padding: 8px 0;
+    background: var(--card-bg, #fff);
+    z-index: 2;
+}
