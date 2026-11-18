@@ -280,9 +280,12 @@
             const room = this.meters[index];
             if (!room) return;
             row.dataset.roomId = room.room_id;
-            row.onclick = () => {
+            const selectRoom = () => {
                 if (this.selectedMeterRoom?.room_id !== room.room_id) this.showMeterRoom(room);
             };
+            row.onclick = selectRoom;
+            const input = row.querySelector('.meter-input');
+            if (input) input.onfocus = selectRoom;
         });
         this.showMeterRoom(this.meters[0]);
     };

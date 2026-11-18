@@ -115,6 +115,39 @@ async function main() {
         d.getElementById('meter-photo-preview-img').getAttribute('src').endsWith('101.jpg'),
         'first room photo selected',
     );
+    const meterFields = d.querySelectorAll('#meters-tbody .meter-input');
+    meterFields[0].focus();
+    meterFields[1].focus();
+    ok(
+        app.selectedMeterRoom.room_id === 2 &&
+            d.getElementById('meter-photo-preview-img').getAttribute('src').endsWith('102.jpg') &&
+            d.querySelectorAll('#meters-tbody tr')[1].classList.contains('selected-meter'),
+        'keyboard focus follows the next room photo and highlight',
+    );
+    app.currentMeterPhotoBase64 = 'draft for room 102';
+    meterFields[1].dispatchEvent(new owner.w.FocusEvent('focus'));
+    ok(
+        app.currentMeterPhotoBase64 === 'draft for room 102',
+        'refocusing the same room preserves its upload draft',
+    );
+    meterFields[0].focus();
+    ok(
+        app.selectedMeterRoom.room_id === 1 &&
+            d.getElementById('meter-photo-preview-img').getAttribute('src').endsWith('101.jpg') &&
+            !app.currentMeterPhotoBase64,
+        'backward keyboard focus restores the previous room and clears another room upload',
+    );
+    const secondPhoto = app.meters[1].photo_url;
+    app.meters[1].photo_url = null;
+    meterFields[1].focus();
+    ok(
+        !d.getElementById('meter-photo-preview-img').getAttribute('src') &&
+            d.getElementById('meter-photo-preview-wrap').style.display === 'block' &&
+            d.getElementById('meter-photo-context').textContent.includes('102'),
+        'focusing a room without a photo clears the previous room image',
+    );
+    app.meters[1].photo_url = secondPhoto;
+    meterFields[0].focus();
     d.querySelectorAll('#meters-tbody tr')[1].click();
     ok(
         d.getElementById('meter-photo-preview-img').getAttribute('src').endsWith('102.jpg') &&
