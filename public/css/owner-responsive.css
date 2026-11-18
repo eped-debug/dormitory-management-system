@@ -288,3 +288,12 @@ body {
         max-width: 100%;
     }
 }
+.meter-photo-help {
+    margin-top: 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+#meter-photo-room {
+    margin: 6px 0 12px;
+}

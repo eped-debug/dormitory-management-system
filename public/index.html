@@ -922,7 +922,8 @@
                                         <input
                                             type="file"
                                             id="meter-photo-file-input"
-                                            accept="image/*"
+                                            accept="image/jpeg,image/png"
+                                            capture="environment"
                                             style="display: none"
                                             onchange="App.handleMeterPhotoUpload(event)"
                                         />
@@ -961,7 +962,7 @@
                                         onclick="document.getElementById('meter-photo-file-input').click()"
                                     >
                                         <span class="material-symbols-outlined">upload</span>
-                                        อัปโหลดภาพมิเตอร์ใหม่
+                                        ถ่ายหรือเลือกรูปมิเตอร์
                                     </button>
                                 </div>
 
@@ -2653,9 +2654,9 @@
         <!-- Scripts -->
         <script src="js/calendar.js?v=20261116-repairs"></script>
         <script src="js/invoice.js?v=20261104-pages-invoice"></script>
-        <script src="js/app.js?v=20261116-repairs"></script>
+        <script src="js/app.js?v=20261118-photo-first"></script>
         <script src="js/v32-ui.js?v=20261116-repairs"></script>
-        <script src="js/owner-features.js?v=20261118-meter-focus"></script>
+        <script src="js/owner-features.js?v=20261118-photo-first"></script>
         <script src="js/line-connection.js?v=20261109-status-theme"></script>
         <script src="js/owner-refinements.js?v=20261103-v2"></script>
 

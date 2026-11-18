@@ -227,6 +227,15 @@
         option.value = value;
     }
     photoBox.before(scope);
+    scope.value = 'room';
+    const roomLabel = node('label', 'เลือกห้องถ่ายมิเตอร์');
+    roomLabel.className = 'form-label';
+    const photoRoom = node('select', undefined, roomLabel);
+    photoRoom.id = 'meter-photo-room';
+    photoRoom.className = 'form-control';
+    photoRoom.onchange = () =>
+        App.showMeterRoom(App.meters.find((room) => String(room.room_id) === photoRoom.value));
+    photoBox.before(roomLabel);
     scope.onchange = () => {
         App.currentMeterPhotoBase64 = null;
         App.bindMeterSelection();
@@ -252,14 +261,20 @@
             save.disabled = !this.canSaveCurrentMeter();
     };
     App.showMeterRoom = function (room) {
+        this.meterPhotoVersion = (this.meterPhotoVersion || 0) + 1;
         this.selectedMeterRoom = room || null;
+        photoRoom.value = room ? String(room.room_id) : '';
         const img = $('meter-photo-preview-img');
         const empty = $('meter-photo-preview-wrap');
         img.removeAttribute('src');
         img.style.display = 'none';
         empty.style.display = 'block';
         tag.textContent = room
-            ? 'กำลังดูห้อง ' + room.room_number + ' · ชั้น ' + room.floor
+            ? 'กำลังดูห้อง ' +
+              room.room_number +
+              ' · ชั้น ' +
+              room.floor +
+              (room.photo_batch_id && !room.reading_id ? ' · มีรูปแล้ว รอกรอกเลข' : '')
             : 'ไม่มีภาพในชั้นที่เลือก';
         if (room?.photo_url) {
             img.src = room.photo_url;
@@ -276,6 +291,11 @@
             );
     };
     App.bindMeterSelection = function () {
+        photoRoom.replaceChildren();
+        for (const room of this.meters)
+            node('option', 'ห้อง ' + room.room_number + ' · ชั้น ' + room.floor, photoRoom).value =
+                room.room_id;
+        photoRoom.disabled = !this.meters.length;
         document.querySelectorAll('#meters-tbody tr').forEach((row, index) => {
             const room = this.meters[index];
             if (!room) return;
@@ -289,6 +309,85 @@
         });
         this.showMeterRoom(this.meters[0]);
     };
+    App.meterPhotoContext = function () {
+        return JSON.stringify([
+            this.currentDorm?.dorm_id,
+            $('meter-cycle-input').value,
+            this.currentMeterType,
+            $('meter-floor-select').value,
+            scope.value,
+            this.selectedMeterRoom?.room_id,
+        ]);
+    };
+    App.refreshMeterPhotos = async function () {
+        const context = this.meterPhotoContext();
+        const result = await this.api(
+            '/api/dormitories/' +
+                this.currentDorm.dorm_id +
+                '/meters?billing_month=' +
+                $('meter-cycle-input').value +
+                '-01&utility_type=' +
+                this.currentMeterType +
+                '&floor=' +
+                $('meter-floor-select').value,
+        );
+        if (context !== this.meterPhotoContext()) return;
+        for (const room of this.meters) {
+            const remote = (result.meters || []).find((m) => m.room_id === room.room_id);
+            if (remote) {
+                room.photo_url = remote.photo_url;
+                room.photo_batch_id = remote.photo_batch_id;
+            }
+        }
+        if (!this.currentMeterPhotoBase64)
+            this.showMeterRoom(
+                this.meters.find((m) => m.room_id === this.selectedMeterRoom?.room_id) || this.meters[0],
+            );
+    };
+    const photoActions = node('div', undefined, photoBox.parentElement);
+    photoActions.className = 'workflow-actions';
+    const savePhoto = button(
+        'บันทึกรูปไว้ก่อน',
+        async () => {
+            const canCapture =
+                App.currentDorm?.access_role === 'owner' ||
+                App.currentDorm?.permissions?.['can_capture_' + App.currentMeterType];
+            if (!canCapture) throw Error('ไม่มีสิทธิ์ถ่ายรูปมิเตอร์ประเภทนี้');
+            if (!App.currentMeterPhotoBase64) throw Error('ถ่ายหรือเลือกรูปก่อน แล้วกดบันทึกรูปไว้ก่อน');
+            const room = App.selectedMeterRoom;
+            if (scope.value === 'room' && !room) throw Error('เลือกห้องก่อนถ่ายรูป');
+            const floor = scope.value === 'room' ? room.floor : $('meter-floor-select').value;
+            if (floor === 'all' || floor === '' || !Number.isInteger(Number(floor)))
+                throw Error('เลือกชั้นที่ถ่ายรูป');
+            const context = App.meterPhotoContext();
+            const result = await App.api('/api/dormitories/' + App.currentDorm.dorm_id + '/meter-photos', {
+                method: 'POST',
+                body: JSON.stringify({
+                    billing_month: $('meter-cycle-input').value + '-01',
+                    utility_type: App.currentMeterType,
+                    floor: Number(floor),
+                    ...(scope.value === 'room' ? { room_id: room.room_id } : {}),
+                    photo_base64: App.currentMeterPhotoBase64,
+                }),
+            });
+            if (context === App.meterPhotoContext()) {
+                App.currentMeterPhotoBase64 = null;
+                $('meter-photo-file-input').value = '';
+                await App.refreshMeterPhotos();
+            }
+            App.showToast(result.message, 'success');
+        },
+        photoActions,
+    );
+    savePhoto.id = 'save-meter-photo-only';
+    savePhoto.className = 'btn btn-primary';
+    const reloadPhotos = button('โหลดรูปจากมือถือ', () => App.refreshMeterPhotos(), photoActions);
+    reloadPhotos.id = 'refresh-meter-photos';
+    node(
+        'p',
+        'เลือกห้อง → ถ่ายรูป → กดบันทึกรูปไว้ก่อน แล้วเปิดบนคอมพิวเตอร์หรือกดโหลดรูปจากมือถือ เพื่อกรอกเลขต่อได้ โดยยังไม่สร้างรายการเลขมิเตอร์',
+        photoBox.parentElement,
+    ).className = 'meter-photo-help';
     const oldSave = App.saveAllMeters;
     App.saveAllMeters = async function () {
         if (!this.canSaveCurrentMeter()) {
@@ -300,7 +399,9 @@
                 (input) =>
                     input.value.trim() &&
                     !this.meters.find((m) => Number(m.room_id) === Number(input.dataset.roomId))
-                        ?.submitted_by_tenant_id,
+                        ?.submitted_by_tenant_id &&
+                    !this.meters.find((m) => Number(m.room_id) === Number(input.dataset.roomId))
+                        ?.photo_batch_id,
             );
             if (unsubmitted) {
                 this.showToast('ให้ผู้เช่าส่งเลขและรูปมิเตอร์ก่อน เจ้าหน้าที่จึงตรวจยืนยันได้', 'warning');

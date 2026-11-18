@@ -40,6 +40,7 @@
     "post /api/dormitories/:dormId/line-connection/preview",
     "post /api/dormitories/:dormId/line-connection/webhook",
     "post /api/dormitories/:dormId/line-connection/webhook-check",
+    "post /api/dormitories/:dormId/meter-photos",
     "post /api/dormitories/:dormId/meters",
     "post /api/dormitories/:dormId/notifications/:notificationId/retry",
     "post /api/dormitories/:dormId/penalty-policies",

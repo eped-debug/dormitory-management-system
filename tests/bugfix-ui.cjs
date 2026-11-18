@@ -158,6 +158,42 @@ async function main() {
         !d.getElementById('meter-photo-dropzone').nextElementSibling.hidden,
         'owner upload available for testing even when tenants record',
     );
+    let photoOnlyRequest;
+    app.currentMeterPhotoBase64 = 'data:image/png;base64,test';
+    meterFields[1].value = '777';
+    app.api = async (url, options) => {
+        if (options?.method === 'POST') {
+            photoOnlyRequest = JSON.parse(options.body);
+            return { batch_id: 77, message: 'บันทึกรูปแล้ว' };
+        }
+        return {
+            meters: app.meters.map((m) =>
+                m.room_id === 2
+                    ? {
+                          ...m,
+                          photo_url: '/uploads/meters/mobile-102.jpg',
+                          photo_batch_id: 77,
+                          current_value: 3,
+                      }
+                    : m,
+            ),
+        };
+    };
+    d.getElementById('save-meter-photo-only').click();
+    await new Promise((resolve) => setImmediate(resolve));
+    ok(
+        photoOnlyRequest.room_id === 2 &&
+            photoOnlyRequest.floor === 1 &&
+            photoOnlyRequest.billing_month === '2026-10-01' &&
+            !photoOnlyRequest.readings,
+        'photo-only upload carries selected room and month without fabricated readings',
+    );
+    ok(
+        meterFields[1].value === '777' &&
+            d.getElementById('meter-photo-preview-img').getAttribute('src').endsWith('mobile-102.jpg') &&
+            !app.currentMeterPhotoBase64,
+        'refreshing saved mobile photo preserves desktop numeric draft',
+    );
     app.currentMeterPhotoBase64 = 'old photo';
     d.getElementById('meter-floor-select').value = '1';
     app.api = async () => ({ meters: [], permissions: [] });

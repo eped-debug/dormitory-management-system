@@ -58,7 +58,7 @@ module.exports = (ctx) => {
                 else if (/issues|issue-requests/.test(p)) permission = 'can_manage_repairs';
                 else if (/registrations/.test(p)) permission = 'can_review_registrations';
                 else if (/tenants|tenancies/.test(p)) permission = 'can_manage_tenancies';
-                else if (/meters/.test(p)) {
+                else if (/meters|meter-photos/.test(p)) {
                     if (object) {
                         const reading = (await model.findMeterReadingsForAuthorizedorm(pool, [object[2]]))
                             .rows[0];
@@ -73,7 +73,11 @@ module.exports = (ctx) => {
                         if (!['water', 'electric'].includes(utility))
                             throw fail('กรุณาเลือกประเภทมิเตอร์น้ำหรือไฟฟ้า', 400);
                         const actions =
-                            req.method === 'GET' ? ['capture', 'record', 'review'] : ['record', 'review'];
+                            req.method === 'GET'
+                                ? ['capture', 'record', 'review']
+                                : /meter-photos/.test(p)
+                                  ? ['capture']
+                                  : ['record', 'review'];
                         if (!actions.some((action) => member['can_' + action + '_' + utility]))
                             throw fail(
                                 req.method === 'GET'

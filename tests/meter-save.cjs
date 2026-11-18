@@ -103,6 +103,13 @@ async function main() {
     assert.equal(f.messages.at(-1).type, 'error');
     assert.match(f.messages.at(-1).message, /บันทึกแล้ว 1 ห้อง.*102/);
     count++;
+    f = fixture([{ ...manual, photo_batch_id: 77 }], { floor: '1' });
+    await f.app.saveAllMeters();
+    assert.equal(f.calls.length, 1);
+    assert.equal(f.calls[0].body.readings[0].photo_batch_id, 77);
+    assert.ok(!f.calls[0].body.photo_base64);
+    assert.equal(f.reloads(), 1);
+    count++;
     console.log('Meter save UI regression: ' + count + ' scenarios passed.');
 }
 main().catch((e) => {

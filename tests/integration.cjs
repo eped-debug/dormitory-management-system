@@ -1765,6 +1765,108 @@ async function main() {
     r = await request('/api/dormitories/1/line-connection');
     ok(!r.ready, 'failed recheck clears ready status');
 
+    // A mobile photo upload is independently visible before any desktop reading exists.
+    const photoRooms = (
+        await db.query(
+            "INSERT INTO rooms(dorm_id,room_number,floor,room_type_id) SELECT 1,n,11,(SELECT room_type_id FROM room_types WHERE dorm_id=1 LIMIT 1) FROM unnest(ARRAY['PHOTO-A','PHOTO-B']) AS n RETURNING room_id,room_number",
+        )
+    ).rows;
+    const photoBody = {
+        billing_month: '2030-01-01',
+        utility_type: 'electric',
+        floor: 11,
+        room_id: photoRooms[0].room_id,
+        photo_base64: doc.base64_content,
+    };
+    r = await request('/api/dormitories/1/meter-photos', photoBody);
+    ok(r.status === 200 && r.batch_id, 'mobile photo can be saved without readings');
+    const savedPhotoId = r.batch_id;
+    ok(
+        !(await db.query('SELECT 1 FROM meter_readings WHERE room_id=$1', [photoRooms[0].room_id])).rows
+            .length,
+        'photo-only capture creates no fake or zero readings',
+    );
+    r = await request('/api/dormitories/1/meters?billing_month=2030-01-01&utility_type=electric&floor=11');
+    const photoOnly = r.meters.find((m) => m.room_id === photoRooms[0].room_id);
+    ok(
+        photoOnly.photo_url && photoOnly.photo_batch_id === savedPhotoId && photoOnly.current_value === null,
+        'fresh desktop GET sees mobile photo while number stays blank',
+    );
+    const storedReadings = {
+        billing_month: '2030-01-01',
+        utility_type: 'electric',
+        floor: 11,
+        readings: [
+            {
+                room_id: photoRooms[0].room_id,
+                previous_value: 0,
+                current_value: 10,
+                photo_batch_id: savedPhotoId,
+            },
+        ],
+    };
+    for (const forged of [
+        { ...storedReadings, utility_type: 'water' },
+        { ...storedReadings, billing_month: '2030-02-01' },
+        { ...storedReadings, readings: [{ ...storedReadings.readings[0], room_id: photoRooms[1].room_id }] },
+    ]) {
+        r = await request('/api/dormitories/1/meters', forged);
+        ok(r.status === 403, 'saved photo cannot be reused for another month/type/room');
+    }
+    r = await request('/api/dormitories/1/meters', storedReadings);
+    ok(r.status === 200, 'desktop records a number using the mobile photo without uploading again');
+    ok(
+        (
+            await db.query('SELECT batch_id FROM meter_readings WHERE room_id=$1 AND billing_month=$2', [
+                photoRooms[0].room_id,
+                '2030-01-01',
+            ])
+        ).rows[0].batch_id === savedPhotoId,
+        'reading references the same persisted photo batch',
+    );
+    r = await request('/api/dormitories/1/meters', {
+        ...storedReadings,
+        readings: [{ ...storedReadings.readings[0], current_value: '' }],
+    });
+    ok(r.status === 400, 'blank reading is not treated as photo-only submission');
+    r = await request('/api/dormitories/1/meter-photos', { ...photoBody, floor: 999 });
+    ok(r.status === 403, 'room photo cannot claim another floor');
+    r = await request('/api/dormitories/1/meter-photos', { ...photoBody, photo_base64: '' });
+    ok(r.status === 400, 'photo-only action still requires a valid image');
+    r = await request('/api/dormitories/1/meter-photos', {
+        ...photoBody,
+        room_id: null,
+        utility_type: 'water',
+    });
+    ok(r.status === 200, 'floor overview can be saved without readings');
+    const floorPhotoId = r.batch_id;
+    r = await request('/api/dormitories/1/meters?billing_month=2030-01-01&utility_type=water&floor=11');
+    ok(
+        r.meters.length === 2 &&
+            r.meters.every((m) => m.photo_batch_id === floorPhotoId && m.current_value === null),
+        'floor photo is visible to its rooms without fake readings',
+    );
+    await setMeterStaff({ can_record_water: true });
+    r = await request(
+        '/api/dormitories/1/meter-photos',
+        { ...photoBody, utility_type: 'water' },
+        'POST',
+        staff,
+    );
+    ok(r.status === 403, 'record-only staff cannot upload photos without capture permission');
+    await setMeterStaff({ can_capture_water: true });
+    r = await request(
+        '/api/dormitories/1/meter-photos',
+        { ...photoBody, utility_type: 'water' },
+        'POST',
+        staff,
+    );
+    ok(r.status === 200, 'capture-only staff can save a water photo without recording');
+    r = await request('/api/dormitories/1/meters', storedReadings, 'POST', staff);
+    ok(r.status === 403, 'capture permission does not grant numeric recording permission');
+    r = await request('/api/dormitories/1/meter-photos', photoBody, 'POST', staff);
+    ok(r.status === 403, 'water capture permission does not grant electric capture');
+    await setMeterStaff(originalStaffPermissions);
     ok(writes.length >= 3, 'documents and meter saved through storage adapter');
     console.log(
         JSON.stringify(

@@ -1441,18 +1441,26 @@ const App = {
     },
 
     handleMeterPhotoUpload(event) {
+        this.currentMeterPhotoBase64 = null;
+        const context = this.meterPhotoContext?.();
+        const version = (this.meterPhotoVersion = (this.meterPhotoVersion || 0) + 1);
         const file = event.target.files[0];
         if (!file) return;
-
+        if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+            event.target.value = '';
+            this.showToast('ใช้รูป JPG/PNG ขนาดไม่เกิน 8 MB', 'warning');
+            return;
+        }
         const reader = new FileReader();
         reader.onload = (e) => {
+            if (version !== this.meterPhotoVersion || context !== this.meterPhotoContext?.()) return;
             this.currentMeterPhotoBase64 = e.target.result;
             const previewImg = document.getElementById('meter-photo-preview-img');
-            const previewWrap = document.getElementById('meter-photo-preview-wrap');
             previewImg.src = e.target.result;
             previewImg.style.display = 'block';
-            previewWrap.style.display = 'none';
+            document.getElementById('meter-photo-preview-wrap').style.display = 'none';
         };
+        reader.onerror = () => this.showToast('อ่านรูปไม่สำเร็จ กรุณาถ่ายใหม่', 'error');
         reader.readAsDataURL(file);
     },
 
@@ -1501,6 +1509,7 @@ const App = {
                     room_number: roomNumber,
                     previous_value: previous,
                     current_value: current,
+                    photo_batch_id: existing?.photo_batch_id,
                 });
             }
         });
@@ -1513,7 +1522,7 @@ const App = {
             this.showToast('รายการที่แสดงยืนยันแล้ว และไม่มีตัวเลขเปลี่ยนแปลง', 'info');
             return;
         }
-        if (manual.length && !this.currentMeterPhotoBase64) {
+        if (manual.some((r) => !r.photo_batch_id) && !this.currentMeterPhotoBase64) {
             this.showToast(
                 'กรุณาแนบรูปมิเตอร์สำหรับห้องที่เจ้าหน้าที่บันทึกเอง ส่วนรายการผู้เช่าส่งใช้รูปเดิมได้',
                 'warning',

@@ -65,6 +65,55 @@ module.exports = function createMeterService(ctx) {
         }
     }
 
+    async function saveMeterPhoto(context) {
+        const b = context.input;
+        if (
+            typeof b.billing_month !== 'string' ||
+            !/^\d{4}-(0[1-9]|1[0-2])-01$/.test(b.billing_month) ||
+            !['water', 'electric'].includes(b.utility_type)
+        )
+            throw fail('เลือกรอบเดือนและประเภทมิเตอร์ให้ถูกต้อง');
+        if (b.floor === null || b.floor === undefined || b.floor === '' || !Number.isInteger(Number(b.floor)))
+            throw fail('เลือกชั้นที่ถ่ายรูป');
+        const roomId = b.room_id == null ? null : Number(b.room_id);
+        if (roomId !== null && (!Number.isInteger(roomId) || roomId < 1)) throw fail('เลือกห้องให้ถูกต้อง');
+        let batch;
+        await tx(pool, async (db) => {
+            const rooms = (await model.lockPhotoRooms(db, [context.dormId, Number(b.floor), roomId])).rows;
+            if (!rooms.length) throw fail('ห้องหรือชั้นไม่อยู่ในหอพักนี้', 403);
+            for (const room of rooms)
+                if (
+                    (
+                        await model.findBillItemsForSaveMeterBatch(db, [
+                            room.room_id,
+                            b.utility_type,
+                            b.billing_month,
+                        ])
+                    ).rowCount
+                )
+                    throw fail('มิเตอร์ถูกใช้ในใบแจ้งหนี้แล้ว ไม่สามารถเปลี่ยนภาพได้', 409);
+            if (typeof b.photo_base64 !== 'string' || !/^data:image\/(jpeg|png);base64,/.test(b.photo_base64))
+                throw fail('แนบภาพ JPG หรือ PNG');
+            const url = saveBase64File(b.photo_base64, 'meters', 'meter_photo_' + b.utility_type);
+            if (!url) throw fail('บันทึกรูปไม่สำเร็จ ใช้ JPG/PNG ขนาดไม่เกิน 8 MB');
+            batch = (
+                await model.insertMeterPhotoBatchesForSaveMeterBatch(db, [
+                    context.dormId,
+                    roomId === null ? Number(b.floor) : null,
+                    b.utility_type,
+                    b.billing_month,
+                    url,
+                    context.actor.admin_id,
+                    roomId,
+                ])
+            ).rows[0];
+        });
+        return reply(
+            { message: 'บันทึกรูปแล้ว เปิดบนคอมพิวเตอร์เพื่อกรอกเลขต่อได้', batch_id: batch.batch_id },
+            200,
+        );
+    }
+
     async function saveMeterBatch(context) {
         try {
             const dormId = parseInt(context.params.dormId);
@@ -91,7 +140,24 @@ module.exports = function createMeterService(ctx) {
                     },
                     400,
                 );
-            if (!photo_base64)
+            if (
+                readings.some(
+                    (r) =>
+                        !Number.isInteger(Number(r.room_id)) ||
+                        Number(r.room_id) < 1 ||
+                        r.current_value === null ||
+                        r.current_value === undefined ||
+                        String(r.current_value).trim() === '' ||
+                        !Number.isFinite(Number(r.current_value)),
+                )
+            )
+                throw fail('กรอกเลขมิเตอร์ให้ถูกต้อง หรือใช้ปุ่มบันทึกรูปไว้ก่อนหากยังไม่กรอกเลข');
+            if (
+                !photo_base64 &&
+                readings.some(
+                    (r) => !Number.isInteger(Number(r.photo_batch_id)) || Number(r.photo_batch_id) < 1,
+                )
+            )
                 return reply(
                     {
                         error: 'กรุณาแนบรูปมิเตอร์สำหรับการบันทึกโดยเจ้าหน้าที่ หากเป็นรายการผู้เช่าส่งให้ยืนยันรายการพร้อมรูปเดิม',
@@ -127,18 +193,20 @@ module.exports = function createMeterService(ctx) {
                 const client = await pool.connect();
                 try {
                     await model.beginTransactionForSaveMeterBatch(client, []);
-                    if (!photoUrl) throw new Error('บันทึกภาพมิเตอร์ไม่สำเร็จ');
+                    if (photo_base64 && !photoUrl) throw new Error('บันทึกภาพมิเตอร์ไม่สำเร็จ');
                     let batchId = null;
-                    const batchIns = await model.insertMeterPhotoBatchesForSaveMeterBatch(client, [
-                        dormId,
-                        context.input.room_id ? null : numFloor,
-                        uType,
-                        bMonth,
-                        photoUrl || '/uploads/meters/default.jpg',
-                        admin_id,
-                        context.input.room_id ? Number(context.input.room_id) : null,
-                    ]);
-                    batchId = batchIns.rows[0].batch_id;
+                    if (photo_base64) {
+                        const batchIns = await model.insertMeterPhotoBatchesForSaveMeterBatch(client, [
+                            dormId,
+                            context.input.room_id ? null : numFloor,
+                            uType,
+                            bMonth,
+                            photoUrl || '/uploads/meters/default.jpg',
+                            admin_id,
+                            context.input.room_id ? Number(context.input.room_id) : null,
+                        ]);
+                        batchId = batchIns.rows[0].batch_id;
+                    }
                     const periodStart = new Date(bMonth);
                     const periodEnd = new Date(bMonth);
                     periodEnd.setMonth(periodEnd.getMonth() + 1);
@@ -156,6 +224,20 @@ module.exports = function createMeterService(ctx) {
                             bMonth,
                         ]);
                         if (locked.rowCount) throw new Error('มิเตอร์ถูกใช้ในใบแจ้งหนี้แล้ว');
+                        let readingBatchId = batchId;
+                        if (!photo_base64) {
+                            const saved = await model.findSavedPhoto(client, [
+                                Number(r.photo_batch_id),
+                                dormId,
+                                uType,
+                                bMonth,
+                                roomId,
+                                numFloor,
+                            ]);
+                            if (!saved.rowCount)
+                                throw fail('รูปที่บันทึกไว้ไม่ตรงหอ ห้อง ประเภท หรือรอบเดือน', 403);
+                            readingBatchId = saved.rows[0].batch_id;
+                        }
                         const prevVal = parseFloat(r.previous_value || 0);
                         const currVal = parseFloat(r.current_value);
                         if (!isNaN(currVal)) {
@@ -172,7 +254,7 @@ module.exports = function createMeterService(ctx) {
                                 periodEnd,
                                 prevVal,
                                 currVal,
-                                batchId,
+                                readingBatchId,
                                 admin_id,
                             ]);
                         }
@@ -197,7 +279,7 @@ module.exports = function createMeterService(ctx) {
                 {
                     error: err.message,
                 },
-                500,
+                err.status || 500,
             );
         }
     }
@@ -285,9 +367,9 @@ module.exports = function createMeterService(ctx) {
                 {
                     error: err.message,
                 },
-                500,
+                err.status || 500,
             );
         }
     }
-    return { setMeterPermissions, listMeters, saveMeterBatch, reviewMeter };
+    return { setMeterPermissions, listMeters, saveMeterBatch, saveMeterPhoto, reviewMeter };
 };

@@ -18,7 +18,8 @@ async function findRoomsForListMeters(connection, params = [], fragments = []) {
                     mr.status as reading_status,
                     mr.review_note,
                     mr.submitted_by_tenant_id,
-                    mpb.photo_url,
+                    CASE WHEN mr.submitted_by_tenant_id IS NOT NULL THEN mpb.photo_url ELSE COALESCE(draft.photo_url,mpb.photo_url) END AS photo_url,
+                    CASE WHEN mr.submitted_by_tenant_id IS NOT NULL THEN mr.batch_id ELSE COALESCE(draft.batch_id,mr.batch_id) END AS photo_batch_id,
                     t.full_name as tenant_name
                 FROM rooms r
                 LEFT JOIN tenancies sty ON r.room_id = sty.room_id AND sty.ended_at IS NULL
@@ -26,6 +27,13 @@ async function findRoomsForListMeters(connection, params = [], fragments = []) {
                 LEFT JOIN meter_readings mr ON r.room_id = mr.room_id AND mr.utility_type = $3 AND mr.billing_month = $2
                 LEFT JOIN meter_readings prev_mr ON r.room_id = prev_mr.room_id AND prev_mr.utility_type = $3 AND prev_mr.billing_month = $4
                 LEFT JOIN meter_photo_batches mpb ON mr.batch_id = mpb.batch_id
+                LEFT JOIN LATERAL (
+                    SELECT b.batch_id,b.photo_url FROM meter_photo_batches b
+                    WHERE b.dorm_id=r.dorm_id AND b.utility_type=$3 AND b.billing_month=$2 AND b.taken_by_admin_id IS NOT NULL
+                    AND (b.room_id=r.room_id OR (b.room_id IS NULL AND b.floor=r.floor))
+                    AND NOT EXISTS (SELECT 1 FROM bill_items bi JOIN bills invoice USING(bill_id) WHERE bi.reading_id=mr.reading_id AND invoice.document_status<>'cancelled')
+                    ORDER BY b.batch_id DESC LIMIT 1
+                ) draft ON true
                 WHERE ${fragments[0]}
                 ORDER BY r.floor ASC, r.room_number ASC
             `,
@@ -129,5 +137,17 @@ module.exports = {
 module.exports.getPermissions = (db, params) =>
     db.query(
         'SELECT utility_type,tenant_can_capture,tenant_can_record FROM dorm_meter_permissions WHERE dorm_id=$1',
+        params,
+    );
+
+module.exports.findSavedPhoto = (db, params) =>
+    db.query(
+        `SELECT batch_id FROM meter_photo_batches WHERE batch_id=$1 AND dorm_id=$2 AND utility_type=$3 AND billing_month=$4
+    AND taken_by_admin_id IS NOT NULL AND (room_id=$5 OR (room_id IS NULL AND floor=$6)) FOR SHARE`,
+        params,
+    );
+module.exports.lockPhotoRooms = (db, params) =>
+    db.query(
+        'SELECT room_id FROM rooms WHERE dorm_id=$1 AND floor=$2 AND ($3::int IS NULL OR room_id=$3) ORDER BY room_id FOR UPDATE',
         params,
     );
