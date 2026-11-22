@@ -138,7 +138,7 @@ async function main() {
     const tables = (
         await db.query("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public'")
     ).rows[0].n;
-    assert.equal(tables, 36);
+    assert.equal(tables, 33);
     checks++;
     const { app } = require('../server');
     await new Promise((resolve) => {
@@ -507,19 +507,61 @@ async function main() {
     r = await request('/api/invoices/1', null, null, other);
     assert.equal(r.status, 403);
     checks++;
-    r = await request('/api/dormitories/1/staff/invitations', {
-        email: 'staff@example.com',
-        permissions: { can_manage_repairs: true },
-    });
-    ok(r.invitation_url, 'invitation created');
-    const invite = new URL(r.invitation_url).searchParams.get('token');
-    r = await request('/api/auth/invitations/accept', {
-        token: invite,
+    r = await request('/api/auth/staff/register', {
         full_name: 'Staff',
+        email: 'staff@example.com',
         phone: '0800000002',
         password: 'password123',
+        role: 'owner',
     });
-    ok(!r.error, 'invitation accepted: ' + JSON.stringify(r));
+    ok(
+        r.status === 201 && r.admin.role === 'staff' && r.registration.status === 'pending',
+        'staff self-registers without obtaining owner role',
+    );
+    const pendingStaffToken = r.token,
+        staffRegistrationId = r.registration.registration_id;
+    r = await request('/api/dormitories', null, 'GET', pendingStaffToken);
+    ok(r.dormitories.length === 0, 'pending staff has no dorm access');
+    r = await request('/api/dormitories/1/issues', null, 'GET', pendingStaffToken);
+    ok(r.status === 403, 'pending staff cannot access dorm data');
+    r = await request('/api/dormitories/1/staff/registrations/search', {
+        full_name: 'Staff',
+        phone: '0800000009',
+    });
+    ok(r.registrations.length === 0, 'search requires matching phone and name');
+    r = await request('/api/dormitories/1/staff/registrations/search', {
+        full_name: 'Staff',
+        phone: '0800000002',
+    });
+    ok(
+        r.registrations.length === 1 && !JSON.stringify(r).includes('password'),
+        'owner searches the pending applicant with minimal identity data',
+    );
+    r = await request(
+        '/api/dormitories/1/staff/registrations/' + staffRegistrationId + '/review',
+        { decision: 'approve', permissions: { can_manage_repairs: true } },
+        'POST',
+        other,
+    );
+    ok(r.status === 403, 'unrelated owner cannot approve into another dorm');
+    r = await request('/api/dormitories/1/staff/registrations/' + staffRegistrationId + '/review', {
+        decision: 'approve',
+        permissions: { can_manage_repairs: true },
+    });
+    ok(r.status === 200, 'owner approves staff and selected permissions');
+    r = await request('/api/dormitories/1/staff/registrations/' + staffRegistrationId + '/review', {
+        decision: 'approve',
+        permissions: { can_manage_rooms: true },
+    });
+    ok(r.status === 409, 'review cannot be replayed to change membership or permissions');
+    r = await request('/api/auth/staff/register', {
+        full_name: 'Bad Applicant',
+        email: 'bad@test.example',
+        phone: '0800000009',
+        password: 'password123',
+        dorm_id: 1,
+    });
+    ok(r.status === 400, 'staff signup cannot choose or forge a dorm');
     r = await request('/api/auth/login', { email: 'staff@example.com', password: 'password123' });
     const staffLogin = r;
     const staff = r.token;
@@ -630,8 +672,9 @@ async function main() {
     );
     const { billTotal } = require('../src/services/billing-policy.service');
     await db.query(
-        `INSERT INTO bill_penalty_policies(bill_id,source_policy_id,penalty_type,penalty_rate,grace_period_days,effective_from,reason) VALUES(1,1,'weekly',20,0,'2026-11-10','test')`,
+        `INSERT INTO audit_logs(dorm_id,actor_type,action,target_table,target_id,new_data) VALUES(1,'system','billing.penalty_snapshot','bills',1,'{"penalty_type":"weekly","penalty_rate":20,"grace_period_days":0,"accrued_before":0,"effective_from":"2026-11-10"}')`,
     );
+    await db.query("UPDATE bills SET due_date='2026-11-10' WHERE bill_id=1");
     const bill = (await db.query('SELECT * FROM bills WHERE bill_id=1')).rows[0];
     const total = await billTotal(
         new Pool(),
@@ -876,14 +919,14 @@ async function main() {
             invoice_auto_send: true,
             invoice_send_day: 28,
             invoice_send_time: '23:45',
-            invoice_due_day: 31,
+            payment_due_days: 31,
         },
         'PUT',
     );
     ok(!r.error, '24-hour automatic policy and due day saved');
     r = await request('/api/dormitories/1');
     ok(
-        r.dormitory.settings.invoice_due_day === 31 && r.dormitory.settings.invoice_send_time === '23:45:00',
+        r.dormitory.settings.payment_due_days === 31 && r.dormitory.settings.invoice_send_time === '23:45:00',
         'invoice policy reflects saved values',
     );
     r = await request(
@@ -970,7 +1013,12 @@ async function main() {
     const policyBill = (
         await db.query("SELECT * FROM bills WHERE tenancy_id=2 AND billing_month='2026-10-01'")
     ).rows[0];
-    ok(new Date(policyBill.due_date).toISOString().startsWith('2026-11-30'), 'day 31 clamped to November 30');
+    const expectedDue = new Date(require('../src/utils/date').date(policyBill.issued_at) + 'T00:00:00Z');
+    expectedDue.setUTCDate(expectedDue.getUTCDate() + 31);
+    ok(
+        new Date(policyBill.due_date).toISOString().slice(0, 10) === expectedDue.toISOString().slice(0, 10),
+        'payment_due_days counts from the invoice issue date',
+    );
     await require('../src/models/permission-rows').setPermissions(
         db,
         'dorm_membership_permissions',
@@ -1492,6 +1540,7 @@ async function main() {
         {
             room_equipment_id: chosen.room_equipment_id,
             category: 'forged',
+            priority: 'medium',
             description: 'รั่ว',
             image_base64: doc.base64_content,
         },
@@ -1501,7 +1550,9 @@ async function main() {
     ok(!r.error, 'single equipment repair accepted');
     const repair = (await db.query('SELECT * FROM issues ORDER BY issue_id DESC LIMIT 1')).rows[0];
     ok(
-        repair.equipment_name_snapshot === 'ฝักบัว' && repair.category === 'equipment',
+        repair.equipment_name_snapshot === 'ฝักบัว' &&
+            repair.category === 'equipment' &&
+            repair.priority === 'medium',
         'server derives equipment identity',
     );
     r = await request('/api/issues/' + repair.issue_id, { status: 'done' }, 'PUT');
@@ -1867,6 +1918,59 @@ async function main() {
     r = await request('/api/dormitories/1/meter-photos', photoBody, 'POST', staff);
     ok(r.status === 403, 'water capture permission does not grant electric capture');
     await setMeterStaff(originalStaffPermissions);
+    r = await request('/api/auth/staff/register', {
+        full_name: 'Second Applicant',
+        email: 'second.staff@test.example',
+        phone: '0800000099',
+        password: 'password123',
+    });
+    const retryToken = r.token,
+        retryId = r.registration.registration_id;
+    r = await request('/api/auth/staff/resubmit', {}, 'POST', retryToken);
+    ok(r.status === 409, 'pending staff cannot duplicate their registration');
+    r = await request('/api/dormitories/1/staff/registrations/' + retryId + '/review', {
+        decision: 'reject',
+        reason: 'ตรวจชื่อใหม่',
+    });
+    ok(r.status === 200, 'owner can reject with a recorded reason');
+    r = await request('/api/auth/staff/status', null, 'GET', retryToken);
+    ok(
+        r.registration.status === 'rejected' && r.registration.review_note === 'ตรวจชื่อใหม่',
+        'staff sees their own review result',
+    );
+    r = await request('/api/auth/staff/resubmit', {}, 'POST', retryToken);
+    ok(r.status === 200, 'rejected staff can submit a new pending application without another account');
+    r = await request('/api/auth/staff/status', null, 'GET', retryToken);
+    ok(
+        r.registration.status === 'pending' && r.registration.registration_id !== retryId,
+        'reapplication keeps old review history',
+    );
+    const existingMember = (
+        await db.query(
+            "SELECT membership_id FROM dorm_memberships WHERE admin_id=(SELECT admin_id FROM admins WHERE email='staff@example.com')",
+        )
+    ).rows[0];
+    r = await request('/api/dormitories/1/staff', {
+        membership_id: existingMember.membership_id,
+        is_active: false,
+        permissions: { can_manage_repairs: true },
+    });
+    ok(r.status === 200, 'owner can suspend only an existing approved staff member');
+    r = await request('/api/dormitories/1/staff', {
+        membership_id: existingMember.membership_id,
+        is_active: true,
+        permissions: { can_manage_repairs: true },
+    });
+    ok(
+        r.status === 200,
+        'owner can reactivate an existing staff member without another registration or dorm transfer',
+    );
+    r = await request('/api/dormitories/1/staff', {
+        email: 'created.by.owner@test.example',
+        full_name: 'Forbidden',
+        password: 'password123',
+    });
+    ok(r.status === 400, 'legacy staff creation cannot bypass self-registration and approval');
     ok(writes.length >= 3, 'documents and meter saved through storage adapter');
     console.log(
         JSON.stringify(

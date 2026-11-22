@@ -150,7 +150,11 @@ async function oldDatabase() {
     }
     const fresh = new PGlite();
     try {
-        for (const f of ['schema.sql', 'functions_triggers.sql', 'database/repair-equipment.sql'])
+        for (const f of [
+            'database/reference-20261123/schema-before-v3.sql',
+            'database/reference-20261123/functions-before-v3.sql',
+            'database/repair-equipment.sql',
+        ])
             await fresh.exec(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
         ok(
             (

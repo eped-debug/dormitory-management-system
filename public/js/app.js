@@ -251,7 +251,7 @@ const App = {
             btnReg.classList.remove('active');
             formLogin.style.display = 'block';
             formReg.style.display = 'none';
-            title.innerText = 'เข้าสู่ระบบเจ้าของหอพัก';
+            title.innerText = 'เข้าสู่ระบบเจ้าของ / เจ้าหน้าที่';
         } else {
             btnLogin.classList.remove('active');
             btnReg.classList.add('active');
@@ -348,8 +348,11 @@ const App = {
             this.currentDorm = this.dorms[0] || null;
             if (this.currentDorm) this.showAppLayout();
             else {
-                this.showLandingPage();
-                this.showToast('ยังไม่มีหอพักที่ได้รับสิทธิ์', 'warning');
+                if (this.showStaffWaiting) await this.showStaffWaiting();
+                else {
+                    this.showLandingPage();
+                    this.showToast('ยังไม่มีหอพักที่ได้รับสิทธิ์', 'warning');
+                }
             }
             return;
         }
@@ -1792,8 +1795,10 @@ const App = {
 
                 const priorityBadge =
                     rep.priority === 'urgent'
-                        ? '<span class="badge badge-danger">ด่วนมาก</span>'
-                        : '<span class="badge badge-outline">ปกติ</span>';
+                        ? '<span class="badge badge-danger">เร่งด่วน</span>'
+                        : rep.priority === 'medium'
+                          ? '<span class="badge badge-warning">ปานกลาง</span>'
+                          : '<span class="badge badge-outline">ปกติ</span>';
 
                 html += `
                     <tr>
@@ -1890,107 +1895,52 @@ const App = {
                 return;
             }
 
-            let html = '';
-            this.staff.forEach((s) => {
-                const perms = [];
-                if (s.can_manage_rooms) perms.push('ห้องพัก');
-                if (s.can_review_registrations) perms.push('ตรวจเอกสาร');
-                if (s.can_record_water || s.can_record_electric) perms.push('จดมิเตอร์');
-                if (s.can_manage_bills) perms.push('ออกบิล');
-                if (s.can_verify_payments) perms.push('ตรวจสลิป');
-                if (s.can_manage_repairs) perms.push('แจ้งซ่อม');
-
-                const permChips = perms
-                    .map((p) => `<span class="tag-chip" style="font-size: 11px;">${p}</span>`)
-                    .join(' ');
-
-                html += `
-                    <tr>
-                        <td style="font-weight: 700;">${s.full_name}</td>
-                        <td>${s.email}</td>
-                        <td>${s.phone || '-'}</td>
-                        <td style="max-width: 250px;">${permChips || 'ทั่วไป'}</td>
-                        <td>${s.is_active ? '<span class="badge badge-success">เปิดใช้งาน</span>' : '<span class="badge badge-danger">ระงับ</span>'}</td>
-                        <td style="text-align: right;">
-                            ${
-                                s.is_active
-                                    ? `
-                            <button class="btn btn-sm btn-outline" style="color: var(--danger);" onclick="App.deactivateStaff(${s.membership_id}, '${s.full_name}')">
-                                <span class="material-symbols-outlined" style="font-size: 16px;">person_off</span> ระงับ
-                            </button>`
-                                    : ''
-                            }
-                        </td>
-                    </tr>
-                `;
-            });
-            tbody.innerHTML = html;
+            tbody.replaceChildren();
+            const cell = (row, text) => {
+                const e = document.createElement('td');
+                if (text !== undefined) e.textContent = text;
+                row.append(e);
+                return e;
+            };
+            for (const staff of this.staff) {
+                const row = document.createElement('tr');
+                tbody.append(row);
+                cell(row, staff.full_name);
+                cell(row, staff.email);
+                cell(row, staff.phone || '—');
+                const permissions = cell(row);
+                for (const [flag, title] of [
+                    ['can_manage_rooms', 'ห้องพัก'],
+                    ['can_review_registrations', 'ตรวจเอกสาร'],
+                    ['can_record_water', 'จดมิเตอร์น้ำ'],
+                    ['can_record_electric', 'จดมิเตอร์ไฟ'],
+                    ['can_manage_bills', 'ออกบิล'],
+                    ['can_verify_payments', 'ตรวจสลิป'],
+                    ['can_manage_repairs', 'แจ้งซ่อม'],
+                ]) {
+                    if (!staff[flag]) continue;
+                    const tag = document.createElement('span');
+                    tag.className = 'tag-chip';
+                    tag.textContent = title;
+                    permissions.append(tag);
+                }
+                const state = document.createElement('span');
+                state.className = 'badge ' + (staff.is_active ? 'badge-success' : 'badge-danger');
+                state.textContent = staff.is_active ? 'เปิดใช้งาน' : 'ระงับ';
+                cell(row).append(state);
+                const actions = cell(row);
+                if (staff.is_active) {
+                    const disable = document.createElement('button');
+                    disable.type = 'button';
+                    disable.className = 'btn btn-sm btn-outline';
+                    disable.textContent = 'ระงับ';
+                    disable.onclick = () => this.deactivateStaff(staff.membership_id, staff.full_name);
+                    actions.append(disable);
+                }
+            }
         } catch (err) {
             console.error('Load staff error:', err);
         }
-    },
-
-    openAddStaffModal() {
-        document.getElementById('staff-name').value = '';
-        document.getElementById('staff-email').value = '';
-        document.getElementById('staff-phone').value = '';
-        document.getElementById('staff-password').value = '';
-        this.openModal('modal-add-staff');
-    },
-
-    async submitAddStaff() {
-        const full_name = document.getElementById('staff-name').value.trim();
-        const email = document.getElementById('staff-email').value.trim();
-        const phone = document.getElementById('staff-phone').value.trim();
-        const password = document.getElementById('staff-password').value;
-
-        if (!full_name || !email || !password) {
-            this.showToast('กรุณากรอกชื่อ อีเมล และรหัสผ่าน', 'warning');
-            return;
-        }
-
-        const can_manage_rooms = document.getElementById('perm-rooms').checked;
-        const can_review_registrations = document.getElementById('perm-reg').checked;
-        const can_manage_tenancies = document.getElementById('perm-tenancies').checked;
-        const can_capture_water = document.getElementById('perm-cap-water').checked;
-        const can_capture_electric = document.getElementById('perm-cap-elec').checked;
-        const can_record_water = document.getElementById('perm-rec-water').checked;
-        const can_record_electric = document.getElementById('perm-rec-elec').checked;
-        const can_review_water = document.getElementById('perm-rev-water').checked;
-        const can_review_electric = document.getElementById('perm-rev-elec').checked;
-        const can_manage_bills = document.getElementById('perm-bills').checked;
-        const can_verify_payments = document.getElementById('perm-verify').checked;
-        const can_manage_repairs = document.getElementById('perm-repairs').checked;
-        const can_send_notifications = document.getElementById('perm-notif').checked;
-
-        try {
-            await this.api(`/api/dormitories/${this.currentDorm.dorm_id}/staff`, {
-                method: 'POST',
-                body: JSON.stringify({
-                    full_name,
-                    email,
-                    phone,
-                    password,
-                    can_manage_rooms,
-                    can_review_registrations,
-                    can_manage_tenancies,
-                    can_capture_water,
-                    can_capture_electric,
-                    can_record_water,
-                    can_record_electric,
-                    can_review_water,
-                    can_review_electric,
-                    can_manage_bills,
-                    can_verify_payments,
-                    can_manage_repairs,
-                    can_send_notifications,
-                }),
-            });
-
-            this.showToast('เพิ่มเจ้าหน้าที่และกำหนดสิทธิ์สำเร็จ', 'success');
-            this.closeModal('modal-add-staff');
-            this.loadStaff();
-        } catch (err) {}
     },
 
     async deactivateStaff(membershipId, name) {
@@ -1999,7 +1949,7 @@ const App = {
             await this.api(`/api/dormitories/${this.currentDorm.dorm_id}/staff/${membershipId}`, {
                 method: 'DELETE',
             });
-            this.showToast(`ระงับสิทธิ์เจ้าหน้าที่ ${name} เรียบร้อยแล้ว`, 'info');
+            this.showToast('ระงับสิทธิ์เจ้าหน้าที่เรียบร้อยแล้ว', 'info');
             this.loadStaff();
         } catch (err) {}
     },

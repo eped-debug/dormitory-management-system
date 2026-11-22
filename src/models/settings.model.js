@@ -1,8 +1,8 @@
 'use strict';
 async function updateDormSettingsForUpdatePolicies(connection, params = []) {
     return connection.query(
-        'UPDATE dorm_settings SET staff_invitation_valid_days=$1,price_notice_days=$2,invoice_auto_send=COALESCE($4,invoice_auto_send),invoice_send_day=COALESCE($5,invoice_send_day),invoice_send_time=COALESCE($6,invoice_send_time) WHERE dorm_id=$3',
-        params.slice(1),
+        'UPDATE dorm_settings SET price_notice_days=$1,invoice_auto_send=COALESCE($3,invoice_auto_send),invoice_send_day=COALESCE($4,invoice_send_day),invoice_send_time=COALESCE($5,invoice_send_time),payment_due_days=COALESCE($6,payment_due_days) WHERE dorm_id=$2',
+        params,
     );
 }
 
@@ -52,13 +52,9 @@ module.exports = {
     insertDormMeterPermissionsForUpdateSettings,
 };
 
-module.exports.getDuePolicy = async (db, id) => {
-    const r = await db.query(
-        "SELECT new_data FROM audit_logs WHERE dorm_id=$1 AND action='billing.due_policy' ORDER BY audit_log_id DESC LIMIT 1",
-        [id],
-    );
-    return r.rows[0]?.new_data?.invoice_due_day || 10;
-};
+module.exports.getDuePolicy = async (db, id) =>
+    (await db.query('SELECT payment_due_days FROM dorm_settings WHERE dorm_id=$1', [id])).rows[0]
+        ?.payment_due_days ?? 10;
 
 module.exports.invoiceRemarks = async (db, id) =>
     (

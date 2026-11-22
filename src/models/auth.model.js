@@ -1,50 +1,4 @@
 'use strict';
-async function findStaffInvitationsForAcceptStaffInvitation(connection, params = []) {
-    return connection.query(
-        "SELECT i.*,COALESCE((SELECT jsonb_object_agg(p.permission_code,true) FROM staff_invitation_permissions ip JOIN permissions p USING(permission_id) WHERE ip.invitation_id=i.invitation_id AND p.is_active),'{}'::jsonb) AS permissions FROM staff_invitations i WHERE token_hash=$1 AND status='pending' AND expires_at>now() FOR UPDATE OF i",
-        params,
-    );
-}
-
-async function findAdminsForAcceptStaffInvitation(connection, params = []) {
-    return connection.query('SELECT 1 FROM admins WHERE email=$1', params);
-}
-
-async function insertAdminsForAcceptStaffInvitation(connection, params = []) {
-    return connection.query(
-        `INSERT INTO admins(email,password_hash,role,full_name,phone) VALUES($1,$2,'staff',$3,$4) RETURNING admin_id`,
-        params,
-    );
-}
-
-async function insertDormMembershipsForAcceptStaffInvitation(connection, params = [], fragments = []) {
-    const r = await connection.query(
-        'INSERT INTO dorm_memberships(dorm_id,admin_id) VALUES($1,$2) RETURNING membership_id',
-        params,
-    );
-    const permissions = Object.fromEntries(
-        (fragments[0] || '')
-            .split(',')
-            .filter(Boolean)
-            .map((k) => [k, true]),
-    );
-    await require('./permission-rows').setPermissions(
-        connection,
-        'dorm_membership_permissions',
-        'membership_id',
-        r.rows[0].membership_id,
-        permissions,
-    );
-    return r;
-}
-
-async function updateStaffInvitationsForAcceptStaffInvitation(connection, params = []) {
-    return connection.query(
-        `UPDATE staff_invitations SET status='accepted',accepted_at=now() WHERE invitation_id=$1`,
-        params,
-    );
-}
-
 async function findPasswordResetTokensForCompletePasswordReset(connection, params = []) {
     return connection.query(
         'SELECT * FROM password_reset_tokens WHERE token_hash=$1 AND used_at IS NULL AND revoked_at IS NULL AND expires_at>now() FOR UPDATE',
@@ -84,11 +38,6 @@ async function findAdminsForGetCurrentAdmin(connection, params = []) {
     );
 }
 module.exports = {
-    findStaffInvitationsForAcceptStaffInvitation,
-    findAdminsForAcceptStaffInvitation,
-    insertAdminsForAcceptStaffInvitation,
-    insertDormMembershipsForAcceptStaffInvitation,
-    updateStaffInvitationsForAcceptStaffInvitation,
     findPasswordResetTokensForCompletePasswordReset,
     updateAdminsForCompletePasswordReset,
     updatePasswordResetTokensForCompletePasswordReset,

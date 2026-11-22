@@ -9,7 +9,6 @@ function projection(alias = 'm') {
 async function setPermissions(db, table, key, id, permissions) {
     const allowed = {
         dorm_membership_permissions: 'membership_id',
-        staff_invitation_permissions: 'invitation_id',
     };
     if (allowed[table] !== key) throw Error('Invalid permission target');
     await db.query('DELETE FROM ' + table + ' WHERE ' + key + '=$1', [id]);

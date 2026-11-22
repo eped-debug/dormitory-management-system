@@ -96,8 +96,6 @@ module.exports = function createBillingService(ctx) {
             !['daily', 'weekly', 'monthly'].includes(b.penalty_type) ||
             !Number.isFinite(Number(b.penalty_rate)) ||
             Number(b.penalty_rate) < 0 ||
-            !Number.isInteger(Number(b.grace_period_days)) ||
-            Number(b.grace_period_days) < 0 ||
             !b.reason?.trim()
         )
             throw fail('กรอกนโยบายค่าปรับและเหตุผลให้ครบ');
@@ -108,7 +106,6 @@ module.exports = function createBillingService(ctx) {
                     context.dormId,
                     b.penalty_type,
                     b.penalty_rate,
-                    b.grace_period_days,
                     b.effective_from,
                     context.actor.admin_id,
                     b.reason.trim(),
@@ -237,12 +234,11 @@ module.exports = function createBillingService(ctx) {
                 );
             }
             const bMonth = /^\d{4}-\d{2}$/.test(billing_month) ? billing_month + '-01' : billing_month;
-            const dueDay = await require('../models/settings.model').getDuePolicy(pool, dormId);
-            const [year, month] = bMonth.split('-').map(Number);
-            const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-            const dueDateStr =
-                due_date ||
-                new Date(Date.UTC(year, month, Math.min(dueDay, lastDay))).toISOString().slice(0, 10);
+            const dueDays = await require('../models/settings.model').getDuePolicy(pool, dormId);
+            const issueDay = require('../utils/date').date();
+            const due = new Date(issueDay + 'T00:00:00Z');
+            due.setUTCDate(due.getUTCDate() + dueDays);
+            const dueDateStr = due_date || due.toISOString().slice(0, 10);
             let createdCount = 0;
             {
                 const client = await pool.connect();

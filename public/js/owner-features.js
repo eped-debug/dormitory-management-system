@@ -117,58 +117,6 @@
         }
         return out;
     };
-    App.inviteStaff = async function () {
-        const box = dialog('เชิญเจ้าหน้าที่');
-        const form = node('form', undefined, box);
-        const label = node('label', 'อีเมลเจ้าหน้าที่', form);
-        const email = node('input', undefined, label);
-        email.type = 'email';
-        email.required = true;
-        email.className = 'form-control';
-        const choices = node('div', undefined, form);
-        choices.className = 'permission-grid';
-        const fields = {};
-        for (const [key, text] of Object.entries(permissionNames)) {
-            const label = node('label', undefined, choices);
-            const cb = node('input', undefined, label);
-            cb.type = 'checkbox';
-            label.append(document.createTextNode(' ' + text));
-            fields[key] = cb;
-        }
-        const result = node('div', undefined, box);
-        const submit = button('สร้างลิงก์เชิญ', () => form.requestSubmit(), form);
-        form.onsubmit = async (e) => {
-            e.preventDefault();
-            submit.disabled = true;
-            try {
-                const permissions = Object.fromEntries(
-                    Object.entries(fields).map(([k, v]) => [k, v.checked]),
-                );
-                if (!Object.values(permissions).some(Boolean)) throw Error('เลือกสิทธิ์อย่างน้อยหนึ่งรายการ');
-                const data = await this.api(
-                    '/api/dormitories/' + this.currentDorm.dorm_id + '/staff/invitations',
-                    { method: 'POST', body: JSON.stringify({ email: email.value, permissions }) },
-                );
-                form.hidden = true;
-                node('p', 'สร้างคำเชิญแล้ว', result);
-                const link = node('input', undefined, result);
-                link.className = 'form-control';
-                link.readOnly = true;
-                link.value = data.invitation_url;
-                button(
-                    'คัดลอกลิงก์',
-                    async () => {
-                        await navigator.clipboard.writeText(link.value);
-                        this.showToast('คัดลอกแล้ว', 'success');
-                    },
-                    result,
-                );
-            } catch (error) {
-                this.showToast(error.message, 'error');
-                submit.disabled = false;
-            }
-        };
-    };
     App.categoryLabel = (value) =>
         ({
             electrical: 'ไฟฟ้า',
@@ -464,11 +412,11 @@
     time.placeholder = '14:30';
     time.className = 'form-control';
     time.pattern = '([01][0-9]|2[0-3]):[0-5][0-9]';
-    const dueLabel = node('label', 'กำหนดชำระวันที่ (เดือนถัดไป)', schedule);
+    const dueLabel = node('label', 'กำหนดชำระภายใน (วันหลังออกบิล)', schedule);
     const due = node('input', undefined, dueLabel);
     due.type = 'number';
-    due.min = 1;
-    due.max = 31;
+    due.min = 0;
+    due.max = 3650;
     due.className = 'form-control';
     due.required = true;
     const remarksLabel = node('label', 'หมายเหตุท้ายบิล — ข้อละหนึ่งบรรทัด', schedule);
@@ -489,7 +437,7 @@
         const data = await this.api('/api/dormitories/' + this.currentDorm.dorm_id);
         policy = data.dormitory.settings;
         remarks.value = policy.invoice_remarks || '';
-        due.value = policy.invoice_due_day || 10;
+        due.value = policy.payment_due_days ?? 10;
         enabled.checked = policy.invoice_auto_send;
         day.value = policy.invoice_send_day;
         time.value = String(policy.invoice_send_time).slice(0, 5);
@@ -506,7 +454,7 @@
                 body: JSON.stringify({
                     ...policy,
                     invoice_remarks: remarks.value,
-                    invoice_due_day: Number(due.value),
+                    payment_due_days: Number(due.value),
                     invoice_auto_send: enabled.checked,
                     invoice_send_day: Number(day.value),
                     invoice_send_time: time.value,

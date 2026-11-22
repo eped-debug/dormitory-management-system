@@ -6,42 +6,10 @@ module.exports = function createAuthService(ctx) {
     const model = require('../models/auth.model');
     const { hash } = require('../utils/token');
     const bcrypt = require('bcryptjs');
-    const { PERMISSIONS } = require('../config/permissions');
     const { reply } = require('../utils/response');
     const { generateToken } = require('../utils/token');
-    async function acceptStaffInvitation(context) {
-        const b = context.input;
-        if (!b.full_name?.trim() || !b.phone?.trim() || String(b.password || '').length < 8)
-            throw fail('กรอกชื่อ เบอร์โทร และรหัสผ่านอย่างน้อย 8 ตัว');
-        await tx(pool, async (db) => {
-            const inv = (
-                await model.findStaffInvitationsForAcceptStaffInvitation(db, [hash(String(b.token || ''))])
-            ).rows[0];
-            if (!inv) throw fail('คำเชิญไม่ถูกต้องหรือหมดอายุ');
-            const existing = (await model.findAdminsForAcceptStaffInvitation(db, [inv.email])).rowCount;
-            if (existing) throw fail('มีบัญชีนี้แล้ว ให้เจ้าของเพิ่มบัญชีเดิมผ่านหน้าจัดการเจ้าหน้าที่');
-            const a = (
-                await model.insertAdminsForAcceptStaffInvitation(db, [
-                    inv.email,
-                    await bcrypt.hash(b.password, 12),
-                    b.full_name.trim(),
-                    b.phone.trim(),
-                ])
-            ).rows[0];
-            const perms = PERMISSIONS.filter((k) => inv.permissions[k] === true);
-            await model.insertDormMembershipsForAcceptStaffInvitation(
-                db,
-                [inv.dorm_id, a.admin_id],
-                [perms.map((p) => ',' + p).join(''), perms.map(() => ',true').join('')],
-            );
-            await model.updateStaffInvitationsForAcceptStaffInvitation(db, [inv.invitation_id]);
-        });
-        return reply(
-            {
-                message: 'สร้างบัญชีเจ้าหน้าที่แล้ว กรุณาเข้าสู่ระบบ',
-            },
-            200,
-        );
+    async function acceptStaffInvitation() {
+        throw fail('ยกเลิกคำเชิญแล้ว กรุณาสมัครเจ้าหน้าที่ผ่านหน้าเว็บไซต์', 410);
     }
 
     async function completePasswordReset(context) {

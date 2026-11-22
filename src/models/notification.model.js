@@ -63,13 +63,6 @@ async function updateLineNotificationsForNotification3(connection, params = []) 
     );
 }
 
-async function updateStaffInvitationsForNotification(connection, params = []) {
-    return connection.query(
-        `UPDATE staff_invitations SET status='expired' WHERE status='pending' AND expires_at<=now()`,
-        params,
-    );
-}
-
 async function findDormSettingsForNotification(connection, params = []) {
     return connection.query(
         `SELECT b.bill_id,ds.invoice_send_time,to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD') AS today FROM dorm_settings ds JOIN rooms r ON r.dorm_id=ds.dorm_id JOIN tenancies s ON s.room_id=r.room_id JOIN bills b ON b.tenancy_id=s.tenancy_id JOIN dorms d ON d.dorm_id=ds.dorm_id WHERE ds.invoice_auto_send AND d.is_active AND b.document_status='issued' AND b.payment_status='unpaid' AND extract(day FROM CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bangkok')=least(ds.invoice_send_day,extract(day FROM date_trunc('month',CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bangkok')+interval '1 month - 1 day')) AND (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bangkok')::time>=ds.invoice_send_time AND b.billing_month<=(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bangkok')::date`,
@@ -94,7 +87,6 @@ module.exports = {
     updateLineNotificationsForNotification,
     updateLineNotificationsForNotification2,
     updateLineNotificationsForNotification3,
-    updateStaffInvitationsForNotification,
     findDormSettingsForNotification,
     findLineNotificationsForNotification2,
 };

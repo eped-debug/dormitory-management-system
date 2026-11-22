@@ -156,7 +156,7 @@ module.exports = function createDormService(ctx) {
                     pool,
                     dormId,
                 );
-                settings.invoice_due_day = await require('../models/settings.model').getDuePolicy(
+                settings.payment_due_days = await require('../models/settings.model').getDuePolicy(
                     pool,
                     dormId,
                 );

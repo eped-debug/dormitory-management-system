@@ -2,6 +2,11 @@
 module.exports = (services) => {
     const router = require('express').Router();
     router.use(
+        require('./staff-registration.routes')(
+            require('../controllers/staff-registration.controller')(services.staffRegistration),
+        ),
+    );
+    router.use(
         require('./line-connection.routes')(
             require('../controllers/line-connection.controller')(services.lineConnection),
         ),

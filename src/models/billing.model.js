@@ -8,7 +8,7 @@ async function findBillsForSendAllInvoices(connection, params = []) {
 
 async function insertDormPenaltyPoliciesForCreatePenaltyPolicy(connection, params = []) {
     return connection.query(
-        `INSERT INTO dorm_penalty_policies(dorm_id,penalty_type,penalty_rate,grace_period_days,effective_from,created_by_admin_id,reason) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
+        `INSERT INTO dorm_penalty_policies(dorm_id,penalty_type,penalty_rate,effective_from,created_by_admin_id,reason) VALUES($1,$2,$3,$4,$5,$6) RETURNING *`,
         params,
     );
 }
@@ -68,7 +68,7 @@ async function findBillsForGetInvoice(connection, params = []) {
 async function findBillItemsForGetInvoice(connection, params = []) {
     return connection.query(
         `
-                SELECT bi.*, mr.previous_value, mr.current_value, mr.consumption_units
+                SELECT bi.*, round(bi.quantity*bi.unit_price,2) AS amount, mr.previous_value, mr.current_value, mr.consumption_units
                 FROM bill_items bi
                 LEFT JOIN meter_readings mr ON bi.reading_id = mr.reading_id
                 WHERE bi.bill_id = $1
@@ -158,7 +158,7 @@ async function insertBillsForGenerateInvoices(connection, params = []) {
 
 async function insertBillPenaltyPoliciesForGenerateInvoices(connection, params = []) {
     return connection.query(
-        `INSERT INTO bill_penalty_policies(bill_id,source_policy_id,penalty_type,penalty_rate,grace_period_days,effective_from,created_by_admin_id,reason) SELECT $1,penalty_policy_id,penalty_type,penalty_rate,grace_period_days,$2,$3,reason FROM dorm_penalty_policies WHERE dorm_id=$4 AND effective_from<=$2 ORDER BY effective_from DESC LIMIT 1`,
+        `INSERT INTO audit_logs(dorm_id,actor_type,admin_id,action,target_table,target_id,new_data) SELECT $4,'admin',$3,'billing.penalty_snapshot','bills',$1,jsonb_build_object('source_policy_id',penalty_policy_id,'penalty_type',penalty_type,'penalty_rate',penalty_rate,'grace_period_days',0,'effective_from',$2::text,'accrued_before',0,'reason',reason) FROM dorm_penalty_policies WHERE dorm_id=$4 AND effective_from<=$2::date ORDER BY effective_from DESC LIMIT 1`,
         params,
     );
 }

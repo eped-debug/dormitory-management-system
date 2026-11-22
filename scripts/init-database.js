@@ -20,7 +20,7 @@ async function initializeDatabase({ pool: providedPool, logger = console } = {})
         );
         if (existing.rowCount)
             throw new Error(
-                'ฐานข้อมูลมีตารางอยู่แล้ว ใช้ฐานข้อมูลใหม่สำหรับ schema 36 ตาราง และย้ายข้อมูลด้วยแผน migration แยกต่างหาก',
+                'ฐานข้อมูลมีตารางอยู่แล้ว ใช้ฐานข้อมูลใหม่สำหรับ schema 33 ตาราง และย้ายข้อมูลด้วยแผน migration แยกต่างหาก',
             );
         const sources = ['schema.sql', 'functions_triggers.sql', 'database/repair-equipment.sql'].map(
             (file) =>
@@ -39,10 +39,10 @@ async function initializeDatabase({ pool: providedPool, logger = console } = {})
                 "SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public'",
             )
         ).rows[0].n;
-        if (count !== 36) throw new Error('ติดตั้งไม่ครบ 36 ตาราง ย้อนกลับการติดตั้งแล้ว');
+        if (count !== 33) throw new Error('ติดตั้งไม่ครบ 33 ตาราง ย้อนกลับการติดตั้งแล้ว');
         await client.query('COMMIT');
         started = false;
-        logger.log('สร้าง schema 36 ตารางและ database guards สำเร็จ');
+        logger.log('สร้าง schema 33 ตารางและ database guards สำเร็จ');
     } catch (error) {
         if (started) await client.query('ROLLBACK');
         throw error;

@@ -6,6 +6,7 @@ module.exports = (pool) => {
     ctx.lineConnection = require('./line-connection.service')(ctx);
     ctx.registrationNotifications = require('./registration-notification.service')(ctx);
     return {
+        staffRegistration: require('./staff-registration.service')(ctx),
         registrationNotifications: ctx.registrationNotifications,
         notifications: ctx.notifications,
         lineConnection: ctx.lineConnection,

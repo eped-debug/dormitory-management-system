@@ -100,7 +100,7 @@
                                 App.showAuthModal('register');
                             "
                         >
-                            ลงทะเบียน
+                            สมัครเจ้าของหอพัก
                         </a>
                     </div>
                 </nav>
@@ -146,7 +146,7 @@
                             "
                         >
                             <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
-                            ลงทะเบียน
+                            สมัครเจ้าของหอพัก
                         </a>
 
                         <a href="#about" class="btn btn-outline">
@@ -281,7 +281,7 @@
                             "
                         >
                             <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
-                            ลงทะเบียน
+                            สมัครเจ้าของหอพัก
                         </a>
                     </div>
                 </section>
@@ -1137,7 +1137,7 @@
                                 <div class="panel-actions">
                                     <button class="btn btn-primary" onclick="App.inviteStaff()">
                                         <span class="material-symbols-outlined">person_add</span>
-                                        เชิญเจ้าหน้าที่
+                                        ค้นหาและอนุมัติเจ้าหน้าที่
                                     </button>
                                 </div>
                             </div>
@@ -2418,110 +2418,6 @@
         </div>
 
         <!-- MODAL 13: ADD STAFF & GRANULAR PERMISSIONS -->
-        <div class="modal-overlay" id="modal-add-staff">
-            <div class="modal-container" style="max-width: 680px">
-                <div class="modal-header">
-                    <div class="modal-title">
-                        <span class="material-symbols-outlined" style="color: var(--primary)"
-                            >person_add</span
-                        >
-                        เพิ่มเจ้าหน้าที่ &amp; กำหนดสิทธิ์การทำงาน
-                    </div>
-                    <button class="modal-close" onclick="App.closeModal('modal-add-staff')">×</button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-row">
-                        <div class="form-group flex-1">
-                            <label class="form-label">ชื่อ-นามสกุล: <span style="color: red">*</span></label>
-                            <input type="text" id="staff-name" class="form-control" required="" />
-                        </div>
-                        <div class="form-group flex-1">
-                            <label class="form-label"
-                                >อีเมลเข้าสู่ระบบ: <span style="color: red">*</span></label
-                            >
-                            <input type="email" id="staff-email" class="form-control" required="" />
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group flex-1">
-                            <label class="form-label">เบอร์โทรศัพท์:</label>
-                            <input type="text" id="staff-phone" class="form-control" />
-                        </div>
-                        <div class="form-group flex-1">
-                            <label class="form-label">รหัสผ่าน: <span style="color: red">*</span></label>
-                            <input type="password" id="staff-password" class="form-control" required="" />
-                        </div>
-                    </div>
-
-                    <h4 style="font-size: 14px; font-weight: 700; margin: 16px 0 10px; color: var(--primary)">
-                        กำหนดสิทธิ์การเข้าถึงและการจัดการ (Granular Permissions):
-                    </h4>
-                    <div
-                        class="permissions-grid"
-                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"
-                    >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-rooms" /> จัดการห้องพัก (can_manage_rooms)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-reg" /> ตรวจสอบการลงทะเบียน
-                            (can_review_registrations)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-tenancies" /> จัดการการเช่า
-                            (can_manage_tenancies)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-cap-water" checked="" /> ถ่ายรูปมิเตอร์น้ำ
-                            (can_capture_water)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-cap-elec" checked="" /> ถ่ายรูปมิเตอร์ไฟ
-                            (can_capture_electric)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-rec-water" checked="" /> บันทึกมิเตอร์น้ำ
-                            (can_record_water)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-rec-elec" checked="" /> บันทึกมิเตอร์ไฟ
-                            (can_record_electric)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-rev-water" /> ตรวจและบันทึกมิเตอร์น้ำ
-                            (can_review_water)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-rev-elec" /> ตรวจและบันทึกมิเตอร์ไฟ
-                            (can_review_electric)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-bills" /> จัดการบิล/แจ้งหนี้
-                            (can_manage_bills)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-verify" /> ตรวจสอบการชำระ
-                            (can_verify_payments)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-repairs" checked="" /> จัดการการแจ้งซ่อม
-                            (can_manage_repairs)</label
-                        >
-                        <label class="perm-label"
-                            ><input type="checkbox" id="perm-notif" /> ส่งแจ้งเตือน LINE
-                            (can_send_notifications)</label
-                        >
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-outline" onclick="App.closeModal('modal-add-staff')">
-                        ยกเลิก
-                    </button>
-                    <button class="btn btn-primary" onclick="App.submitAddStaff()">บันทึกเจ้าหน้าที่</button>
-                </div>
-            </div>
-        </div>
-
         <!-- MODAL 14: AUTH MODAL (LOGIN & REGISTER WITH PASSWORD CONFIRMATION) -->
         <div class="modal-overlay" id="auth-modal">
             <div class="modal-container" style="max-width: 440px">
@@ -2654,14 +2550,15 @@
         <!-- Scripts -->
         <script src="js/calendar.js?v=20261116-repairs"></script>
         <script src="js/invoice.js?v=20261104-pages-invoice"></script>
-        <script src="js/app.js?v=20261118-photo-first"></script>
-        <script src="js/v32-ui.js?v=20261116-repairs"></script>
-        <script src="js/owner-features.js?v=20261118-photo-first"></script>
+        <script src="js/app.js?v=20261123-v3"></script>
+        <script src="js/v32-ui.js?v=20261123-v3"></script>
+        <script src="js/owner-features.js?v=20261123-v3"></script>
         <script src="js/line-connection.js?v=20261109-status-theme"></script>
         <script src="js/owner-refinements.js?v=20261103-v2"></script>
 
         <script src="js/schema-v2-ui.js?v=20261116-repairs"></script>
         <script src="js/owner-workflows.js?v=20261112-no-rich-menu"></script>
         <script src="js/owner-mobile.js?v=20261115"></script>
+        <script src="js/staff-registration.js?v=20261123-v3"></script>
     </body>
 </html>

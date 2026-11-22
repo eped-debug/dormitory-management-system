@@ -160,7 +160,14 @@ async function applyMigration(db, { rollback = false } = {}) {
         ])
             await db.query('DROP FUNCTION IF EXISTS ' + quote(f) + '()');
         await db.query(migration);
-        await db.query(strip(fs.readFileSync(path.join(PROJECT_ROOT, 'functions_triggers.sql'), 'utf8')));
+        await db.query(
+            strip(
+                fs.readFileSync(
+                    path.join(PROJECT_ROOT, 'database/reference-20261123/functions-before-v3.sql'),
+                    'utf8',
+                ),
+            ),
+        );
         await db.query(fs.readFileSync(path.join(PROJECT_ROOT, 'database/repair-equipment.sql'), 'utf8'));
         const after = await snapshot(db);
         if (Object.keys(after).length !== 36) throw Error('Expected 36 v2 tables');

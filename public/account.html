@@ -44,6 +44,13 @@
             const params = new URLSearchParams(location.search);
             const action = params.get('action');
             document.getElementById('invite-fields').hidden = action !== 'invite';
+            if (action === 'invite') {
+                document.getElementById('account-form').hidden = true;
+                const note = document.createElement('p');
+                note.textContent =
+                    'ระบบเปลี่ยนเป็นสมัครเจ้าหน้าที่ด้วยตนเองแล้ว กรุณากลับหน้าเว็บไซต์แล้วกดสมัครเจ้าหน้าที่';
+                document.getElementById('result').append(note);
+            }
             document.getElementById('account-form').onsubmit = async (e) => {
                 e.preventDefault();
                 const result = document.getElementById('result');

@@ -94,7 +94,7 @@ async function findLineOaChannelsForGetDorm(connection, params = []) {
 
 async function findDormDocumentRequirementsForGetDorm(connection, params = []) {
     return connection.query(
-        'SELECT q.*,dt.document_name,dt.accepted_file_types FROM dorm_document_requirements q JOIN document_types dt USING(document_type_id) WHERE dorm_id=$1 AND q.is_active ORDER BY requirement_id',
+        'SELECT q.* FROM dorm_document_requirements q WHERE dorm_id=$1 AND q.is_active ORDER BY requirement_id',
         params,
     );
 }

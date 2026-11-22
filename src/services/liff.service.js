@@ -558,7 +558,8 @@ module.exports = function createLiffService(ctx) {
             b.description.trim().length > 5000
         )
             throw fail('เลือกอุปกรณ์หนึ่งรายการและระบุอาการเสียไม่เกิน 5,000 ตัวอักษร');
-        if (!['normal', 'urgent'].includes(b.priority || 'normal')) throw fail('ระดับความเร่งด่วนไม่ถูกต้อง');
+        if (!['normal', 'medium', 'urgent'].includes(b.priority || 'normal'))
+            throw fail('ระดับความเร่งด่วนไม่ถูกต้อง');
         await tx(pool, async (db) => {
             const stay = (await model.findTenantsForSubmitIssue(db, [context.lineUserId, context.lineDormId]))
                 .rows[0];

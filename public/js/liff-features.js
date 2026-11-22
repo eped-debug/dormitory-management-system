@@ -426,7 +426,10 @@
         facts.className = 'repair-detail-facts';
         for (const [title, value] of [
             ['หมวดหมู่', issue.equipment_category_snapshot || 'ไม่ระบุหมวดในรายการเดิม'],
-            ['ความเร่งด่วน', issue.priority === 'urgent' ? 'เร่งด่วน' : 'ปกติ'],
+            [
+                'ความเร่งด่วน',
+                { normal: 'ปกติ', medium: 'ปานกลาง', urgent: 'เร่งด่วน' }[issue.priority] || 'ปกติ',
+            ],
             ['วันที่แจ้ง', issue.reported_at ? dateTime(issue.reported_at) : 'ไม่ระบุในรายการเดิม'],
         ]) {
             const item = node('div', undefined, facts);

@@ -87,7 +87,7 @@ async function findTenantsForListTenants(connection, params = []) {
                 LEFT JOIN LATERAL (
                     SELECT json_agg(json_build_object(
                         'document_id', trd.document_id,
-                        'name', (SELECT document_name FROM document_types WHERE document_type_id=ddr.document_type_id),
+                        'name', ddr.document_name,
                         'storage_key', trd.storage_key,
                         'review_status', trd.review_status,
                         'review_note', trd.review_note
@@ -119,7 +119,7 @@ async function findTenantRegistrationsForListRegistrations(connection, params = 
                     SELECT json_agg(json_build_object(
                         'document_id', trd.document_id,
                         'requirement_id', trd.requirement_id,
-                        'name', (SELECT document_name FROM document_types WHERE document_type_id=ddr.document_type_id),
+                        'name', ddr.document_name,
                         'storage_key', trd.storage_key,
                         'original_filename', trd.original_filename,
                         'review_status', trd.review_status,

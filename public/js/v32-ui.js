@@ -91,10 +91,7 @@
     const heading = document.createElement('h3');
     heading.textContent = 'นโยบายและการแจ้งเตือน';
     panel.appendChild(heading);
-    for (const [key, label] of [
-        ['staff_invitation_valid_days', 'อายุคำเชิญเจ้าหน้าที่ (วัน)'],
-        ['price_notice_days', 'แจ้งปรับราคาล่วงหน้า (วัน)'],
-    ])
+    for (const [key, label] of [['price_notice_days', 'แจ้งปรับราคาล่วงหน้า (วัน)']])
         panel.appendChild(field('policy-' + key, label, 'number'));
     const button = (label, callback, parent = panel) => {
         const btn = document.createElement('button');
@@ -120,7 +117,7 @@
     };
     button('บันทึกนโยบาย', async () => {
         const body = {};
-        for (const key of ['staff_invitation_valid_days', 'price_notice_days'])
+        for (const key of ['price_notice_days'])
             body[key] = Number(document.getElementById('policy-' + key).value);
         const result = await App.api(base() + '/policies', { method: 'PUT', body: JSON.stringify(body) });
         App.showToast(result.message, 'success');
@@ -132,8 +129,6 @@
         if (!penalty_type) throw new Error('เลือกรูปแบบ 1, 2 หรือ 3');
         const rate = await DormUI.prompt('อัตราค่าปรับ (บาท)');
         if (rate === null) return;
-        const grace = await DormUI.prompt('จำนวนวันผ่อนผัน', '0');
-        if (grace === null) return;
         const effective_from = await DormUI.prompt('วันที่เริ่มใช้ YYYY-MM-DD');
         if (!effective_from) return;
         const reason = await DormUI.prompt('เหตุผล');
@@ -143,7 +138,6 @@
             body: JSON.stringify({
                 penalty_type,
                 penalty_rate: Number(rate),
-                grace_period_days: Number(grace),
                 effective_from,
                 reason,
             }),
@@ -243,7 +237,7 @@
     App.loadSettings = async function () {
         await oldSettings.call(this);
         const data = await this.api(base());
-        for (const key of ['staff_invitation_valid_days', 'price_notice_days'])
+        for (const key of ['price_notice_days'])
             document.getElementById('policy-' + key).value = data.dormitory.settings[key] ?? '';
         for (const key of ['province', 'district', 'subdistrict', 'postal_code'])
             document.getElementById('set-' + key).value = data.dormitory[key] || '';

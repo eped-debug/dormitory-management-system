@@ -7,7 +7,7 @@
         "start": "node server.js",
         "dev": "nodemon server.js",
         "db:init": "node db-init.js",
-        "test": "node tests/architecture.cjs && node tests/meter-save.cjs && node tests/bugfix-ui.cjs && node tests/feedback-ui.cjs && node tests/line-connection-ui.cjs && node tests/invoice-jpeg.cjs && node tests/schema-update.cjs && node tests/mobile-ui.cjs && node tests/integration.cjs",
+        "test": "node tests/architecture.cjs && node tests/meter-save.cjs && node tests/bugfix-ui.cjs && node tests/feedback-ui.cjs && node tests/line-connection-ui.cjs && node tests/invoice-jpeg.cjs && node tests/schema-update.cjs && node tests/schema-v3.cjs && node tests/mobile-ui.cjs && node tests/staff-registration-ui.cjs && node tests/integration.cjs",
         "test:architecture": "node tests/architecture.cjs",
         "test:meters": "node tests/meter-save.cjs",
         "format": "prettier --write src server.js db-init.js scripts tests",
@@ -15,10 +15,12 @@
         "test:ui": "node tests/bugfix-ui.cjs",
         "test:line-ui": "node tests/line-connection-ui.cjs",
         "test:invoice-jpeg": "node tests/invoice-jpeg.cjs",
-        "db:migrate:check": "node scripts/migrate-v2.js",
-        "db:migrate": "node scripts/migrate-v2.js --apply",
+        "db:migrate:check": "node scripts/migrate-v3.js",
+        "db:migrate": "node scripts/migrate-v3.js --apply",
         "test:schema": "node tests/schema-update.cjs",
-        "test:mobile": "node tests/mobile-ui.cjs"
+        "test:mobile": "node tests/mobile-ui.cjs",
+        "test:schema:v3": "node tests/schema-v3.cjs",
+        "test:staff": "node tests/staff-registration-ui.cjs"
     },
     "keywords": [
         "dormitory",

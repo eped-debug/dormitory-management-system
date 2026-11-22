@@ -15,7 +15,7 @@ async function findTenantRegistrationsForGetPublicDorm(connection, params = []) 
 
 async function findDormDocumentRequirementsForGetPublicDorm(connection, params = []) {
     return connection.query(
-        'SELECT requirement_id,(SELECT document_name FROM document_types dt WHERE dt.document_type_id=q.document_type_id) AS document_name,instructions,is_required FROM dorm_document_requirements q WHERE dorm_id=$1 AND is_active ORDER BY requirement_id',
+        'SELECT requirement_id,q.document_name AS document_name,instructions,is_required FROM dorm_document_requirements q WHERE dorm_id=$1 AND is_active ORDER BY requirement_id',
         params,
     );
 }
@@ -36,7 +36,7 @@ async function findTenantRegistrationsForGetTenantPortal(connection, params = []
 
 async function findTenantRegistrationDocumentsForGetTenantPortal(connection, params = []) {
     return connection.query(
-        `SELECT doc.*,(SELECT document_name FROM document_types WHERE document_type_id=q.document_type_id) AS document_name FROM tenant_registration_documents doc JOIN tenant_registrations tr USING(registration_id) JOIN tenants t ON t.tenant_id=tr.tenant_id JOIN dorm_document_requirements q ON q.requirement_id=doc.requirement_id WHERE t.line_liff_user_id=$1 AND tr.dorm_id=$2 ORDER BY doc.submitted_at DESC,doc.document_id DESC`,
+        `SELECT doc.*,q.document_name AS document_name FROM tenant_registration_documents doc JOIN tenant_registrations tr USING(registration_id) JOIN tenants t ON t.tenant_id=tr.tenant_id JOIN dorm_document_requirements q ON q.requirement_id=doc.requirement_id WHERE t.line_liff_user_id=$1 AND tr.dorm_id=$2 ORDER BY doc.submitted_at DESC,doc.document_id DESC`,
         params,
     );
 }
@@ -49,7 +49,10 @@ async function findBillsForGetTenantPortal(connection, params = []) {
 }
 
 async function findBillItemsForGetTenantPortal(connection, params = []) {
-    return connection.query('SELECT * FROM bill_items WHERE bill_id=$1 ORDER BY bill_item_id', params);
+    return connection.query(
+        'SELECT *,round(quantity*unit_price,2) AS amount FROM bill_items WHERE bill_id=$1 ORDER BY bill_item_id',
+        params,
+    );
 }
 
 async function findIssuesForGetTenantPortal(connection, params = []) {
@@ -93,7 +96,7 @@ async function findRoomsForRegisterTenant(connection, params = []) {
 
 async function findDormDocumentRequirementsForRegisterTenant(connection, params = []) {
     return connection.query(
-        'SELECT q.*,(SELECT document_name FROM document_types dt WHERE dt.document_type_id=q.document_type_id) AS document_name FROM dorm_document_requirements q WHERE dorm_id=$1 AND is_active',
+        'SELECT q.*,q.document_name AS document_name FROM dorm_document_requirements q WHERE dorm_id=$1 AND is_active',
         params,
     );
 }

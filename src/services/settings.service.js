@@ -13,15 +13,12 @@ module.exports = function createSettingsService(ctx) {
         )
             throw fail('หมายเหตุไม่เกิน 5,000 ตัวอักษร');
         if (
-            b.invoice_due_day !== undefined &&
-            (!Number.isInteger(Number(b.invoice_due_day)) ||
-                Number(b.invoice_due_day) < 1 ||
-                Number(b.invoice_due_day) > 31)
+            b.payment_due_days !== undefined &&
+            (!Number.isInteger(Number(b.payment_due_days)) ||
+                Number(b.payment_due_days) < 0 ||
+                Number(b.payment_due_days) > 3650)
         )
-            throw fail('วันที่กำหนดชำระต้องอยู่ระหว่าง 1–31');
-        for (const k of ['staff_invitation_valid_days'])
-            if (!Number.isInteger(Number(b[k])) || Number(b[k]) < 1)
-                throw fail('อายุคำเชิญต้องเป็นจำนวนวันมากกว่าศูนย์');
+            throw fail('กำหนดชำระต้องเป็นจำนวนวันตั้งแต่ 0 ถึง 3650');
         if (!Number.isInteger(Number(b.price_notice_days)) || Number(b.price_notice_days) < 0)
             throw fail('จำนวนวันแจ้งล่วงหน้าไม่ถูกต้อง');
         if (
@@ -34,23 +31,13 @@ module.exports = function createSettingsService(ctx) {
         )
             throw fail('ตั้งเวลาส่งใบแจ้งหนี้ไม่ถูกต้อง');
         await model.updateDormSettingsForUpdatePolicies(pool, [
-            null,
-            b.staff_invitation_valid_days,
             b.price_notice_days,
             context.dormId,
             b.invoice_auto_send ?? null,
             b.invoice_send_day ?? null,
             b.invoice_send_time ?? null,
+            b.payment_due_days ?? null,
         ]);
-        if (b.invoice_due_day !== undefined)
-            await require('./audit.service').audit(
-                pool,
-                context,
-                'billing.due_policy',
-                'dorm_settings',
-                context.dormId,
-                { invoice_due_day: Number(b.invoice_due_day) },
-            );
         if (
             b.invoice_remarks !== undefined &&
             b.invoice_remarks !== (await model.invoiceRemarks(pool, context.dormId))

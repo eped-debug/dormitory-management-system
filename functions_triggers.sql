@@ -1,4 +1,4 @@
--- Updated for the 36-table schema, 2026-11-03. Run after schema_v2. Safe to rerun.
+
 BEGIN;
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
@@ -25,6 +25,10 @@ FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 CREATE OR REPLACE TRIGGER trg_dorm_memberships_updated_at
 BEFORE UPDATE ON public.dorm_memberships
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+CREATE OR REPLACE TRIGGER trg_staff_registrations_updated_at
+BEFORE UPDATE ON public.staff_registrations
 FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 CREATE OR REPLACE TRIGGER trg_rooms_updated_at
@@ -83,34 +87,9 @@ CREATE OR REPLACE TRIGGER trg_dorm_document_requirements_updated_at
 BEFORE UPDATE ON public.dorm_document_requirements
 FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
-CREATE OR REPLACE TRIGGER trg_staff_invitations_updated_at
-BEFORE UPDATE ON public.staff_invitations
-FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
-
 CREATE OR REPLACE TRIGGER trg_issue_appointments_updated_at BEFORE UPDATE ON public.issue_appointments FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 CREATE OR REPLACE TRIGGER trg_price_announcements_updated_at BEFORE UPDATE ON public.price_announcements FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
--- (Revision 2026-11-03) Room-hold system removed: no snapshot_registration_hold trigger.
--- Invitation expiry is still computed at creation from dorm_settings and never rewritten afterwards.
-
-CREATE OR REPLACE FUNCTION public.snapshot_invitation_validity()
-RETURNS TRIGGER LANGUAGE plpgsql AS $$
-DECLARE days_value INT;
-BEGIN
- IF TG_OP='INSERT' THEN
-  SELECT staff_invitation_valid_days INTO days_value FROM dorm_settings WHERE dorm_id=NEW.dorm_id FOR SHARE;
-  IF days_value IS NULL THEN RAISE EXCEPTION 'Configure staff_invitation_valid_days for this dorm first'; END IF;
-  NEW.expires_at:=NEW.created_at + days_value * interval '24 hours';
- ELSE
-  IF NEW.created_at IS DISTINCT FROM OLD.created_at OR NEW.dorm_id IS DISTINCT FROM OLD.dorm_id
-     OR NEW.expires_at IS DISTINCT FROM OLD.expires_at THEN
-   RAISE EXCEPTION 'Revoke and reissue an invitation to change its expiry';
-  END IF;
- END IF;
- RETURN NEW;
-END; $$;
-CREATE OR REPLACE TRIGGER trg_invitation_validity BEFORE INSERT OR UPDATE ON staff_invitations
-FOR EACH ROW EXECUTE FUNCTION public.snapshot_invitation_validity();
 
 CREATE OR REPLACE FUNCTION public.snapshot_price_notice()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
@@ -182,4 +161,38 @@ create or replace trigger trg_notification_recipient
 before insert or update on line_notifications
 for each row execute function public.validate_notification_recipient();
 
+create or replace function public.validate_staff_registration()
+returns trigger language plpgsql as $$
+declare candidate_role admin_role_type; 
+begin
+	select role into candidate_role from admins where admin_id=NEW.admin_id;
+	if candidate_role is distinct from 'staff' then
+	 raise exception 'Only staff accounts can submit a staff registration';
+	end if;
+	if tg_op='UPDATE' and new.admin_id is distinct from old.admin_id then
+ 	 raise exception 'Staff registration applicant must not be changed';
+	end if;
+	return new;
+end; $$;
+create or replace trigger trg_staff_registration_validate
+before insert or update on staff_registrations
+for each row execute function public.validate_staff_registration();
+
+create or replace function public.validate_membership_admin()
+returns trigger language plpgsql as $$
+declare candidate_role admin_role_type;
+begin 
+	select role into candidate_role from admins where admin_id=new.admin_id;
+	if candidate_role is distinct from 'staff' then
+	 raise exception 'Only officer roles can be added.';
+	end if;
+	if tg_op='UPDATE' and new.admin_id is distinct from old.admin_id then
+ 	 raise exception 'Membership staff account must not be changed';
+	end if;
+return new;
+end; $$;
+create or replace trigger trg_membership_admin_validate
+before insert or update on dorm_memberships
+for each row execute function public.validate_membership_admin();
 COMMIT;
+

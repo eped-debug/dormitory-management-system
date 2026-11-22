@@ -25,7 +25,7 @@ async function findRoomsForListRooms(connection, params = []) {
                         'equipment_id', room_equipment_id,
                         'name', equipment_name,
                         'quantity', quantity,
-                        'condition', condition,'category_name',category_name,'brand',brand,'model',model,'details',details,'is_repairable',is_repairable
+                        'category_name',category_name,'brand',brand,'model',model,'details',details,'is_repairable',is_repairable
                     )) as equipment_list
                     FROM room_equipment
                     WHERE room_id = r.room_id AND is_active
@@ -130,7 +130,7 @@ async function deleteRoomEquipmentForUpdateRoom(connection, params = []) {
 
 async function insertRoomEquipmentForUpdateRoom(connection, params = []) {
     return connection.query(
-        `INSERT INTO room_equipment (dorm_id,room_id,equipment_name,quantity,condition) VALUES ((SELECT dorm_id FROM rooms WHERE room_id=$1),$1,$2,1,'normal')`,
+        `INSERT INTO room_equipment (dorm_id,room_id,equipment_name,quantity) VALUES ((SELECT dorm_id FROM rooms WHERE room_id=$1),$1,$2,1)`,
         params,
     );
 }

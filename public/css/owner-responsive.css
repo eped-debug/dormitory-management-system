@@ -297,3 +297,47 @@ body {
 #meter-photo-room {
     margin: 6px 0 12px;
 }
+.staff-waiting-screen {
+    max-width: 620px;
+    padding: 28px;
+    margin: 60px auto;
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    background: var(--card-bg);
+}
+.staff-waiting-screen p {
+    margin: 18px 0;
+    line-height: 1.8;
+}
+.staff-waiting-screen .btn {
+    margin: 8px;
+}
+.staff-registration-dialog .form-label {
+    display: grid;
+    gap: 6px;
+    margin: 14px 0;
+}
+.staff-registration-dialog .dialog-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.staff-registration-dialog .dialog-heading h3 {
+    margin: 0;
+}
+.staff-registration-dialog h4 {
+    margin-bottom: 8px;
+}
+.staff-search-result {
+    padding: 16px;
+    margin-top: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+@media (max-width: 600px) {
+    .staff-waiting-screen {
+        margin: 24px 12px;
+        padding: 20px;
+    }
+}

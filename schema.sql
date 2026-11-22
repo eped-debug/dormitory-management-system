@@ -1,14 +1,4 @@
--- Dormitory Management: 32 tables, fresh-database draft, 2026-10-20.
--- Run ONLY on an empty database, then functions_triggers.sql.
--- Do not combine with the October 19 migration. No live database is modified by this file.
--- Owner: many dorms. Staff: one dorm. No username. Electricity: metered only.
--- Configurable settings are per dorm; invitation expiry is stored on each invitation (expires_at).
--- NULL invitation setting means NOT CONFIGURED, not unlimited time.
--- Set it via the settings page before issuing invitations.
--- Revision 2026-11-03 (advisor feedback): see CHANGES section at the end of this file.
--- price_notice_days defaults to 30; its future changes are owner-configurable.
--- Permission checks, authenticated actors, audit writes and scheduled expiry need backend code.
-
+-- 33 Table --
 BEGIN;
 
 CREATE TYPE admin_role_type AS ENUM ('owner', 'staff');
@@ -18,7 +8,6 @@ CREATE TYPE water_billing_type AS ENUM ('metered', 'flat');
 CREATE TYPE penalty_kind_type AS ENUM ('daily', 'weekly', 'monthly');
 CREATE TYPE room_status_type AS ENUM ('vacant', 'occupied', 'maintenance');
 CREATE TYPE registration_status_type AS ENUM ('pending', 'approved', 'rejected', 'cancelled');
-CREATE TYPE equipment_condition_type AS ENUM ('normal', 'damaged');
 CREATE TYPE utility_kind_type AS ENUM ('water', 'electric');
 CREATE TYPE reading_status_type AS ENUM ('pending_review', 'needs_correction', 'confirmed');
 CREATE TYPE bill_document_status_type AS ENUM ('draft', 'issued', 'cancelled');
@@ -26,7 +15,7 @@ CREATE TYPE bill_payment_status_type AS ENUM ('unpaid', 'pending_verify', 'paid'
 CREATE TYPE payment_method_type AS ENUM ('transfer', 'cash');
 CREATE TYPE verify_status_type AS ENUM ('pending', 'verified', 'rejected');
 CREATE TYPE issue_category_type AS ENUM ('water', 'electric', 'air_conditioner', 'equipment', 'other');
-CREATE TYPE issue_priority_type AS ENUM ('normal', 'urgent');
+CREATE TYPE issue_priority_type AS ENUM ('normal', 'medium', 'urgent');
 CREATE TYPE issue_status_type AS ENUM ('pending', 'in_progress', 'done', 'cancelled');
 CREATE TYPE notification_type AS ENUM ('invoice', 'payment', 'repair', 'price_announcement');
 CREATE TYPE notification_status_type AS ENUM ('pending', 'sent', 'failed');
@@ -76,8 +65,8 @@ CREATE TABLE dorm_settings (
  invoice_auto_send BOOLEAN NOT NULL DEFAULT false,
  invoice_send_day SMALLINT NOT NULL DEFAULT 1 CHECK(invoice_send_day BETWEEN 1 AND 28),
  invoice_send_time TIME NOT NULL DEFAULT '06:00',
- staff_invitation_valid_days INT CHECK(staff_invitation_valid_days>0),
  price_notice_days INT NOT NULL DEFAULT 30 CHECK(price_notice_days>=0),
+ payment_due_days int not null default 10 check (payment_due_days>=0),
  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE room_types (
@@ -107,8 +96,44 @@ CREATE TABLE dorm_memberships (
  is_active BOOLEAN NOT NULL DEFAULT true,
  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
- UNIQUE(admin_id)
+ UNIQUE(admin_id),
+ UNIQUE(membership_id, dorm_id, admin_id)
 );
+create table staff_registrations (
+ registration_id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ dorm_id int null references dorms ON DELETE RESTRICT,
+ membership_id int null references dorm_memberships ON DELETE RESTRICT,
+ admin_id int not null references admins ON DELETE RESTRICT,
+ status registration_status_type not null DEFAULT 'pending',
+ reviewed_by_admin_id INT REFERENCES admins ON DELETE RESTRICT,
+ reviewed_at TIMESTAMPTZ,
+ review_note TEXT,
+ cancelled_at TIMESTAMPTZ,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(membership_id, dorm_id, admin_id) REFERENCES dorm_memberships(membership_id, dorm_id, admin_id) ON DELETE RESTRICT,
+  CONSTRAINT ck_staff_registration_state CHECK(
+  (status='pending'
+    AND dorm_id IS NULL AND membership_id IS NULL
+    AND reviewed_by_admin_id IS NULL AND reviewed_at IS NULL AND cancelled_at IS NULL)
+  OR (status='approved'
+    AND dorm_id IS NOT NULL AND membership_id IS NOT NULL
+    AND reviewed_by_admin_id IS NOT NULL AND reviewed_at IS NOT NULL AND cancelled_at IS NULL)
+  OR (status='rejected'
+    AND dorm_id IS NOT NULL AND membership_id IS NULL
+    AND reviewed_by_admin_id IS NOT NULL AND reviewed_at IS NOT NULL AND cancelled_at IS NULL
+    AND review_note IS NOT NULL AND length(btrim(review_note))>0)
+  OR (status='cancelled'
+    AND dorm_id IS NULL AND membership_id IS NULL
+    AND reviewed_by_admin_id IS NULL AND reviewed_at IS NULL
+    AND cancelled_at IS NOT NULL AND cancelled_at>=created_at)
+ ),
+ CHECK(reviewed_at IS NULL OR reviewed_at>=created_at)
+);
+CREATE UNIQUE INDEX uq_pending_staff_registration ON staff_registrations(admin_id) WHERE status='pending';
+CREATE UNIQUE INDEX uq_staff_registration_membership ON staff_registrations(membership_id);
+CREATE INDEX idx_staff_registration_queue ON staff_registrations(status,created_at);
+
 CREATE TABLE permissions (
  permission_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  permission_code VARCHAR(50) NOT NULL UNIQUE CHECK(permission_code ~ '^[a-z][a-z0-9_]*$'),
@@ -226,6 +251,7 @@ CREATE TABLE tenant_registrations (
  CHECK(reviewed_at IS NULL OR reviewed_at>=created_at)
 );
 CREATE UNIQUE INDEX uq_pending_registration ON tenant_registrations(tenant_id) WHERE status='pending';
+CREATE UNIQUE INDEX uq_registration_tenancy ON public.tenant_registrations(tenancy_id);
 CREATE TABLE room_equipment (
  created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
  updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -237,10 +263,6 @@ CREATE TABLE room_equipment (
  model VARCHAR(100),
  details TEXT,
  quantity INT NOT NULL DEFAULT 1 CHECK(quantity>0),
- condition equipment_condition_type NOT NULL DEFAULT 'normal',
- damage_description TEXT,
- checked_by_admin_id INT REFERENCES admins ON DELETE RESTRICT,
- checked_at TIMESTAMPTZ,
  FOREIGN KEY(dorm_id,room_id) REFERENCES rooms(dorm_id,room_id) ON DELETE RESTRICT
 );
 CREATE TABLE dorm_meter_permissions (
@@ -352,7 +374,6 @@ CREATE TABLE bill_items (
  item_name VARCHAR(150) NOT NULL,
  quantity NUMERIC(12,2) NOT NULL DEFAULT 1 CHECK(quantity>=0),
  unit_price NUMERIC(10,2) NOT NULL CHECK(unit_price>=0),
- amount NUMERIC(20,2) GENERATED ALWAYS AS (round(quantity*unit_price,2)) STORED,
  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
  UNIQUE(bill_id,reading_id)
 );
@@ -464,27 +485,19 @@ CREATE INDEX idx_notification_queue ON line_notifications(status,scheduled_at);
 CREATE INDEX idx_notification_bill ON line_notifications(bill_id);
 CREATE INDEX idx_notification_issue ON line_notifications(issue_id);
 CREATE INDEX idx_audit_dorm_date ON audit_logs(dorm_id,created_at);
--- Catalog of document kinds (system-wide). Seed it before use, e.g. a national-ID copy accepting pdf/jpg/png.
-CREATE TABLE document_types (
- document_type_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- document_name VARCHAR(150) NOT NULL UNIQUE CHECK(length(btrim(document_name))>0),
- accepted_file_types TEXT[] NOT NULL DEFAULT ARRAY['pdf','jpg','png']
- CHECK(cardinality(accepted_file_types)>0 AND accepted_file_types <@ ARRAY['pdf','jpg','png']),
- is_active BOOLEAN NOT NULL DEFAULT true,
- created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
 -- Each dorm chooses which catalog documents it requires.
 CREATE TABLE dorm_document_requirements (
  requirement_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  dorm_id INT NOT NULL REFERENCES dorms ON DELETE RESTRICT,
- document_type_id INT NOT NULL REFERENCES document_types ON DELETE RESTRICT,
+ document_name VARCHAR(150) not null,
+ accepted_file_types TEXT[] not null,
  instructions TEXT,
  is_required BOOLEAN NOT NULL DEFAULT true,
  is_active BOOLEAN NOT NULL DEFAULT true,
  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
- UNIQUE(dorm_id,document_type_id),
- UNIQUE(dorm_id,requirement_id)
+ UNIQUE(dorm_id,requirement_id),
+ UNIQUE(dorm_id,document_name)
 );
 CREATE TABLE tenant_registration_documents (
  document_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -511,64 +524,18 @@ CREATE UNIQUE INDEX uq_document_open_attempt ON tenant_registration_documents(re
  WHERE review_status IN('pending','approved');
 CREATE INDEX idx_document_review_queue ON tenant_registration_documents(dorm_id,review_status,submitted_at);
 CREATE INDEX idx_document_requirement ON tenant_registration_documents(requirement_id);
-CREATE TYPE staff_invitation_status_type AS ENUM ('pending', 'accepted', 'expired', 'revoked');
 
-CREATE TABLE staff_invitations (
- updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    invitation_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    dorm_id INT NOT NULL REFERENCES dorms(dorm_id) ON DELETE RESTRICT,
-    invited_by_admin_id INT NOT NULL REFERENCES admins(admin_id) ON DELETE RESTRICT,
-    email VARCHAR(255) NOT NULL
-        CHECK (email = lower(btrim(email)) AND length(email) > 0),
-    token_hash VARCHAR(64) NOT NULL UNIQUE
-        CHECK (token_hash ~ '^[0-9a-f]{64}$'),
-    status staff_invitation_status_type NOT NULL DEFAULT 'pending',
-    expires_at TIMESTAMPTZ NOT NULL,
-    accepted_at TIMESTAMPTZ,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CHECK (expires_at > created_at),
-    CHECK ((status = 'accepted' AND accepted_at IS NOT NULL)
-        OR (status <> 'accepted' AND accepted_at IS NULL)),
-    CHECK (accepted_at IS NULL OR
-        (accepted_at >= created_at AND accepted_at < expires_at))
-);
-CREATE TABLE staff_invitation_permissions (
- invitation_id INT NOT NULL REFERENCES staff_invitations ON DELETE RESTRICT,
- permission_id INT NOT NULL REFERENCES permissions ON DELETE RESTRICT,
- PRIMARY KEY(invitation_id,permission_id)
-);
-CREATE UNIQUE INDEX uq_staff_invitation_pending_email
-    ON staff_invitations(dorm_id, email) WHERE status = 'pending';
-CREATE INDEX idx_staff_invitations_expiry
-    ON staff_invitations(expires_at) WHERE status = 'pending';
-CREATE INDEX idx_staff_invitations_inviter ON staff_invitations(invited_by_admin_id);
 CREATE TABLE dorm_penalty_policies (
  penalty_policy_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  dorm_id INT NOT NULL REFERENCES dorms(dorm_id) ON DELETE RESTRICT,
  penalty_type penalty_kind_type NOT NULL,
  penalty_rate NUMERIC(10,2) NOT NULL CHECK(penalty_rate >= 0),
- grace_period_days INT NOT NULL DEFAULT 0 CHECK(grace_period_days >= 0),
  effective_from DATE NOT NULL,
  created_by_admin_id INT NOT NULL REFERENCES admins(admin_id) ON DELETE RESTRICT,
  reason TEXT NOT NULL CHECK(length(btrim(reason)) > 0),
  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
  UNIQUE(dorm_id, effective_from)
 );
-CREATE TABLE bill_penalty_policies (
- bill_penalty_policy_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- bill_id INT NOT NULL REFERENCES bills(bill_id) ON DELETE RESTRICT,
- source_policy_id INT REFERENCES dorm_penalty_policies(penalty_policy_id) ON DELETE RESTRICT,
- penalty_type penalty_kind_type NOT NULL,
- penalty_rate NUMERIC(10,2) NOT NULL CHECK(penalty_rate >= 0),
- grace_period_days INT NOT NULL DEFAULT 0 CHECK(grace_period_days >= 0),
- effective_from DATE NOT NULL,
- accrued_before NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK(accrued_before >= 0),
- created_by_admin_id INT REFERENCES admins(admin_id) ON DELETE RESTRICT,
- reason TEXT NOT NULL CHECK(length(btrim(reason)) > 0),
- created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
- UNIQUE(bill_id, effective_from)
-);
-CREATE INDEX idx_bill_penalty_source ON bill_penalty_policies(source_policy_id);
 
 CREATE TABLE password_reset_tokens (
  reset_token_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -686,12 +653,6 @@ CREATE INDEX idx_notification_announcement ON line_notifications(announcement_id
 
 COMMIT;
 
--- CHANGES 2026-11-03 (advisor feedback): rooms.water_billing_type removed; room_type_prices/dorm_charge_prices
--- effective_month -> effective_from (date); room_equipment gets dorm_id + brand/model/details; tenancy_rent_prices
--- removed; tenancy_id removed from meter_photo_batches/meter_readings (backend must check the tenant occupies the room);
--- tenants LINE ids renamed; tenant_registrations now references tenant_id (no name/phone, no room hold, vehicles nullable,
--- no 'expired'); dorm_settings: invoice_send_day 1-28, registration_hold_days removed; dorms bank columns ->
--- dorm_bank_accounts; staff permissions normalised (permissions + dorm_membership_permissions + staff_invitation_permissions);
--- staff_invitations.validity_days_applied removed; document_types catalog added.
--- Test database only (uncomment to reset):
--- DROP SCHEMA public CASCADE; CREATE SCHEMA public;
+
+
+

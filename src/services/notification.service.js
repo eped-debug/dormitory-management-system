@@ -145,7 +145,6 @@ module.exports = function createNotificationService(ctx) {
     }
     async function tick() {
         await ctx.registrationNotifications.tick();
-        await model.updateStaffInvitationsForNotification(pool, []);
         const automatic = (await model.findDormSettingsForNotification(pool, [])).rows;
         for (const bill of automatic) {
             try {

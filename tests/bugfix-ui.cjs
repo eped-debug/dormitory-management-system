@@ -47,6 +47,7 @@ async function main() {
         'js/owner-refinements.js',
         'js/schema-v2-ui.js',
         'js/owner-workflows.js',
+        'js/staff-registration.js',
     ]);
     const app = owner.read('App');
     const realOwnerAPI = app.api;
@@ -211,21 +212,16 @@ async function main() {
     d.getElementById('payment-cycle-input').value = '2026-09';
     await app.loadPayments();
     ok(paymentURL.includes('billing_month=2026-09-01'), 'payment month is sent to API');
-    app.api = async () => ({ invitation_url: 'https://test.example/account.html?token=sample' });
-    await app.inviteStaff();
-    const form = d.querySelector('dialog form');
+    app.openStaffApproval();
+    const searchForm = d.querySelector('dialog form');
     ok(
-        form.querySelectorAll('input[type="checkbox"]').length === 13,
-        'invitation asks all permissions before creating link',
+        searchForm.querySelector('input[name=full_name]') &&
+            searchForm.querySelector('input[name=phone]') &&
+            !searchForm.querySelector('input[type=password]'),
+        'owner approval searches name and phone instead of creating staff credentials',
     );
-    form.querySelector('input[type="email"]').value = 'staff@example.com';
-    form.querySelector('input[type="checkbox"]').checked = true;
-    form.dispatchEvent(new owner.w.Event('submit', { cancelable: true }));
-    await new Promise((resolve) => setImmediate(resolve));
-    ok(
-        form.hidden && d.querySelector('dialog input[readonly]'),
-        'invite link is shown after chosen permissions',
-    );
+    ok(d.getElementById('staff-signup-button'), 'staff has a separate public signup button');
+    d.querySelector('dialog').close();
     app.repairs = [
         {
             issue_id: 1,
