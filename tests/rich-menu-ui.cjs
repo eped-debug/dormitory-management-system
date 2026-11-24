@@ -132,6 +132,18 @@ const ok = (v, m) => {
     );
     box.close();
     ok(d.querySelectorAll('.activity-toolbar').length === 9, 'history action exists in every view');
+    const repairView = d.getElementById('view-repairs');
+    ok(
+        repairView.children.length === 2 &&
+            repairView.firstElementChild.classList.contains('repair-main') &&
+            repairView.lastElementChild.classList.contains('repair-calendar'),
+        'history preserves the two original repair grid columns',
+    );
+    ok(
+        repairView.querySelector(':scope > .repair-main > .activity-toolbar'),
+        'repair history stays inside the existing main column',
+    );
+
     d.querySelector('#view-rooms .activity-toolbar button').click();
     await flush();
     box = d.querySelector('.line-menu-dialog[open]');

@@ -201,7 +201,9 @@
         if (!section) continue;
         const bar = node('div');
         bar.className = 'activity-toolbar';
-        section.prepend(bar);
+        // Keep the repair grid's original main/calendar columns intact.
+        const content = section.querySelector(':scope > .repair-main') || section;
+        content.prepend(bar);
         button('ประวัติการทำรายการ', bar, () => openHistory(module));
     }
     async function openHistory(module) {
