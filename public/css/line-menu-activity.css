@@ -1,0 +1,119 @@
+.rich-menu-controls {
+    border-top: 1px solid var(--border-color, #ddd);
+    margin-top: 20px;
+    padding-top: 18px;
+}
+.line-menu-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+.rich-menu-previews {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+.rich-menu-previews figure {
+    margin: 0;
+    min-width: 0;
+}
+.rich-menu-previews img {
+    display: block;
+    width: 100%;
+    border: 1px solid #b7aa94;
+    border-radius: 8px;
+}
+.rich-menu-previews figcaption {
+    font-size: 13px;
+    margin-top: 6px;
+    text-align: center;
+}
+.line-menu-ready {
+    color: #15803d;
+    font-weight: 700;
+}
+.line-menu-dialog {
+    width: min(760px, 94vw);
+    max-height: 90dvh;
+    overflow: auto;
+}
+.line-binding-code {
+    min-height: 100px;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+}
+.activity-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 14px;
+}
+.activity-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+.activity-item {
+    padding: 14px;
+    border: 1px solid var(--border-color, #ccc);
+    border-radius: 12px;
+}
+.activity-item p {
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+}
+.pending-work-badge,
+#pending-reg-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 23px;
+    height: 23px;
+    padding: 0 6px;
+    border-radius: 999px;
+    color: #fff !important;
+    background: #dc2626 !important;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+.pending-work-badge[hidden] {
+    display: none !important;
+}
+#tab-pending-tenants .pending-work-badge {
+    margin-left: 8px;
+}
+.sidebar-collapsed .nav-item {
+    position: relative;
+}
+.sidebar-collapsed .nav-item .pending-work-badge {
+    display: inline-flex;
+    position: absolute;
+    right: 4px;
+    top: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 10px;
+}
+[data-theme='dark'] .line-menu-ready {
+    color: #86efac;
+}
+@media (max-width: 600px) {
+    .rich-menu-previews {
+        grid-template-columns: 1fr;
+    }
+    .rich-menu-previews img {
+        max-width: 360px;
+        margin: auto;
+    }
+    .line-menu-buttons .btn {
+        width: 100%;
+    }
+    .line-menu-dialog {
+        padding: 18px;
+    }
+}

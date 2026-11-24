@@ -66,9 +66,16 @@ module.exports = function createLineService(ctx) {
                     event.source.userId,
                     event.message.text,
                 );
-        for (const event of context.input.events || [])
-            if (['follow', 'message'].includes(event.type) && event.source?.userId)
-                await model.updateTenantsForHandleWebhook(pool, [event.source.userId, context.params.dormId]);
+        for (const event of context.input.events || []) {
+            if (event.source?.type !== 'user' || !/^U[0-9a-f]{32}$/.test(event.source.userId || '')) continue;
+            if (!['follow', 'message'].includes(event.type)) continue;
+            const dorm = Number(context.params.dormId),
+                user = event.source.userId;
+            await model.updateTenantsForHandleWebhook(pool, [user, dorm]);
+            if (event.type === 'message' && event.message?.type === 'text')
+                await ctx.richMenus.bindFromChat(dorm, user, event.message.text);
+            await ctx.richMenus.safeSync(dorm, user, event.type === 'follow');
+        }
         return reply(
             {
                 ok: true,

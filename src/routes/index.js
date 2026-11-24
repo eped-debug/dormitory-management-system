@@ -1,6 +1,8 @@
 'use strict';
 module.exports = (services) => {
     const router = require('express').Router();
+    router.use(require('./rich-menu.routes')(services.richMenus));
+    router.use(require('./activity.routes')(services.activity));
     router.use(
         require('./staff-registration.routes')(
             require('../controllers/staff-registration.controller')(services.staffRegistration),

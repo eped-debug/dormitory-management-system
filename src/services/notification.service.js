@@ -144,6 +144,7 @@ module.exports = function createNotificationService(ctx) {
         });
     }
     async function tick() {
+        await ctx.richMenus.tick();
         await ctx.registrationNotifications.tick();
         const automatic = (await model.findDormSettingsForNotification(pool, [])).rows;
         for (const bill of automatic) {

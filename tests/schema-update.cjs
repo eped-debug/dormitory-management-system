@@ -2,7 +2,7 @@
 const fs = require('node:fs'),
     path = require('node:path'),
     assert = require('node:assert/strict');
-const { PGlite } = require('@electric-sql/pglite');
+const { PGlite } = require(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 const { applyMigration } = require('../scripts/migrate-v2');
 let checks = 0;
 const ok = (v, m) => {
