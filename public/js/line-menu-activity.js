@@ -56,7 +56,7 @@
     ]) {
         const figure = node('figure', undefined, previews);
         const image = node('img', undefined, figure);
-        image.src = '/images/rich-menu/' + kind + '.png';
+        image.src = '/images/rich-menu/' + kind + '.png?v=20261124-member-v2';
         image.alt = label;
         node('figcaption', label, figure);
     }
