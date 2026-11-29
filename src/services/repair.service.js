@@ -82,9 +82,20 @@ module.exports = function createRepairService(ctx) {
                     ])
                 ).rows[0];
                 const config = await lineConfig(context.dormId, pool);
-                const link = config.liff_id
-                    ? `https://liff.line.me/${config.liff_id}?dorm_id=${context.dormId}`
-                    : `${publicUrl()}/liff-app.html?dorm_id=${context.dormId}`;
+                const link = new URL(
+                    config.liff_id
+                        ? `https://liff.line.me/${config.liff_id}`
+                        : `${publicUrl()}/liff-app.html`,
+                );
+                link.searchParams.set('dorm_id', String(context.dormId));
+                link.searchParams.set('tab', 'repairs');
+                const appointmentLink = (action) => {
+                    const url = new URL(link.href);
+                    url.searchParams.set('issue_id', String(issue.issue_id));
+                    url.searchParams.set('appointment_id', String(a.appointment_id));
+                    url.searchParams.set('appointment_action', action);
+                    return url.href;
+                };
                 await model.insertLineNotificationsForUpdateIssue(db, [
                     issue.tenant_id,
                     issue.issue_id,
@@ -96,7 +107,36 @@ module.exports = function createRepairService(ctx) {
                                 type: 'text',
                                 text: `นัดหมายซ่อม ${appointment.toLocaleString('th-TH', {
                                     timeZone: 'Asia/Bangkok',
-                                })}\nกรุณายืนยันหรือขอเลื่อนนัดที่ ${link}`,
+                                })}\nเลือกปุ่มด้านล่างเพื่อยืนยัน เลื่อน หรือยกเลิกนัด`,
+                                quickReply: {
+                                    items: [
+                                        {
+                                            type: 'action',
+                                            action: {
+                                                type: 'postback',
+                                                label: 'ยืนยันนัด',
+                                                data: `appointment:confirm:${a.appointment_id}`,
+                                                displayText: 'ยืนยันการนัดหมาย',
+                                            },
+                                        },
+                                        {
+                                            type: 'action',
+                                            action: {
+                                                type: 'uri',
+                                                label: 'เลื่อนนัด',
+                                                uri: appointmentLink('reschedule'),
+                                            },
+                                        },
+                                        {
+                                            type: 'action',
+                                            action: {
+                                                type: 'uri',
+                                                label: 'ยกเลิกนัด',
+                                                uri: appointmentLink('cancel'),
+                                            },
+                                        },
+                                    ],
+                                },
                             },
                         ],
                         retry_key: crypto.randomUUID(),
@@ -169,5 +209,30 @@ module.exports = function createRepairService(ctx) {
             200,
         );
     }
-    return { listIssues, updateIssue, listIssueRequests, reviewCancellationRequest };
+    async function confirmAppointmentFromLine(dormId, lineUserId, appointmentId) {
+        return tx(pool, async (db) => {
+            const appointment = (
+                await model.findAppointmentForLineConfirm(db, [appointmentId, dormId, lineUserId])
+            ).rows[0];
+            if (!appointment) return { message: 'ไม่พบรายการนัดหมายของบัญชีนี้' };
+            if (appointment.appointment_status === 'confirmed')
+                return { message: 'นัดหมายนี้ได้รับการยืนยันแล้ว' };
+            if (
+                appointment.appointment_status !== 'pending' ||
+                ['done', 'cancelled'].includes(appointment.issue_status)
+            )
+                return { message: 'นัดหมายนี้เปลี่ยนแปลงหรือสิ้นสุดแล้ว กรุณาตรวจสอบใน LIFF' };
+            await model.confirmAppointmentForLine(db, [appointment.tenant_id, appointment.appointment_id]);
+            await audit(
+                db,
+                { dormId, lineUserId, auditTenantId: appointment.tenant_id },
+                'appointment.confirm',
+                'issue_appointments',
+                appointment.appointment_id,
+                { source: 'line_quick_reply' },
+            );
+            return { message: 'ยืนยันการนัดหมายแล้ว' };
+        });
+    }
+    return { listIssues, updateIssue, listIssueRequests, reviewCancellationRequest, confirmAppointmentFromLine };
 };

@@ -310,7 +310,7 @@
             const info = requestNode('div', undefined, heading);
             requestNode(
                 'h4',
-                (row.action === 'issue.cancel_requested' ? 'ขอยกเลิกการซ่อม' : 'ขอเลื่อนนัด') +
+                (row.action === 'issue.cancel_requested' ? 'ขอยกเลิกการซ่อม' : row.action === 'appointment.cancel_requested' ? 'ขอยกเลิกนัด' : 'ขอเลื่อนนัด') +
                     ' · ห้อง ' +
                     row.room_number,
                 info,
@@ -319,7 +319,7 @@
             requestNode('p', row.reason || 'ไม่ระบุเหตุผล', card).className = 'repair-request-reason';
             const actions = requestNode('div', undefined, card);
             actions.className = 'workflow-actions';
-            if (row.action === 'appointment.reschedule')
+            if (['appointment.reschedule', 'appointment.cancel_requested'].includes(row.action))
                 button('จัดนัดหมายใหม่', () => App.openRepairModal(row.issue_id), actions).classList.add(
                     'btn-primary',
                 );

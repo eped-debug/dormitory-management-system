@@ -5,6 +5,7 @@ module.exports = function createLineService(ctx) {
     const { pool } = ctx;
     const { fail } = require('../utils/errors');
     const crypto = require('node:crypto');
+    const axios = require('axios');
     const { deliver } = ctx.notifications;
     const { decryptSecret } = require('../utils/encryption');
     async function listNotifications(context) {
@@ -66,6 +67,30 @@ module.exports = function createLineService(ctx) {
                     event.source.userId,
                     event.message.text,
                 );
+        for (const event of context.input.events || []) {
+            if (event.type !== 'postback' || event.source?.type !== 'user') continue;
+            const match = /^appointment:confirm:([1-9][0-9]*)$/.exec(event.postback?.data || '');
+            if (!match) continue;
+            const dormId = Number(context.params.dormId);
+            const result = await ctx.repair.confirmAppointmentFromLine(
+                dormId,
+                event.source.userId,
+                Number(match[1]),
+            );
+            if (event.replyToken) {
+                try {
+                    const platform = require('./line-platform.service');
+                    const token = await platform.messagingToken(pool, dormId);
+                    await axios.post(
+                        'https://api.line.me/v2/bot/message/reply',
+                        { replyToken: event.replyToken, messages: [{ type: 'text', text: result.message }] },
+                        platform.options(token),
+                    );
+                } catch (error) {
+                    console.error('Appointment quick reply response failed:', error.message);
+                }
+            }
+        }
         for (const event of context.input.events || []) {
             if (event.source?.type !== 'user' || !/^U[0-9a-f]{32}$/.test(event.source.userId || '')) continue;
             if (!['follow', 'message'].includes(event.type)) continue;

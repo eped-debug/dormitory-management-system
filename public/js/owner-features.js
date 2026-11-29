@@ -404,7 +404,7 @@
     const day = node('input', undefined, dayLabel);
     day.type = 'number';
     day.min = 1;
-    day.max = 28;
+    day.max = 31;
     day.className = 'form-control';
     const timeLabel = node('label', 'เวลา', schedule);
     const time = node('input', undefined, timeLabel);
@@ -448,7 +448,7 @@
         'บันทึกเวลาส่ง',
         async () => {
             if (!due.checkValidity() || !day.checkValidity() || !time.checkValidity() || !time.value)
-                throw Error('ระบุวันที่ 1–28 และเวลา HH:mm');
+                throw Error('ระบุวันที่ 1–31 และเวลา HH:mm');
             await App.api('/api/dormitories/' + App.currentDorm.dorm_id + '/policies', {
                 method: 'PUT',
                 body: JSON.stringify({

@@ -238,8 +238,12 @@ module.exports = function createLiffService(ctx) {
             ).rows[0];
             if (!a) throw fail('นัดหมายเปลี่ยนไปแล้ว กรุณาโหลดใหม่');
             const confirm = context.input.action === 'confirm';
-            if (!confirm && context.input.action !== 'reschedule') throw fail('คำสั่งไม่ถูกต้อง');
-            if (!confirm && !context.input.reason?.trim()) throw fail('กรุณาระบุเหตุผลและวันเวลาที่สะดวก');
+            const reschedule = context.input.action === 'reschedule';
+            const cancel = context.input.action === 'cancel';
+            if (!confirm && !reschedule && !cancel) throw fail('คำสั่งไม่ถูกต้อง');
+            if (confirm && a.status !== 'pending') throw fail('นัดหมายนี้ได้รับคำตอบแล้ว');
+            if (!confirm && !context.input.reason?.trim())
+                throw fail(reschedule ? 'กรุณาระบุเหตุผลและวันเวลาที่สะดวก' : 'กรุณาระบุเหตุผลที่ยกเลิกนัด');
             await model.updateIssueAppointmentsForRespondToAppointment(db, [
                 confirm ? 'confirmed' : 'cancelled',
                 issue.tenant_id,
@@ -249,7 +253,11 @@ module.exports = function createLiffService(ctx) {
             await audit(
                 db,
                 context,
-                confirm ? 'appointment.confirm' : 'appointment.reschedule',
+                confirm
+                    ? 'appointment.confirm'
+                    : reschedule
+                      ? 'appointment.reschedule'
+                      : 'appointment.cancel_requested',
                 'issue_appointments',
                 a.appointment_id,
                 context.input,
@@ -258,7 +266,10 @@ module.exports = function createLiffService(ctx) {
         });
         return reply(
             {
-                message: 'บันทึกคำตอบแล้ว เจ้าหน้าที่เห็นผลในรายการแจ้งซ่อม',
+                message:
+                    context.input.action === 'cancel'
+                        ? 'ส่งคำขอยกเลิกนัดแล้ว เจ้าหน้าที่เห็นผลในระบบ'
+                        : 'บันทึกคำตอบแล้ว เจ้าหน้าที่เห็นผลในรายการแจ้งซ่อม',
             },
             200,
         );

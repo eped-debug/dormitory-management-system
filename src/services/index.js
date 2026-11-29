@@ -6,6 +6,7 @@ module.exports = (pool) => {
     ctx.invoiceImages = require('./invoice-image.service')();
     ctx.notifications = require('./notification.service')(ctx);
     ctx.lineConnection = require('./line-connection.service')(ctx);
+    ctx.repair = require('./repair.service')(ctx);
     ctx.registrationNotifications = require('./registration-notification.service')(ctx);
     return {
         richMenus: ctx.richMenus,
@@ -24,7 +25,7 @@ module.exports = (pool) => {
         staff: require('./staff.service')(ctx),
         auth: require('./auth.service')(ctx),
         dorm: require('./dorm.service')(ctx),
-        repair: require('./repair.service')(ctx),
+        repair: ctx.repair,
         meter: require('./meter.service')(ctx),
         'room-type': require('./room-type.service')(ctx),
         charge: require('./charge.service')(ctx),

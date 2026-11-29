@@ -512,6 +512,14 @@
                 },
                 box,
             );
+            button(
+                'ขอยกเลิกนัด',
+                () => {
+                    box.close();
+                    this.openRepairReason(issue, 'appointment-cancel');
+                },
+                box,
+            );
         }
         if (['pending', 'in_progress'].includes(issue.status) && request?.action !== 'issue.cancel_requested')
             button(
@@ -522,9 +530,16 @@
                 },
                 box,
             );
+        return box;
     };
     LiffApp.openRepairReason = function (issue, action) {
-        const box = modal(action === 'reschedule' ? 'ขอเลื่อนนัดซ่อม' : 'ขอยกเลิกการแจ้งซ่อม');
+        const title =
+            action === 'reschedule'
+                ? 'ขอเลื่อนนัดซ่อม'
+                : action === 'appointment-cancel'
+                  ? 'ขอยกเลิกนัดซ่อม'
+                  : 'ขอยกเลิกการแจ้งซ่อม';
+        const box = modal(title);
         const form = node('form', undefined, box);
         const label = node('label', 'เหตุผล (จำเป็น)', form);
         const reason = node('textarea', undefined, label);
@@ -533,7 +548,11 @@
         reason.required = true;
         reason.maxLength = 2000;
         reason.placeholder =
-            action === 'reschedule' ? 'ระบุเหตุผลและวันเวลาที่สะดวก' : 'ระบุเหตุผลที่ต้องการยกเลิก';
+            action === 'reschedule'
+                ? 'ระบุเหตุผลและวันเวลาที่สะดวก'
+                : action === 'appointment-cancel'
+                  ? 'ระบุเหตุผลที่ไม่สะดวกตามนัด'
+                  : 'ระบุเหตุผลที่ต้องการยกเลิก';
         const submit = button('ส่งคำขอ', () => form.requestSubmit(), form);
         form.onsubmit = async (event) => {
             event.preventDefault();
@@ -552,7 +571,7 @@
                     method: 'POST',
                     body: JSON.stringify({
                         reason: reason.value.trim(),
-                        action: 'reschedule',
+                        action: action === 'reschedule' ? 'reschedule' : 'cancel',
                         appointment_id: issue.appointment_id,
                     }),
                 });

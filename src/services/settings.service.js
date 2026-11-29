@@ -26,7 +26,7 @@ module.exports = function createSettingsService(ctx) {
             (typeof b.invoice_auto_send !== 'boolean' ||
                 !Number.isInteger(Number(b.invoice_send_day)) ||
                 Number(b.invoice_send_day) < 1 ||
-                Number(b.invoice_send_day) > 28 ||
+                Number(b.invoice_send_day) > 31 ||
                 !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.invoice_send_time || ''))
         )
             throw fail('ตั้งเวลาส่งใบแจ้งหนี้ไม่ถูกต้อง');

@@ -806,6 +806,9 @@
                     // LIFF initial redirects carry deep-link parameters in liff.state.
                     const state = new URLSearchParams((params.get('liff.state') || '').replace(/^.*?\?/, ''));
                     this.requestedTab = params.get('tab') || state.get('tab');
+                    this.requestedIssueId = params.get('issue_id') || state.get('issue_id');
+                    this.requestedAppointmentId = params.get('appointment_id') || state.get('appointment_id');
+                    this.requestedAppointmentAction = params.get('appointment_action') || state.get('appointment_action');
                     this.dormId =
                         params.get('dorm_id') ||
                         state.get('dorm_id') ||
@@ -830,6 +833,8 @@
                             const redirect = new URL(location.pathname, location.origin);
                             redirect.searchParams.set('dorm_id', this.dormId);
                             if (this.requestedTab) redirect.searchParams.set('tab', this.requestedTab);
+                            for (const [key, value] of [['issue_id', this.requestedIssueId], ['appointment_id', this.requestedAppointmentId], ['appointment_action', this.requestedAppointmentAction]])
+                                if (value) redirect.searchParams.set(key, value);
                             liff.login({ redirectUri: redirect.href });
                             return;
                         }
@@ -1138,6 +1143,26 @@
                     const histCont = document.getElementById('payment-history-container');
                     this.renderPaymentHistory(data.payment_history || []);
                     this.renderRepairHistory(data.issues || []);
+                    if (!this.initialDeepLinkHandled) {
+                        this.initialDeepLinkHandled = true;
+                        if (['profile', 'payment', 'repairs', 'meter', 'dashboard'].includes(this.requestedTab))
+                            this.switchTab(this.requestedTab);
+                        const requestedIssue = (data.issues || []).find(
+                            (issue) =>
+                                String(issue.issue_id) === String(this.requestedIssueId) &&
+                                String(issue.appointment_id) === String(this.requestedAppointmentId),
+                        );
+                        if (requestedIssue && ['reschedule', 'cancel'].includes(this.requestedAppointmentAction)) {
+                            const details = this.openRepairDetails(requestedIssue);
+                            if (details) {
+                                details.close();
+                                this.openRepairReason(
+                                    requestedIssue,
+                                    this.requestedAppointmentAction === 'cancel' ? 'appointment-cancel' : 'reschedule',
+                                );
+                            }
+                        }
+                    }
                 },
 
                 renderRegistrationFeedback(data) {
@@ -1436,7 +1461,7 @@
                 LiffApp.init();
             });
         </script>
-        <script src="js/liff-features.js?v=20261123-v3"></script>
+        <script src="js/liff-features.js?v=20261124-appointment-quick-reply"></script>
 
         <script src="js/equipment-liff.js?v=20261116-repairs"></script>
         <script src="js/liff-workflows.js?v=20261116-mobile"></script>

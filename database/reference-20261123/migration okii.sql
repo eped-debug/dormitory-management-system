@@ -9,8 +9,8 @@ ALTER TABLE public.dorm_settings DROP COLUMN IF EXISTS staff_invitation_valid_da
 DO $$
 DECLARE c RECORD;
 BEGIN
- IF EXISTS (SELECT 1 FROM public.dorm_settings WHERE invoice_send_day > 28) THEN
-  RAISE EXCEPTION 'dorm_settings has invoice_send_day > 28; change those rows first';
+ IF EXISTS (SELECT 1 FROM public.dorm_settings WHERE invoice_send_day > 31) THEN
+  RAISE EXCEPTION 'dorm_settings has invoice_send_day > 31; change those rows first';
  END IF;
  FOR c IN SELECT conname FROM pg_constraint
           WHERE conrelid='public.dorm_settings'::regclass AND contype='c'
@@ -19,7 +19,7 @@ BEGIN
  END LOOP;
 END $$;
 ALTER TABLE public.dorm_settings
- ADD CONSTRAINT dorm_settings_invoice_send_day_check CHECK(invoice_send_day BETWEEN 1 AND 28);
+ ADD CONSTRAINT dorm_settings_invoice_send_day_check CHECK(invoice_send_day BETWEEN 1 AND 31);
 
 ALTER TABLE public.dorm_settings
  ADD COLUMN IF NOT EXISTS payment_due_days INT NOT NULL DEFAULT 10 CHECK(payment_due_days>=0);

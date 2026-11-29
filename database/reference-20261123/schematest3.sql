@@ -63,7 +63,7 @@ CREATE TABLE dorm_settings (
  dorm_id INT PRIMARY KEY REFERENCES dorms ON DELETE RESTRICT,
  default_water_billing water_billing_type NOT NULL DEFAULT 'metered',
  invoice_auto_send BOOLEAN NOT NULL DEFAULT false,
- invoice_send_day SMALLINT NOT NULL DEFAULT 1 CHECK(invoice_send_day BETWEEN 1 AND 28),
+ invoice_send_day SMALLINT NOT NULL DEFAULT 1 CHECK(invoice_send_day BETWEEN 1 AND 31),
  invoice_send_time TIME NOT NULL DEFAULT '06:00',
  price_notice_days INT NOT NULL DEFAULT 30 CHECK(price_notice_days>=0),
  payment_due_days int not null default 10 check (payment_due_days>=0),

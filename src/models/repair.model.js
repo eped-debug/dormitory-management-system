@@ -53,7 +53,7 @@ JOIN issues i ON i.issue_id=CASE WHEN a.target_table='issues' THEN a.target_id E
 JOIN rooms r ON r.room_id=i.room_id
 WHERE a.dorm_id=$1 AND i.status NOT IN('done','cancelled') AND (
  (a.action='issue.cancel_requested' AND NOT EXISTS(SELECT 1 FROM audit_logs later WHERE later.target_table='issues' AND later.target_id=a.target_id AND later.action IN('issue.cancel_requested','issue.cancel_approved','issue.cancel_rejected') AND later.audit_log_id>a.audit_log_id))
- OR (a.action='appointment.reschedule' AND ap.status='cancelled' AND NOT EXISTS(SELECT 1 FROM issue_appointments newer WHERE newer.issue_id=i.issue_id AND newer.appointment_id>ap.appointment_id))
+ OR (a.action IN('appointment.reschedule','appointment.cancel_requested') AND ap.status='cancelled' AND NOT EXISTS(SELECT 1 FROM issue_appointments newer WHERE newer.issue_id=i.issue_id AND newer.appointment_id>ap.appointment_id))
 ) ORDER BY a.created_at DESC LIMIT 100`,
         params,
     );
@@ -83,7 +83,28 @@ async function updateIssueAppointmentsForReviewCancellationRequest(connection, p
         params,
     );
 }
+async function findAppointmentForLineConfirm(connection, params = []) {
+    return connection.query(
+        `SELECT a.appointment_id,a.status AS appointment_status,i.status AS issue_status,t.tenant_id
+         FROM issue_appointments a
+         JOIN issues i USING(issue_id)
+         JOIN tenants t USING(tenant_id)
+         WHERE a.appointment_id=$1 AND t.dorm_id=$2 AND t.line_oa_user_id=$3
+         FOR UPDATE OF a,i,t`,
+        params,
+    );
+}
+
+async function confirmAppointmentForLine(connection, params = []) {
+    return connection.query(
+        `UPDATE issue_appointments SET status='confirmed',responded_by_tenant_id=$1,responded_at=now()
+         WHERE appointment_id=$2 AND status='pending'`,
+        params,
+    );
+}
 module.exports = {
+    findAppointmentForLineConfirm,
+    confirmAppointmentForLine,
     findIssuesForListIssues,
     findIssuesForUpdateIssue,
     updateIssuesForUpdateIssue,
